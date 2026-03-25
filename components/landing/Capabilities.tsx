@@ -114,7 +114,7 @@ export const Capabilities = () => {
   return (
     <section
       ref={sectionRef}
-      className="w-full bg-black py-24 md:pb-40 pt-20 flex flex-col items-center"
+      className="w-full bg-black py-24 md:pb-40 md:pt-20 flex flex-col items-center"
     >
       <div className="w-full flex flex-col gap-16 md:gap-24">
 
