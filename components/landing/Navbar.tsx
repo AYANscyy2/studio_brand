@@ -4,19 +4,39 @@ import gsap from "gsap";
 import { Button } from "../Button";
 import { MobileMenu } from "./MobileMenu";
 import { useLenis } from "lenis/react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 
 export const Navbar = () => {
   const navRef = useRef<HTMLElement>(null);
-  const logoRef = useRef<HTMLDivElement>(null);
+  const logoRef = useRef<HTMLAnchorElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
   const lenis = useLenis();
+  const pathname = usePathname();
+  const router = useRouter();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
   const isHidden = useRef(false);
   const hasEntered = useRef(false);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
+
+  const handleNavClick = (e: React.MouseEvent, link: string) => {
+    e.preventDefault();
+    const id = link.toLowerCase();
+
+    if (id === "contact") {
+      router.push("/contact");
+      return;
+    }
+
+    if (pathname !== "/") {
+      router.push(`/#${id}`);
+    } else {
+      lenis?.scrollTo(`#${id}`);
+    }
+  };
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -86,12 +106,13 @@ export const Navbar = () => {
         className={`fixed top-0 left-0 w-full flex items-center justify-between px-6 md:px-20 py-4 transition-colors duration-500 ${isMenuOpen ? "z-200 bg-transparent pointer-events-none" : "z-100 bg-background/60 backdrop-blur-md pointer-events-auto"}`}
       >
         {/* Logo */}
-        <div 
-          ref={logoRef} 
+        <Link
+          href="/"
+          ref={logoRef}
           className={`text-xl font-display font-black tracking-tighter transition-all duration-500 ${isMenuOpen ? "text-on-background opacity-0 pointer-events-none" : "text-on-background opacity-100"}`}
         >
           d2aStudio.dev
-        </div>
+        </Link>
 
         {/* Nav Links - Desktop */}
         <div
@@ -101,11 +122,8 @@ export const Navbar = () => {
           {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
             <a
               key={link}
-              href={`#${link.toLowerCase()}`}
-              onClick={(e) => {
-                e.preventDefault();
-                lenis?.scrollTo(`#${link.toLowerCase()}`);
-              }}
+              href={link === "CONTACT" ? "/contact" : `#${link.toLowerCase()}`}
+              onClick={(e) => handleNavClick(e, link)}
               className="hover:text-primary transition-colors duration-500"
             >
               {link}
@@ -114,9 +132,14 @@ export const Navbar = () => {
         </div>
 
         {/* CTA & Mobile Toggle */}
-        <div ref={ctaRef} className="flex items-center gap-4">
-          <div className={`transition-all duration-500 ${isMenuOpen ? "opacity-0 pointer-events-none scale-75" : "opacity-100 scale-100"}`}>
-            <Button variant="primary" className="scale-75 md:scale-90 origin-right" data-cursor="START A PROJECT">
+        <div ref={ctaRef} className=" flex items-center gap-4">
+          <div className={`transition-all hidden md:block duration-500 ${isMenuOpen ? "opacity-0 pointer-events-none scale-75" : "opacity-100 scale-100"}`}>
+            <Button
+              variant="primary"
+              className="scale-75 md:scale-90 origin-right"
+              data-cursor="START A PROJECT"
+              onClick={() => router.push("/contact")}
+            >
               Start Project
             </Button>
           </div>
@@ -129,13 +152,13 @@ export const Navbar = () => {
           >
             <div className="w-6 h-5 flex flex-col justify-between overflow-hidden">
               <span
-                className={`w-full h-[2px] bg-on-background transition-all duration-500 origin-left ${isMenuOpen ? "rotate-45 translate-y-[-2px] translate-x-[2px]" : ""}`}
+                className={`w-full h-[2.5px] bg-on-background transition-all duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] origin-left ${isMenuOpen ? "rotate-45 translate-y-[-1px] translate-x-[2px]" : ""}`}
               />
               <span
-                className={`w-full h-[2px] bg-on-background transition-all duration-500 ${isMenuOpen ? "translate-x-full opacity-0" : ""}`}
+                className={`w-full h-[2.5px] bg-on-background transition-all duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] ${isMenuOpen ? "translate-x-full opacity-0" : ""}`}
               />
               <span
-                className={`w-full h-[2px] bg-on-background transition-all duration-500 origin-left ${isMenuOpen ? "-rotate-45 translate-y-[2px] translate-x-[2px]" : ""}`}
+                className={`w-full h-[2.5px] bg-on-background transition-all duration-700 [transition-timing-function:cubic-bezier(0.16,1,0.3,1)] origin-left ${isMenuOpen ? "-rotate-45 translate-y-[1px] translate-x-[2px]" : ""}`}
               />
             </div>
           </button>

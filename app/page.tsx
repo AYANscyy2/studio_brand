@@ -9,7 +9,6 @@ import { Footer } from "@/components/landing/Footer";
 export default function Home() {
   return (
     <div className="flex flex-col bg-black">
-      <Navbar />
       <Hero />
       <div id="about">
         <Craft />
@@ -23,7 +22,6 @@ export default function Home() {
       <div id="contact">
         <Contact />
       </div>
-      <Footer />
     </div>
   );
 }

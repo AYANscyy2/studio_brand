@@ -14,6 +14,8 @@ const manrope = Manrope({
 
 import { KineticCursor } from "@/components/KineticCursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { Footer } from "@/components/landing/Footer";
+import { Navbar } from "@/components/landing/Navbar";
 
 export const metadata: Metadata = {
   title: {
@@ -67,7 +69,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-on-background">
         <KineticCursor />
         <SmoothScroll>
+          <Navbar />
           <main className="">{children}</main>
+          <Footer />
         </SmoothScroll>
       </body>
     </html>

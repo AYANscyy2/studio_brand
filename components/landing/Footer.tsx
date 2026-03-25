@@ -4,15 +4,15 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 const socialLinks = [
-  { name: "INSTAGRAM", href: "#" },
+  { name: "GITHUB", href: "#" },
   { name: "LINKEDIN", href: "#" },
-  { name: "DRIBBBLE", href: "#" },
-  { name: "TWITTER", href: "#" },
+  { name: "X/TWITTER", href: "#" },
+  { name: "INSTAGRAM", href: "#" },
 ];
 
 export const Footer = () => {
   return (
-    <footer className="w-full bg-background py-24 md:py-40 px-6 md:px-20 flex flex-col items-center">
+    <footer className="w-full bg-surface-container-low py-24 md:py-40 px-6 md:px-20 flex flex-col items-center">
       <div className=" w-full flex flex-col gap-16 md:gap-20">
 
         {/* Top Section */}

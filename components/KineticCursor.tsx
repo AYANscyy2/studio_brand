@@ -18,12 +18,12 @@ export const KineticCursor = () => {
   useEffect(() => {
     // Disable on touch devices or small screens
     const checkMobile = () => {
-      const mobile = window.matchMedia("(max-width: 1024px)").matches || 
-                     ('ontouchstart' in window) || 
-                     (navigator.maxTouchPoints > 0);
+      const mobile = window.matchMedia("(max-width: 1024px)").matches ||
+        ('ontouchstart' in window) ||
+        (navigator.maxTouchPoints > 0);
       setIsMobile(mobile);
     };
-    
+
     checkMobile();
     if (isMobile) return;
 
@@ -35,7 +35,7 @@ export const KineticCursor = () => {
     const handleHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const interactive = target.closest("button, a, input, [data-cursor]");
-      
+
       if (interactive) {
         setIsHovering(true);
         const label = interactive.getAttribute("data-cursor") || "";
@@ -73,7 +73,7 @@ export const KineticCursor = () => {
       }}
     >
       {isHovering && cursorText && (
-        <span className="text-[10px] font-bold uppercase tracking-widest text-on-primary">
+        <span className="text-[10px] font-bold uppercase tracking-widest font-manrope text-on-primary">
           {cursorText}
         </span>
       )}
