@@ -13,6 +13,7 @@ export const Hero = () => {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    gsap.set(sectionRef.current, { autoAlpha: 1 });
     const ctx = gsap.context(() => {
       // Split heading by words + lines
       const splitHeading = new SplitText(headingRef.current, {
@@ -92,7 +93,7 @@ export const Hero = () => {
   return (
     <section
       ref={sectionRef}
-      className="relative h-screen w-screen bg-black flex items-end pt-32 pb-12 px-6 md:px-20 overflow-hidden"
+      className="relative opacity-0 h-screen w-screen bg-black flex items-end pt-32 pb-12 px-6 md:px-20 overflow-hidden"
     >
       {/* Background Image */}
       <div

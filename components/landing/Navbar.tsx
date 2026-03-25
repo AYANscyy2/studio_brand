@@ -1,7 +1,8 @@
 "use client";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Button } from "../Button";
+import { MobileMenu } from "./MobileMenu";
 
 export const Navbar = () => {
   const navRef = useRef<HTMLElement>(null);
@@ -9,9 +10,11 @@ export const Navbar = () => {
   const linksRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
 
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
   const isHidden = useRef(false);
   const hasEntered = useRef(false);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -75,41 +78,64 @@ export const Navbar = () => {
   }, []);
 
   return (
-    <nav
-      ref={navRef}
-      className="fixed top-0 bg-background/60 backdrop-blur-md left-0 w-full z-100 flex items-center justify-between px-6 md:px-20 py-4"
-    >
-      {/* Logo */}
-      <div ref={logoRef} className="text-xl font-display font-black tracking-tighter text-on-background">
-        d2aStudio.dev
-      </div>
-
-      {/* Nav Links - Desktop */}
-      <div
-        ref={linksRef}
-        className="hidden md:flex items-center gap-12 text-[14px] font-bold uppercase tracking-[0.2em] text-on-background/60"
+    <>
+      <nav
+        ref={navRef}
+        className={`fixed top-0 left-0 w-full flex items-center justify-between px-6 md:px-20 py-4 transition-colors duration-500 ${isMenuOpen ? "z-200 bg-transparent" : "z-100 bg-background/60 backdrop-blur-md"}`}
       >
-        {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
-          <a
-            key={link}
-            href={`#${link.toLowerCase()}`}
-            className="hover:text-primary transition-colors duration-500"
-          >
-            {link}
-          </a>
-        ))}
-      </div>
+        {/* Logo */}
+        <div 
+          ref={logoRef} 
+          className={`text-xl font-display font-black tracking-tighter transition-all duration-500 ${isMenuOpen ? "text-on-background opacity-0 pointer-events-none" : "text-on-background opacity-100"}`}
+        >
+          d2aStudio.dev
+        </div>
 
-      {/* CTA & Mobile Toggle */}
-      <div ref={ctaRef} className="flex items-center gap-4">
-        <Button variant="primary" className="scale-75 md:scale-90 origin-right" data-cursor="START A PROJECT">
-          Start Project
-        </Button>
-        {/* Mobile Menu Icon (Placeholder for now or just standard button) */}
-        <button className="md:hidden text-on-background p-2">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
-        </button>
-      </div>
-    </nav >
+        {/* Nav Links - Desktop */}
+        <div
+          ref={linksRef}
+          className="hidden md:flex items-center gap-12 text-[14px] font-bold uppercase tracking-[0.2em] text-on-background/60"
+        >
+          {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
+            <a
+              key={link}
+              href={`#${link.toLowerCase()}`}
+              className="hover:text-primary transition-colors duration-500"
+            >
+              {link}
+            </a>
+          ))}
+        </div>
+
+        {/* CTA & Mobile Toggle */}
+        <div ref={ctaRef} className="flex items-center gap-4">
+          <div className={`transition-all duration-500 ${isMenuOpen ? "opacity-0 pointer-events-none scale-75" : "opacity-100 scale-100"}`}>
+            <Button variant="primary" className="scale-75 md:scale-90 origin-right" data-cursor="START A PROJECT">
+              Start Project
+            </Button>
+          </div>
+          {/* Mobile Menu Icon */}
+          <button
+            ref={menuBtnRef}
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="md:hidden text-on-background p-2 z-200 relative"
+            aria-label="Toggle Menu"
+          >
+            <div className="w-6 h-5 flex flex-col justify-between overflow-hidden">
+              <span
+                className={`w-full h-[2px] bg-on-background transition-all duration-500 origin-left ${isMenuOpen ? "rotate-45 translate-y-[-2px] translate-x-[2px]" : ""}`}
+              />
+              <span
+                className={`w-full h-[2px] bg-on-background transition-all duration-500 ${isMenuOpen ? "translate-x-full opacity-0" : ""}`}
+              />
+              <span
+                className={`w-full h-[2px] bg-on-background transition-all duration-500 origin-left ${isMenuOpen ? "-rotate-45 translate-y-[2px] translate-x-[2px]" : ""}`}
+              />
+            </div>
+          </button>
+        </div>
+      </nav>
+      <MobileMenu isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+    </>
   );
 };
