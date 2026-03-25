@@ -15,26 +15,28 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
   const lenis = useLenis();
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      // Set initial state
-      gsap.set(bgRef.current, { yPercent: -100 });
+    // Set initial state only once
+    gsap.set(bgRef.current, { yPercent: -100 });
+  }, []);
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
       if (isOpen) {
         lenis?.stop();
         const tl = gsap.timeline();
         tl.to(bgRef.current, {
           yPercent: 0,
-          duration: 0.8,
-          ease: "power4.inOut",
+          duration: 0.6,
+          ease: "expo.out",
         });
 
         if (linksRef.current) {
           const links = Array.from(linksRef.current.children);
           tl.fromTo(
             links,
-            { y: 50, opacity: 0 },
-            { y: 0, opacity: 1, duration: 0.6, stagger: 0.1, ease: "power4.out" },
-            "-=0.4"
+            { y: 30, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.5, stagger: 0.05, ease: "power3.out" },
+            "-=0.3"
           );
         }
       } else {
@@ -46,14 +48,14 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
             y: -20,
             opacity: 0,
             duration: 0.3,
-            stagger: 0.05,
+            stagger: 0.02,
             ease: "power2.in",
           });
         }
         tl.to(bgRef.current, {
           yPercent: -100,
-          duration: 0.6,
-          ease: "power4.inOut",
+          duration: 0.5,
+          ease: "expo.in",
         }, "-=0.2");
       }
     });
@@ -61,35 +63,37 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
   }, [isOpen, lenis]);
 
   const handleLinkClick = (id: string) => {
+    // Immediate closure attempt
     onClose();
-    // Allow menu to start closing
+    
+    // Resume lenis and scroll
     setTimeout(() => {
       lenis?.start();
       lenis?.scrollTo(`#${id}`, {
-        duration: 1.5,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        duration: 1.2,
+        immediate: false,
       });
-    }, 400);
+    }, 100);
   };
 
   return (
     <div
       ref={overlayRef}
-      className={`fixed inset-0 z-[150] pointer-events-none ${isOpen ? "pointer-events-auto" : ""}`}
+      className={`fixed inset-0 z-[150] transition-opacity duration-300 ${isOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}
     >
       <div
         ref={bgRef}
-        className="absolute inset-0 bg-neutral-950 flex flex-col items-center justify-center"
+        className="absolute inset-0 bg-neutral-950 flex flex-col items-center justify-center p-10"
       >
         <div
           ref={linksRef}
-          className="flex flex-col items-center gap-8 z-[160]"
+          className="flex flex-col items-center gap-6 w-full max-w-sm"
         >
           {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
             <button
               key={link}
               onClick={() => handleLinkClick(link.toLowerCase())}
-              className="text-4xl md:text-6xl font-display font-black tracking-tighter text-on-background uppercase hover:text-primary transition-colors duration-300"
+              className="w-full py-4 text-4xl font-display font-black tracking-tighter text-on-background uppercase hover:text-primary transition-colors duration-300 active:scale-95"
             >
               {link}
             </button>
