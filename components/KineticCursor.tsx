@@ -10,12 +10,23 @@ export const KineticCursor = () => {
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-
+  const [isMobile, setIsMobile] = useState(false);
   const springConfig = { damping: 25, stiffness: 200 };
   const cursorX = useSpring(mouseX, springConfig);
   const cursorY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
+    // Disable on touch devices or small screens
+    const checkMobile = () => {
+      const mobile = window.matchMedia("(max-width: 1024px)").matches || 
+                     ('ontouchstart' in window) || 
+                     (navigator.maxTouchPoints > 0);
+      setIsMobile(mobile);
+    };
+    
+    checkMobile();
+    if (isMobile) return;
+
     const moveMouse = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
@@ -43,6 +54,8 @@ export const KineticCursor = () => {
       window.removeEventListener("mouseover", handleHover);
     };
   }, [mouseX, mouseY]);
+
+  if (isMobile) return null;
 
   return (
     <motion.div

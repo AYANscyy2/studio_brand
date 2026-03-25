@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { useLenis } from "lenis/react";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -11,6 +12,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
   const bgRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -18,7 +20,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
       gsap.set(bgRef.current, { yPercent: -100 });
 
       if (isOpen) {
-        document.body.style.overflow = "hidden";
+        lenis?.stop();
         const tl = gsap.timeline();
         tl.to(bgRef.current, {
           yPercent: 0,
@@ -36,7 +38,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
           );
         }
       } else {
-        document.body.style.overflow = "";
+        lenis?.start();
         const tl = gsap.timeline();
         if (linksRef.current) {
           const links = Array.from(linksRef.current.children);
@@ -56,12 +58,24 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
       }
     });
     return () => ctx.revert();
-  }, [isOpen]);
+  }, [isOpen, lenis]);
+
+  const handleLinkClick = (id: string) => {
+    onClose();
+    // Allow menu to start closing
+    setTimeout(() => {
+      lenis?.start();
+      lenis?.scrollTo(`#${id}`, {
+        duration: 1.5,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      });
+    }, 400);
+  };
 
   return (
     <div
       ref={overlayRef}
-      className={`fixed inset-0 z-150 pointer-events-none ${isOpen ? "pointer-events-auto" : ""}`}
+      className={`fixed inset-0 z-[150] pointer-events-none ${isOpen ? "pointer-events-auto" : ""}`}
     >
       <div
         ref={bgRef}
@@ -69,19 +83,16 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
       >
         <div
           ref={linksRef}
-          className="flex flex-col items-center gap-8 text-4xl md:text-6xl font-display font-black tracking-tighter text-on-background"
+          className="flex flex-col items-center gap-8 z-[160]"
         >
           {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
-            <a
+            <button
               key={link}
-              href={`#${link.toLowerCase()}`}
-              onClick={() => {
-                onClose();
-              }}
-              className="hover:text-primary transition-colors duration-300"
+              onClick={() => handleLinkClick(link.toLowerCase())}
+              className="text-4xl md:text-6xl font-display font-black tracking-tighter text-on-background uppercase hover:text-primary transition-colors duration-300"
             >
               {link}
-            </a>
+            </button>
           ))}
         </div>
 

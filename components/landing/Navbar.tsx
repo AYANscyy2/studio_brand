@@ -3,12 +3,14 @@ import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { Button } from "../Button";
 import { MobileMenu } from "./MobileMenu";
+import { useLenis } from "lenis/react";
 
 export const Navbar = () => {
   const navRef = useRef<HTMLElement>(null);
   const logoRef = useRef<HTMLDivElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const lastScrollY = useRef(0);
@@ -81,7 +83,7 @@ export const Navbar = () => {
     <>
       <nav
         ref={navRef}
-        className={`fixed top-0 left-0 w-full flex items-center justify-between px-6 md:px-20 py-4 transition-colors duration-500 ${isMenuOpen ? "z-200 bg-transparent" : "z-100 bg-background/60 backdrop-blur-md"}`}
+        className={`fixed top-0 left-0 w-full flex items-center justify-between px-6 md:px-20 py-4 transition-colors duration-500 ${isMenuOpen ? "z-200 bg-transparent pointer-events-none" : "z-100 bg-background/60 backdrop-blur-md pointer-events-auto"}`}
       >
         {/* Logo */}
         <div 
@@ -100,6 +102,10 @@ export const Navbar = () => {
             <a
               key={link}
               href={`#${link.toLowerCase()}`}
+              onClick={(e) => {
+                e.preventDefault();
+                lenis?.scrollTo(`#${link.toLowerCase()}`);
+              }}
               className="hover:text-primary transition-colors duration-500"
             >
               {link}
@@ -118,7 +124,7 @@ export const Navbar = () => {
           <button
             ref={menuBtnRef}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="md:hidden text-on-background p-2 z-200 relative"
+            className="md:hidden text-on-background p-2 z-200 relative pointer-events-auto"
             aria-label="Toggle Menu"
           >
             <div className="w-6 h-5 flex flex-col justify-between overflow-hidden">
