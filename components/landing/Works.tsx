@@ -2,45 +2,14 @@
 
 import React, { useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { projects } from "@/types/project";
 import { motion } from "framer-motion";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(SplitText, ScrollTrigger);
-
-const projects = [
-  {
-    id: "01",
-    label: "FEATURED",
-    title: "AETHER STRUCTURAL",
-    services: ["INTERFACE DESIGN", "BACKEND ENGINEERING"],
-    year: "2024",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2070&auto=format&fit=crop",
-    aspect: "aspect-video",
-    featured: true,
-  },
-  {
-    id: "02",
-    label: "CASE STUDY",
-    title: "LIQUID DYNAMICS",
-    services: ["MOTION DESIGN", "FRONTEND ENG."],
-    year: "2023",
-    image: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1964&auto=format&fit=crop",
-    aspect: "aspect-4/5",
-    featured: false,
-  },
-  {
-    id: "03",
-    label: "IDENTITY",
-    title: "CORE ARCHIVE",
-    services: ["BRANDING", "DIGITAL STRATEGY"],
-    year: "2024",
-    image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=2070&auto=format&fit=crop",
-    aspect: "aspect-square",
-    featured: false,
-  },
-];
 
 export const Works = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -49,7 +18,7 @@ export const Works = () => {
   const featuredImgRef = useRef<HTMLDivElement>(null);
   const featuredMetaRef = useRef<HTMLDivElement>(null);
   const featuredTitleRef = useRef<HTMLHeadingElement>(null);
-  const secondaryRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const secondaryRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -242,8 +211,7 @@ export const Works = () => {
 
         {/* Featured Project */}
         {projects.filter(p => p.featured).map(project => (
-          <div key={project.id} className="flex flex-col gap-12 group" data-cursor="VIEW PROJECT">
-
+          <Link href={`/projects/${project.slug}`} key={project.id} className="flex flex-col gap-12 group" data-cursor="VIEW PROJECT">
             {/* Image */}
             <div ref={featuredImgRef} className={`relative ${project.aspect} w-full rounded-3xl overflow-hidden bg-surface-container-low`}>
               <Image
@@ -252,7 +220,7 @@ export const Works = () => {
                 fill
                 className="object-cover grayscale transition-transform duration-1000 group-hover:scale-105 opacity-80"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
             </div>
 
             {/* Meta row */}
@@ -271,20 +239,21 @@ export const Works = () => {
 
               <div className="flex flex-col gap-4 text-right items-end mt-2">
                 <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">
-                  {project.services.map(s => <span key={s}>{s}</span>)}
+                  {project.services.map(s => <span key={s.title}>{s.title}</span>)}
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-widest text-on-background">
                   {project.year}
                 </span>
               </div>
             </div>
-          </div>
+          </Link>
         ))}
 
         {/* Secondary Projects Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 md:gap-24 mt-12">
           {projects.filter(p => !p.featured).map((project, idx) => (
-            <div
+            <Link
+              href={`/projects/${project.slug}`}
               key={project.id}
               ref={el => { secondaryRefs.current[idx] = el; }}
               className="flex flex-col gap-8 group"
@@ -297,7 +266,7 @@ export const Works = () => {
                   fill
                   className="object-cover grayscale transition-transform duration-1000 group-hover:scale-105 opacity-80"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
               </div>
 
               <div className="flex flex-col gap-4 card-meta">
@@ -313,7 +282,7 @@ export const Works = () => {
                   </span>
                 </div>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
 

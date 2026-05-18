@@ -156,6 +156,10 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
       router.push("/contact");
       return;
     }
+    if (id === "about" || id === "aboutus") {
+      router.push("/aboutus");
+      return;
+    }
     setTimeout(() => {
       lenis?.start();
       if (pathname === "/") {

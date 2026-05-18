@@ -24,10 +24,15 @@ export const Navbar = () => {
 
   const handleNavClick = (e: React.MouseEvent, link: string) => {
     e.preventDefault();
-    const id = link.toLowerCase();
+    const id = link.toLowerCase().replace(/\s+/g, "");
 
     if (id === "contact") {
       router.push("/contact");
+      return;
+    }
+
+    if (id === "about" || id === "aboutus") {
+      router.push("/aboutus");
       return;
     }
 
@@ -122,7 +127,7 @@ export const Navbar = () => {
           {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
             <a
               key={link}
-              href={link === "CONTACT" ? "/contact" : `#${link.toLowerCase()}`}
+              href={link === "CONTACT" ? "/contact" : link === "ABOUT" ? "/aboutus" : `#${link.toLowerCase()}`}
               onClick={(e) => handleNavClick(e, link)}
               className="hover:text-primary transition-colors duration-500"
             >

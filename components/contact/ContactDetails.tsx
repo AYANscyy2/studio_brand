@@ -29,8 +29,8 @@ export const ContactDetails = () => {
           Connect
         </h3>
         <div className="flex flex-col gap-6 md:gap-4">
-          <a href="mailto:hello@d2studo.dev" className="text-xl sm:text-2xl font-display font-black tracking-tight uppercase hover:text-primary transition-colors duration-500 break-words max-w-full">
-            HELLO@D2STUDO.DEV
+          <a href="mailto:hello@d2studo.dev" className="text-xl sm:text-2xl font-display font-black tracking-tight uppercase hover:text-primary transition-colors duration-500 wrap-break-word max-w-full">
+            HELLO@D2ASTUDIO.DEV
           </a>
           <div className="flex flex-wrap gap-x-6 gap-y-3 mt-2">
             {["GITHUB", "LINKEDIN", "X/TWITTER", "INSTAGRAM"].map((social) => (
