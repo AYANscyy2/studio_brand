@@ -36,6 +36,11 @@ export const Navbar = () => {
       return;
     }
 
+    if (id === "work" || id === "works") {
+      router.push("/work");
+      return;
+    }
+
     if (pathname !== "/") {
       router.push(`/#${id}`);
     } else {
@@ -56,6 +61,7 @@ export const Navbar = () => {
       // Entrance after 1.5s — smooth cubic bezier drop-in
 
       const tl = gsap.timeline({
+        paused: true,
         onComplete: () => { hasEntered.current = true; },
       });
 
@@ -64,9 +70,14 @@ export const Navbar = () => {
         yPercent: 0,
         opacity: 1,
         duration: 1.0,
-        delay: 1.5,
+        delay: 0.2,
         ease: "cubic-bezier(0.16, 1, 0.3, 1)",
-      })
+      });
+
+      let playNavAnimation = () => tl.play();
+      if (typeof window !== "undefined") {
+        window.addEventListener("loaderComplete", playNavAnimation);
+      }
 
 
       // Scroll hide / show
@@ -98,6 +109,9 @@ export const Navbar = () => {
 
       return () => {
         window.removeEventListener("scroll", handleScroll);
+        if (typeof window !== "undefined") {
+          window.removeEventListener("loaderComplete", playNavAnimation);
+        }
       };
     }, navRef);
 
@@ -124,10 +138,10 @@ export const Navbar = () => {
           ref={linksRef}
           className="hidden md:flex items-center gap-12 text-[14px] font-bold uppercase tracking-[0.2em] text-on-background/60"
         >
-          {["WORK", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
+          {["WORK", "PROCESS", "PRICING", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
             <a
               key={link}
-              href={link === "CONTACT" ? "/contact" : link === "ABOUT" ? "/aboutus" : `#${link.toLowerCase()}`}
+              href={link === "CONTACT" ? "/contact" : link === "ABOUT" ? "/aboutus" : link === "WORK" ? "/work" : `#${link.toLowerCase()}`}
               onClick={(e) => handleNavClick(e, link)}
               className="hover:text-primary transition-colors duration-500"
             >

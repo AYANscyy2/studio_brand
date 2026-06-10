@@ -44,7 +44,7 @@ export const Hero = () => {
         y: isMobile ? 100 : 0
       });
 
-      const tl = gsap.timeline({ delay: 0.2 });
+      const tl = gsap.timeline({ paused: true, delay: 0.2 });
 
       // 1. Heading words rise through line masks
       tl.to(splitHeading.words, {
@@ -80,7 +80,16 @@ export const Hero = () => {
           "-=0.4"
         );
 
+      let playAnimation = () => tl.play();
+
+      if (typeof window !== "undefined") {
+        window.addEventListener("loaderComplete", playAnimation);
+      }
+
       return () => {
+        if (typeof window !== "undefined") {
+          window.removeEventListener("loaderComplete", playAnimation);
+        }
         splitHeading.revert();
         splitPara.revert();
         tl.kill();

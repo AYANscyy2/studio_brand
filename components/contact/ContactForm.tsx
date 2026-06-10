@@ -16,6 +16,14 @@ export const ContactForm = () => {
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
+    
+    // Check for pre-selected plan
+    const params = new URLSearchParams(window.location.search);
+    const plan = params.get("plan");
+    if (plan) {
+      setSelectedType(plan);
+    }
+
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
@@ -71,7 +79,7 @@ export const ContactForm = () => {
                 className="absolute top-full left-0 w-full mt-4 bg-background border border-white/5 rounded-2xl overflow-hidden z-50 shadow-[0_20px_50px_rgba(0,0,0,0.5)] backdrop-blur-xl"
               >
                 <div className="py-2">
-                  {["Brand Strategy", "Digital Product", "Web Development", "Other"].map((type) => (
+                  {["MVP Launch", "Scale Retainer", "Commerce Build", "Enterprise Custom", "Other"].map((type) => (
                     <button
                       key={type}
                       type="button"
