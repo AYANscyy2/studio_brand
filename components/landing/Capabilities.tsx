@@ -13,33 +13,33 @@ const capabilities = [
   {
     number: "01",
     title: "UI/UX DESIGN",
-    description: "Creating digital experiences that are intuitive, emotive, and strategically aligned with your brand's DNA.",
+    description: "Creating digital experiences that are intuitive, emotive, and strategically aligned with your brand's core DNA.",
     tags: ["STRATEGY", "VISUAL IDENTITY"],
     watermark: "UX",
     highlight: false,
   },
   {
     number: "02",
-    title: "FRONTEND ENG.",
-    description: "Highly performant, motion-driven interfaces built with React, Next.js, and refined CSS architectures.",
-    tags: ["NEXT.JS", "GSAP"],
+    title: "FULL-STACK PRODUCTS",
+    description: "End-to-end engineering optimized for visibility. We build robust architectures that dominate search and scale effortlessly.",
+    tags: ["NEXT.JS", "PERFORMANCE"],
     watermark: "DEV",
     highlight: false,
   },
   {
     number: "03",
-    title: "BACKEND SYSTEMS",
-    description: "Scalable, secure server-side logic and database architectures designed for high-concurrency environments.",
-    tags: ["NODE.JS", "POSTGRESQL"],
-    watermark: "OPS",
+    title: "AI/ML & AUTOMATION",
+    description: "Deploying intelligent systems and workflow automation to streamline your operations and unlock unprecedented efficiency.",
+    tags: ["MACHINE LEARNING", "DATA"],
+    watermark: "AI",
     highlight: false,
   },
   {
     number: "04",
-    title: "FULL-STACK PRODUCTS",
-    description: "Turning complex business requirements into seamless, end-to-end digital reality from scratch.",
-    tags: ["LAUNCH", "MVP"],
-    watermark: "FULL",
+    title: "DIGITAL CONSULTANCY",
+    description: "Strategic technical guidance and architectural oversight to navigate complex landscapes and drive true digital transformation.",
+    tags: ["ADVISORY", "GROWTH"],
+    watermark: "LEAD",
     highlight: true,
   },
 ];
@@ -127,7 +127,7 @@ export const Capabilities = () => {
             ref={headingRef}
             className="text-[clamp(2.5rem,8vw,7rem)] font-display font-black tracking-tighter text-on-background uppercase leading-none"
           >
-            Capabilities
+            What we do
           </h2>
           <p
             ref={subRef}
@@ -172,7 +172,7 @@ export const Capabilities = () => {
                   {cap.number}
                 </span>
 
-                <h3 className="text-4xl md:text-5xl font-display font-black leading-tight max-w-[200px]">
+                <h3 className="text-4xl md:text-5xl font-display font-black leading-tight max-w-[300px]">
                   {cap.title}
                 </h3>
 

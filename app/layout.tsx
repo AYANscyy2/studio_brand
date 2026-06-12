@@ -16,6 +16,7 @@ import { KineticCursor } from "@/components/KineticCursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { Footer } from "@/components/landing/Footer";
 import { Navbar } from "@/components/landing/Navbar";
+import { Loader } from "@/components/landing/Loader";
 
 export const metadata: Metadata = {
   title: {
@@ -67,6 +68,7 @@ export default function RootLayout({
       className={`${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-on-background">
+        <Loader />
         <KineticCursor />
         <SmoothScroll>
           <Navbar />
