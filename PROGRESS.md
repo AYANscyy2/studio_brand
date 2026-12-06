@@ -87,7 +87,7 @@ Notes from Phase 0:
   map to ink. They get replaced here; then remove the legacy aliases block
   in `globals.css`.
 
-## Phase 3 — Work ← NEXT
+## Phase 3 — Work ✓ (2026-12-07)
 
 Notes from Phase 2:
 - Home sections live in `components/home/`. The home Work cards and the
@@ -101,15 +101,30 @@ Notes from Phase 2:
   cards is 4.4:1 and fails AA.
 - `/about` still links to `/#work`; the home Work section keeps `id="work"`.
 
-- [ ] `/work`: grid of the 3 clients from `content/site.ts`
-- [ ] `/work/[slug]` with `generateStaticParams`: overview, what we built,
+- [x] `/work`: grid of the 3 clients from `content/site.ts`
+- [x] `/work/[slug]` with `generateStaticParams`: overview, what we built,
       results, screenshots, live link. Hide any block whose content is a TODO
-- [ ] Rewrite `types/project.ts` to the new, smaller case-study shape
-- [ ] Delete old `components/project/*` (`app/projects/` was already removed
+- [x] Rewrite `types/project.ts` to the new, smaller case-study shape
+- [x] Delete old `components/project/*` (`app/projects/` was already removed
       in Phase 0)
-- [ ] `public/_redirects`: `/projects/*  /work/:splat  301`, `/aboutus  /about  301`
+- [x] `public/_redirects`: `/projects/*  /work/:splat  301`, `/aboutus  /about  301`
 
-## Phase 4 — Pricing, concept form, contact
+## Phase 4 — Pricing, concept form, contact ← NEXT
+
+Notes from Phase 3:
+- Inner pages open with `components/PageHero.tsx` (ink band: eyebrow, h1,
+  intro, buttons as children). It runs on `HERO_PRESET`
+  (`components/motion/presets.ts`), the same timeline as the home hero, and
+  waits for the loader. Use it for /pricing, /concept and /contact; end pages
+  with `FinalCta` from `components/home/FinalCta.tsx` where it fits (not on
+  /concept, which is the form itself).
+- On ivory pages the old `pt-40` offsets go; a `Section` after `PageHero`
+  needs no extra top space.
+- The theme's spacing overrides make `py-16` = 88px and `py-24` = 136px.
+  Two `Section`s in a row stack their padding; trim one side
+  (`pb-0 md:pb-0`) when a section continues the one before.
+- External links: `target="_blank" rel="noopener noreferrer"` plus a
+  `sr-only` "(opens in a new tab)".
 
 Notes from Phase 1:
 - `app/contact/page.tsx` renders its own `<main>`, which now sits inside the
@@ -187,8 +202,11 @@ Notes from Phase 1:
 
 ## Needs from Ayan
 
-- [ ] For each client: what was built, results (if any), 3–5 screenshots,
-      permission to show
+- [ ] For each client: overview, results (if any), 3–5 screenshots with their
+      pixel sizes (width × height), permission to show
+- [ ] Review "What we built" in `content/site.ts` (`clients[].built`). It was
+      written only from the Facts above, so it's thin (Bombay Creamery has one
+      line); add what else was built
 - [ ] Founder photo
 - [ ] Symbol (moon + arrow) as SVG, for favicon and OG image
 - [ ] Signature package inclusions
@@ -229,9 +247,23 @@ Notes from Phase 1:
   `sticky` on `lg` (no GSAP pin, nothing pins on mobile). Craft's
   word-brighten scrub is `ScrubText` on the Problem heading.
 
+- 2026-12-07: Case studies show only real content. `built` was pre-filled from
+  the Facts (Ayan's choice); overview, results and screenshots stay hidden
+  until sent. Screenshots carry their real pixel size and show uncropped on
+  the case study (phone shots capped at `max-w-sm`); the cards crop the first
+  one from the top. The case-study "Visit" button is secondary: the wine
+  primary stays on the final CTA.
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-07 · Phase 3: `/work` (PageHero + case-study grid shared with the home page) and static
+  `/work/[slug]` ×3 (`dynamicParams = false`), `PageHero` + `HERO_PRESET`, new `CaseStudy` type,
+  `components/project/` deleted, `public/_redirects`. Lint (0 errors) + build pass. Checked /, /work and all
+  three case studies at 390/1440 in normal, reduced-motion and no-JS modes (no overflow, one h1, nothing left
+  hidden), the loader, client-side navigation and the 404 for unknown slugs; tested the screenshot and
+  overview/results layout with temporary content, then removed it. Redirects only work on Cloudflare Pages.
 
 - 2026-12-06 · Phase 2: new home page (10 sections in `components/home/`, `SectionIntro`, kit `Timeline` +
   `Accordion`), new content in `content/site.ts`, `components/landing/` deleted, unused legacy CSS removed.

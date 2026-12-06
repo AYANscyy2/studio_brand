@@ -18,8 +18,8 @@
 
   /* Legacy aliases: the old grey theme's names, remapped onto the new palette
      so components not yet rewritten stay readable. Still used by /about,
-     /contact, components/project and components/Input.tsx; remove each one
-     once Phases 3–5 have replaced the components that use it. */
+     /contact and components/Input.tsx; remove each one
+     once Phases 4–5 have replaced the components that use it. */
   --color-background: var(--color-ivory);
   --color-on-background: var(--color-ink);
   --color-surface-container-lowest: #fffdf9;

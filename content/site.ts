@@ -6,6 +6,7 @@
  */
 
 import { formatINR } from "@/lib/format";
+import type { CaseStudy } from "@/types/project";
 
 export const studio = {
   name: "d2a Studio",
@@ -222,22 +223,10 @@ export const freeConcept = {
   noObligation: "If you don’t want to go ahead, you don’t owe us anything.",
 } as const;
 
-export type Client = {
-  slug: string;
-  name: string;
-  url: string;
-  /** A few words: what the client is (home page proof strip). */
-  kind: string;
-  /** One line: what the brand is and what the site does. */
-  summary: string;
-  lead: boolean;
-  // TODO(ayan): what was built, results, 3–5 screenshots, permission to show.
-  built: string[];
-  results: string[];
-  screenshots: string[];
-};
-
-export const clients: Client[] = [
+// TODO(ayan): for each client, send an overview, results (if any), 3–5
+// screenshots (with their pixel sizes) and permission to show. `built` was
+// written only from the Facts in PROGRESS.md; review it and add detail.
+export const clients: CaseStudy[] = [
   {
     slug: "bombay-creamery",
     name: "Bombay Creamery",
@@ -245,7 +234,8 @@ export const clients: Client[] = [
     kind: "Ice-cream brand",
     summary: "Premium ice-cream brand. A site for partner and distributor enquiries.",
     lead: true,
-    built: [],
+    overview: [],
+    built: ["A site for partner and distributor enquiries"],
     results: [],
     screenshots: [],
   },
@@ -256,7 +246,8 @@ export const clients: Client[] = [
     kind: "Group travel platform",
     summary: "Creator-led group travel platform with trip search, a host dashboard and chat.",
     lead: false,
-    built: [],
+    overview: [],
+    built: ["Trip search", "Host dashboard", "Chat"],
     results: [],
     screenshots: [],
   },
@@ -267,7 +258,8 @@ export const clients: Client[] = [
     kind: "Cybersecurity academy",
     summary: "Cybersecurity academy. A large multi-page site with student login.",
     lead: false,
-    built: [],
+    overview: [],
+    built: ["A large multi-page site", "Student login"],
     results: [],
     screenshots: [],
   },

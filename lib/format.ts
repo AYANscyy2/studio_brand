@@ -11,3 +11,8 @@ const list = new Intl.ListFormat("en-IN", { style: "long", type: "conjunction" }
 export function formatList(items: readonly string[]): string {
   return list.format(items.map((item) => item.charAt(0).toLowerCase() + item.slice(1)));
 }
+
+/** formatHost("https://bombaycreamery.co/") → "bombaycreamery.co" */
+export function formatHost(url: string): string {
+  return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
+}

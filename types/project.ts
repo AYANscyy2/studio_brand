@@ -1,49 +1,37 @@
-export interface ProjectService {
-  title: string;
-  description: string;
-}
+/**
+ * A client case study: a card on / and /work, and a page at /work/[slug].
+ * The data lives in content/site.ts (`clients`). Empty arrays are hidden.
+ */
 
-export interface ProjectSection {
-  title: string;
-  description: string;
-}
+/**
+ * A screenshot in /public. width and height are the image's real pixel size,
+ * so the case-study page can show it uncropped (desktop or phone).
+ */
+export type Screenshot = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
 
-export interface ProjectTechStack {
-  category: string;
-  items: string[];
-}
-
-export interface Project {
+export type CaseStudy = {
+  /** URL segment: /work/[slug]. */
   slug: string;
-  id: string;
-  label: string;
-  year: string;
-  title: string;
-  subtitle: string;
-  image: string;
-  aspect: string;
-  featured: boolean;
-  services: ProjectService[];
-  challenge: ProjectSection;
-  motion: {
-    title: string;
-    subtitle: string;
-    videoLabel: string;
-    duration: string;
-    quality: string;
-    thumbnail: string;
-  };
-  technical: {
-    title: string;
-    ethos: string[];
-    techStack: ProjectTechStack[];
-  };
-  nextProject: {
-    title: string;
-    slug: string;
-  };
-}
-
-// The invented projects that lived here were removed in Phase 0.
-// Real case studies are in content/site.ts (clients). Phase 3 replaces
-// these types with a smaller case-study shape.
+  name: string;
+  /** The live site. */
+  url: string;
+  /** A few words: what the client is ("Ice-cream brand"). */
+  kind: string;
+  /** One line: what the brand is and what the site does. */
+  summary: string;
+  /** The lead case study gets the wide card. */
+  lead: boolean;
+  /** Paragraphs: the brand and what they needed. */
+  overview: string[];
+  /** What we built, one item per line. */
+  built: string[];
+  /** Results, one per line. Real numbers only. */
+  results: string[];
+  /** The first one is the card image and the big shot under the hero. */
+  screenshots: Screenshot[];
+};

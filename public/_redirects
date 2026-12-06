@@ -1,0 +1,6 @@
+# Cloudflare Pages redirects (copied to out/ by next build).
+# Old URLs from the previous site.
+/projects    /work          301
+/projects/*  /work/:splat   301
+/aboutus     /about         301
+/aboutus/    /about         301

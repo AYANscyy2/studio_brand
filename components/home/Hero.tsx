@@ -1,12 +1,11 @@
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
-import { EASE, Reveal, RevealSequence, RevealText } from "@/components/motion";
+import { HERO_PRESET, Reveal, RevealSequence, RevealText } from "@/components/motion";
 import { nav, studio } from "@/content/site";
 
-// Same timeline as the old hero: delay 0.2 → heading words → paragraph lines
-// at -0.8 → buttons at -0.5 (as on the 404 page). The label at the top fades
-// in first and the heading follows straight after.
-const HEADING_FROM = { yPercent: 100, opacity: 0 };
+// Same timeline as the old hero (HERO_PRESET, shared with PageHero): the label
+// at the top fades in, heading words rise, then the paragraph lines and the
+// buttons overlap in.
 
 export function Hero() {
   return (
@@ -17,7 +16,7 @@ export function Hero() {
       <Container className="flex pt-10 pb-12 md:pt-14 md:pb-16">
         <RevealSequence
           trigger="loader"
-          delay={0.2}
+          delay={HERO_PRESET.delay}
           className="flex flex-1 flex-col justify-between gap-16"
         >
           <Reveal
@@ -33,11 +32,7 @@ export function Hero() {
               as="h1"
               id="hero-title"
               split="words"
-              from={HEADING_FROM}
-              duration={1.1}
-              stagger={0.2}
-              ease={EASE.soft}
-              position="-=0.45"
+              {...HERO_PRESET.heading}
               className="text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em]"
             >
               Your Instagram, <br className="hidden md:block" />
@@ -53,17 +48,13 @@ export function Hero() {
               <RevealText
                 as="p"
                 split="lines"
-                from={HEADING_FROM}
-                duration={0.85}
-                stagger={0.1}
-                ease={EASE.soft}
-                position="-=0.8"
+                {...HERO_PRESET.intro}
                 className="max-w-[34rem] text-lg text-ivory/75 md:text-xl"
               >
                 {studio.description}
               </RevealText>
 
-              <Reveal position="-=0.5" className="flex flex-wrap gap-3">
+              <Reveal {...HERO_PRESET.actions} className="flex flex-wrap gap-3">
                 <Button href={nav.cta.href} tone="ivory">
                   {nav.cta.label}
                 </Button>

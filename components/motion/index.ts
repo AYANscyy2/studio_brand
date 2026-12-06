@@ -6,7 +6,7 @@
  *   <Reveal>                    one element fades up (variant="image" for images)
  *   <Stagger>                   children appear one after another (variant="card")
  *   <ScrubText>                 words brighten as you scroll
- *   <RevealSequence>            several reveals on one timeline (hero)
+ *   <RevealSequence>            several reveals on one timeline (heroes: HERO_PRESET)
  *   <Marquee>                   endless ticker
  *   <Timeline>                  steps on a line that draws as you scroll
  *   <Accordion>                 questions that open one at a time (<details>)
@@ -27,4 +27,4 @@ export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion"
 export { Loader } from "./Loader";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
 export { onLoaderDone } from "./loader-events";
-export { EASE, EASE_KINETIC, NAV_PRESET, MENU_PRESET } from "./presets";
+export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET } from "./presets";

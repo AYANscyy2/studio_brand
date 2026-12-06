@@ -85,6 +85,20 @@ export const STAGGER_PRESETS = {
   },
 } as const;
 
+/**
+ * Page heroes (home Hero and PageHero), on one <RevealSequence> that waits for
+ * the loader: the label fades in, heading words rise, then the intro lines
+ * and the buttons overlap in.
+ */
+const HERO_FROM = { yPercent: 100, opacity: 0 };
+
+export const HERO_PRESET = {
+  delay: 0.2,
+  heading: { from: HERO_FROM, duration: 1.1, stagger: 0.2, ease: EASE.soft, position: "-=0.45" },
+  intro: { from: HERO_FROM, duration: 0.85, stagger: 0.1, ease: EASE.soft, position: "-=0.8" },
+  actions: { position: "-=0.5" },
+} as const;
+
 /** Navbar: drops in after the loader, hides on scroll down, returns on scroll up. */
 export const NAV_PRESET = {
   enter: { from: { yPercent: -100 }, delay: 0.2, duration: 1.0, ease: EASE.soft },
