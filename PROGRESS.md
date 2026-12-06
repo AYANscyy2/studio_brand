@@ -34,24 +34,32 @@ and commit.
       where content lives, how to deploy)
 - [x] `npm run lint && npm run build` pass (pages may look bare; that's fine)
 
-## Phase 1 — Layout shell ← NEXT
+## Phase 1 — Layout shell ✓ (2026-12-06)
 
-Notes from Phase 0:
-- Navbar / MobileMenu / Footer still have the old copy ("d2aStudio.dev",
-  "Start Project", © 2024). Navbar now waits on `onLoaderDone()` from the kit.
-- MobileMenu runs its close animation on mount (harmless "GSAP target not
-  found" warning in the console); fix while rebuilding it.
-
-- [ ] Navbar: wordmark, links (Work, Pricing, About, Contact), wine button
+- [x] Navbar: wordmark, links (Work, Pricing, About, Contact), wine button
       "Get a free concept" → `/concept`; sticky, ivory
-- [ ] Mobile menu: keep the current animated menu, restyled; closes on route
+- [x] Mobile menu: keep the current animated menu, restyled; closes on route
       change and Escape; focus trapped
-- [ ] Footer (ink): wordmark, email, WhatsApp, Instagram, links, `© {current year}`
-- [ ] Floating WhatsApp button on mobile only (prefilled message from content)
-- [ ] 404 page in the new style
-- [ ] Shared `Section`, `Container`, `Button` (primary wine / secondary outline)
+- [x] Footer (ink): wordmark, email, WhatsApp, Instagram, links, `© {current year}`
+- [x] Floating WhatsApp button on mobile only (prefilled message from content)
+- [x] 404 page in the new style
+- [x] Shared `Section`, `Container`, `Button` (primary wine / secondary outline)
 
-## Phase 2 — Home page
+## Phase 2 — Home page ← NEXT
+
+Notes from Phase 1:
+- The navbar is now `position: sticky` and sits in the page flow, 72px tall
+  (`h-nav`, `--spacing-nav`). Pages no longer need top padding to clear it;
+  the old `pt-40` offsets on /work, /about and /contact now add extra space,
+  so drop them as each page is rebuilt.
+- The old Hero's height is a temporary `calc(100svh - var(--spacing-nav))`
+  so it fits under the nav. The new hero should do the same.
+- Build sections from `components/Section.tsx` (`tone="ivory" | "ink"`),
+  `components/Container.tsx` and `components/Button.tsx` (`href` → Link;
+  `variant="primary"` wine, `variant="secondary"` outline;
+  `tone="ivory"` on ink sections).
+- Shell parts live in `components/layout/`; nav and menu timings are
+  `NAV_PRESET` and `MENU_PRESET` in `components/motion/presets.ts`.
 
 Order (from the plan):
 - [ ] Hero (ink): "Your Instagram, turned into a store." + one line on what d2a
@@ -90,6 +98,10 @@ Notes from Phase 0:
 - [ ] `public/_redirects`: `/projects/*  /work/:splat  301`, `/aboutus  /about  301`
 
 ## Phase 4 — Pricing, concept form, contact
+
+Notes from Phase 1:
+- `app/contact/page.tsx` renders its own `<main>`, which now sits inside the
+  layout's `<main id="main">`. Remove it when rebuilding the page.
 
 - [ ] `/pricing`: 3 packages, "best for" line, what's included, comparison table,
       30/40/30 terms, timeline starts when content arrives, third-party costs at
@@ -175,6 +187,10 @@ Notes from Phase 0:
 - 2026-12-06: Keep all motion (loader, custom cursor, Lenis, GSAP SplitText +
   ScrollTrigger, framer-motion) — it's what makes the site feel hand-made.
   Consolidate it into a shared motion kit and restyle for the new palette.
+- 2026-12-06: Navbar is sticky and in the flow, not fixed over the page, so
+  no content hides under it. Below `lg` the nav shows only the wordmark and
+  the menu button; "Get a free concept" sits inside the menu. Menu panel is
+  ink. Floating WhatsApp button is wine with an ivory glyph.
 - 2026-12-06: Added `@gsap/react` (official `useGSAP`). Loader progress
   shortened from 3.0s to 1.4s (exit unchanged). Reveals keep their old timings;
   on mobile they split by lines only and run at 0.75× duration.
@@ -182,6 +198,11 @@ Notes from Phase 0:
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-06 · Phase 1: new sticky Navbar, MobileMenu (same animation, focus trap, Escape, closes on route change,
+  no more run-on-mount warning), ink Footer, mobile WhatsApp button, 404, skip link, `Section`/`Container`/`Button`.
+  Lint (0 errors) + build pass. Checked at 390/1440 in both motion modes, plus 44 scripted menu/focus/scroll checks.
+  Links to /pricing, /concept and /terms 404 until Phases 4–5.
 
 - 2026-12-06 · Phase 0: npm-only, static export, brand tokens + Fraunces, `content/site.ts`, `Logo`, motion kit
   (Hero/Works/Marquee migrated). Removed `/aboutus` (code moved to `/about`), `/projects`, fake projects.

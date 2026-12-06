@@ -4,8 +4,9 @@ import "./globals.css";
 
 import { KineticCursor } from "@/components/KineticCursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { Footer } from "@/components/landing/Footer";
-import { Navbar } from "@/components/landing/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Navbar } from "@/components/layout/Navbar";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion";
 import { loaderHeadScript } from "@/components/motion/loader-events";
 import { studio } from "@/content/site";
@@ -72,12 +73,21 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-ivory text-ink">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-70 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-ivory"
+        >
+          Skip to content
+        </a>
         <Loader />
         <KineticCursor />
         <SmoothScroll>
           <Navbar />
-          <main>{children}</main>
+          <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
+            {children}
+          </main>
           <Footer />
+          <WhatsAppButton />
         </SmoothScroll>
       </body>
     </html>

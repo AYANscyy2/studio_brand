@@ -1,35 +1,81 @@
-"use client";
-
-import React from "react";
+import Link from "next/link";
+import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "tertiary";
-  children: React.ReactNode;
+type StyleProps = {
+  /** primary: the one wine button. secondary: outline. */
+  variant?: "primary" | "secondary";
+  /** Colour of the text around it: ink on ivory pages, ivory on ink sections. */
+  tone?: "ink" | "ivory";
+  size?: "md" | "sm";
+  className?: string;
+  children: ReactNode;
+};
+
+type LinkButtonProps = StyleProps & { href: string } & Omit<
+    ComponentPropsWithoutRef<typeof Link>,
+    keyof StyleProps | "href"
+  >;
+
+type NativeButtonProps = StyleProps & { href?: undefined } & Omit<
+    ComponentPropsWithoutRef<"button">,
+    keyof StyleProps
+  >;
+
+export type ButtonProps = LinkButtonProps | NativeButtonProps;
+
+const base =
+  "inline-flex items-center justify-center gap-2 rounded-full font-body font-semibold leading-none whitespace-nowrap " +
+  "transition-[background-color,border-color,color,scale] duration-500 ease-kinetic " +
+  "motion-safe:hover:scale-[1.02] active:scale-[0.98] " +
+  "focus-visible:outline-2 focus-visible:outline-offset-4 " +
+  "disabled:pointer-events-none disabled:opacity-50";
+
+const sizes = {
+  md: "h-12 px-6 text-[15px]",
+  sm: "h-10 px-5 text-sm",
+} as const;
+
+const variants = {
+  primary: {
+    ink: "bg-wine text-ivory hover:bg-wine-dark focus-visible:outline-ink",
+    ivory: "bg-wine text-ivory hover:bg-wine-dark focus-visible:outline-ivory",
+  },
+  secondary: {
+    ink: "border border-ink/70 text-ink hover:border-ink hover:bg-ink hover:text-ivory focus-visible:outline-ink",
+    ivory:
+      "border border-ivory/60 text-ivory hover:border-ivory hover:bg-ivory hover:text-ink focus-visible:outline-ivory",
+  },
+} as const;
+
+/** Class string for anything that should look like a button. */
+export function buttonClasses({
+  variant = "primary",
+  tone = "ink",
+  size = "md",
+  className,
+}: Omit<StyleProps, "children">) {
+  return cn(base, sizes[size], variants[variant][tone], className);
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", children, ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center transition-all duration-500 ease-kinetic focus:outline-none";
-
-    const variants = {
-      primary: "rounded-full px-8 py-4 bg-on-surface text-on-primary font-bold hover:scale-[1.02] active:scale-[0.98]",
-      secondary: "rounded-full px-8 py-4 ghost-border text-on-background hover:bg-surface-container-low",
-      tertiary: "relative p-0 text-on-background after:content-[''] after:absolute after:bottom-0 after:left-1/2 after:w-0 after:h-[1px] after:bg-primary after:transition-all after:duration-500 after:ease-kinetic hover:after:left-0 hover:after:w-full",
-    };
-
+/**
+ * The site's button. With `href` it renders a Next <Link>, otherwise a
+ * <button type="button">. Primary is the one wine style; use it once per view.
+ */
+export function Button(props: ButtonProps) {
+  if (props.href !== undefined) {
+    const { variant, tone, size, className, children, ...rest } = props;
     return (
-      <button
-        ref={ref}
-        className={cn(baseStyles, variants[variant], className)}
-        {...props}
-      >
+      <Link {...rest} className={buttonClasses({ variant, tone, size, className })}>
         {children}
-      </button>
+      </Link>
     );
   }
-);
 
-Button.displayName = "Button";
-
-export { Button };
+  const { variant, tone, size, className, children, type = "button", ...rest } = props;
+  return (
+    <button {...rest} type={type} className={buttonClasses({ variant, tone, size, className })}>
+      {children}
+    </button>
+  );
+}

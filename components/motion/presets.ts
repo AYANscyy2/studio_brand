@@ -85,6 +85,30 @@ export const STAGGER_PRESETS = {
   },
 } as const;
 
+/** Navbar: drops in after the loader, hides on scroll down, returns on scroll up. */
+export const NAV_PRESET = {
+  enter: { from: { yPercent: -100 }, delay: 0.2, duration: 1.0, ease: EASE.soft },
+  hide: { duration: 0.55, ease: "power3.inOut" },
+  show: { duration: 0.65, ease: EASE.soft },
+  /** px of scroll in one step before the nav hides / returns */
+  hideAfter: 6,
+  showAfter: 4,
+} as const;
+
+/** Mobile menu: panel drops, link letters rise, then the CTA and contact row. */
+export const MENU_PRESET = {
+  open: {
+    panel: { duration: 0.75, ease: "expo.out" },
+    chars: { from: { yPercent: 110, opacity: 0 }, duration: 0.65, stagger: 0.018, ease: EASE.out, position: "-=0.35" },
+    rest: { from: { opacity: 0, y: 20 }, duration: 0.55, stagger: 0.08, ease: EASE.out, position: "-=0.3" },
+  },
+  close: {
+    rest: { duration: 0.25, ease: "power2.in" },
+    chars: { to: { yPercent: 60, opacity: 0 }, duration: 0.35, stagger: 0.012, ease: "power2.in", position: "-=0.1" },
+    panel: { duration: 0.65, ease: "expo.in", position: "-=0.15" },
+  },
+} as const;
+
 /** Craft / Philosophy headings: words brighten as you scroll. */
 export const SCRUB_PRESET = {
   fromOpacity: 0.15,

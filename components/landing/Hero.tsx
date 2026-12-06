@@ -7,7 +7,7 @@ const HEADING_FROM = { yPercent: 100, opacity: 0 };
 
 export const Hero = () => {
   return (
-    <section className="relative h-screen w-screen bg-ink text-ivory flex items-end pt-32 pb-12 px-6 md:px-20 overflow-hidden">
+    <section className="relative h-[calc(100svh-var(--spacing-nav))] w-screen bg-ink text-ivory flex items-end pt-32 pb-12 px-6 md:px-20 overflow-hidden">
       {/* Background Image */}
       <div
         className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-50"

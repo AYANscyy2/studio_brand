@@ -43,7 +43,7 @@ export const socials = {
 
 export type NavLink = { label: string; href: string };
 
-export const nav: { links: NavLink[]; cta: NavLink } = {
+export const nav: { links: NavLink[]; cta: NavLink; legal: NavLink[] } = {
   links: [
     { label: "Work", href: "/work" },
     { label: "Pricing", href: "/pricing" },
@@ -51,6 +51,7 @@ export const nav: { links: NavLink[]; cta: NavLink } = {
     { label: "Contact", href: "/contact" },
   ],
   cta: { label: "Get a free concept", href: "/concept" },
+  legal: [{ label: "Terms", href: "/terms" }],
 };
 
 /** Prices are in rupees; format them with formatINR() from lib/format.ts. */

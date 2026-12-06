@@ -23,4 +23,4 @@ export { Marquee, type MarqueeProps } from "./Marquee";
 export { Loader } from "./Loader";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
 export { onLoaderDone } from "./loader-events";
-export { EASE, EASE_KINETIC } from "./presets";
+export { EASE, EASE_KINETIC, NAV_PRESET, MENU_PRESET } from "./presets";
