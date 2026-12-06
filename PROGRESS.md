@@ -1,0 +1,188 @@
+# PROGRESS — d2a site rebuild
+
+How to use: read this at the start of every session. Do only the phase marked
+`← NEXT`. At the end, tick what's done, move `← NEXT`, add a Session log entry,
+and commit.
+
+---
+
+## Phase 0 — Clean up and set foundations ✓ (2026-12-06)
+
+- [x] Delete `yarn.lock` (keep npm and `package-lock.json`)
+- [x] Build the motion kit in `components/motion/`: pull the repeated GSAP code
+      (SplitText reveals, ScrollTrigger fade-ups, staggers, marquee) out of the
+      landing / about / project components into reusable pieces, e.g.
+      `RevealText`, `Reveal`, `Stagger`, `Marquee`, plus a `useReducedMotion`
+      hook. Same look and timings as now.
+- [x] Keep `Loader`, `KineticCursor`, `SmoothScroll`; restyle them for ivory /
+      ink / wine; loader once per session; cursor only on `(pointer: fine)`;
+      all three off under `prefers-reduced-motion`
+- [x] Delete `app/aboutus/` (duplicate of `/about`)
+- [x] Delete the invented projects in `types/project.ts` (Aether, Lumina,
+      Liquid Dynamics, Core Archive) and the hard-coded ones in `app/work/page.tsx`
+- [x] Remove `console.log(slug)` in `app/projects/[slug]/page.tsx`
+- [x] `next.config.ts`: `output: "export"`, `images.unoptimized: true`; drop the
+      deprecated `images.domains`
+- [x] `globals.css`: replace the grey theme with Ink / Ivory / Wine tokens (see
+      CLAUDE.md); ivory default background
+- [x] `app/layout.tsx`: add Fraunces; metadata to `d2astudio.in`, title
+      "d2a Studio", honest description; remove `@d2astudio` twitter creator
+- [x] Create `content/site.ts` (contact, socials, nav, packages, clients, FAQ)
+      with the values under "Facts" below
+- [x] Create `components/Logo.tsx` (wordmark, horizontal + stacked variants)
+- [x] Replace boilerplate README with a short one (what this is, how to run,
+      where content lives, how to deploy)
+- [x] `npm run lint && npm run build` pass (pages may look bare; that's fine)
+
+## Phase 1 — Layout shell ← NEXT
+
+Notes from Phase 0:
+- Navbar / MobileMenu / Footer still have the old copy ("d2aStudio.dev",
+  "Start Project", © 2024). Navbar now waits on `onLoaderDone()` from the kit.
+- MobileMenu runs its close animation on mount (harmless "GSAP target not
+  found" warning in the console); fix while rebuilding it.
+
+- [ ] Navbar: wordmark, links (Work, Pricing, About, Contact), wine button
+      "Get a free concept" → `/concept`; sticky, ivory
+- [ ] Mobile menu: keep the current animated menu, restyled; closes on route
+      change and Escape; focus trapped
+- [ ] Footer (ink): wordmark, email, WhatsApp, Instagram, links, `© {current year}`
+- [ ] Floating WhatsApp button on mobile only (prefilled message from content)
+- [ ] 404 page in the new style
+- [ ] Shared `Section`, `Container`, `Button` (primary wine / secondary outline)
+
+## Phase 2 — Home page
+
+Order (from the plan):
+- [ ] Hero (ink): "Your Instagram, turned into a store." + one line on what d2a
+      does; primary CTA free concept, secondary "See our work"
+- [ ] Proof strip: the 3 real clients (name + what they are), linked to case studies
+- [ ] Problem: "DM for price" — customers drop off in DMs; no checkout, no trust
+- [ ] What you get: Instagram → store (products, variants, bag, Razorpay checkout,
+      WhatsApp ordering, order alerts)
+- [ ] Work: 3 case-study cards
+- [ ] Packages: summary of the 3 tiers → `/pricing`
+- [ ] Process: steps + 30/40/30 payment
+- [ ] Free concept explainer: what it is, who qualifies, no obligation
+- [ ] FAQ (from content)
+- [ ] Final CTA (ink) + WhatsApp
+- [ ] Every section uses the motion kit (text reveals on headings, staggered
+      cards, marquee for the client names or niches)
+- [ ] Delete old landing components only after their animations live in the
+      motion kit (Craft, Capabilities, etc.)
+
+Notes from Phase 0:
+- Hero and Works already use the kit (`RevealSequence`, `RevealText`,
+  `Reveal`, `Stagger`); Marquee lives in `components/motion/`.
+- Old sections with hard-coded black backgrounds (Capabilities, Process,
+  Pricing, Faq, Contact) are hard to read now that the legacy colour tokens
+  map to ink. They get replaced here; then remove the legacy aliases block
+  in `globals.css`.
+
+## Phase 3 — Work
+
+- [ ] `/work`: grid of the 3 clients from `content/site.ts`
+- [ ] `/work/[slug]` with `generateStaticParams`: overview, what we built,
+      results, screenshots, live link. Hide any block whose content is a TODO
+- [ ] Rewrite `types/project.ts` to the new, smaller case-study shape
+- [ ] Delete old `components/project/*` (`app/projects/` was already removed
+      in Phase 0)
+- [ ] `public/_redirects`: `/projects/*  /work/:splat  301`, `/aboutus  /about  301`
+
+## Phase 4 — Pricing, concept form, contact
+
+- [ ] `/pricing`: 3 packages, "best for" line, what's included, comparison table,
+      30/40/30 terms, timeline starts when content arrives, third-party costs at
+      cost, client owns everything, care plan, sample quote
+- [ ] `/concept`: form (name, brand, Instagram handle, what you sell, price range,
+      current site if any, WhatsApp, email, message) with honeypot, client-side
+      validation, success and error states
+- [ ] `scripts/apps-script.gs` (append to Sheet + email to business@d2astudio.in)
+      and setup steps in README
+- [ ] `/contact`: email, WhatsApp, Instagram, short form (same endpoint)
+
+## Phase 5 — About, terms, polish
+
+- [ ] `/about`: the old `/aboutus` page now lives in `app/about/page.tsx`. It
+      still has invented stats ("99+", "12+") and the "Curators" team
+      section; remove both here
+- [ ] `/about`: solo founder, real story (d2a = dream to action), how I work;
+      founder photo slot hidden until provided
+- [ ] `/terms`: plain-language terms (payment 30/40/30, scope, revisions,
+      ownership, third-party costs, care plan)
+- [ ] Favicon + OG image (use the symbol once its SVG exists; until then, a
+      simple "d2a" text OG image)
+- [ ] `sitemap.ts`, `robots.ts`
+
+## Phase 6 — QA and launch
+
+- [ ] Every page checked at 390px, 768px, 1440px
+- [ ] Contrast (WCAG AA), keyboard nav, alt text, one `h1` per page
+- [ ] Motion check: no jank on a mid-range Android, no layout jumps after
+      reveals, nothing stuck hidden, reduced-motion mode shows everything,
+      ScrollTrigger positions right after navigating between pages
+- [ ] Lighthouse mobile: performance ≥ 85, accessibility and SEO ≥ 90
+- [ ] Search repo for leftover fake content, old emails, `d2astudio.dev`
+- [ ] Deploy to Cloudflare Pages (`out/`), connect d2astudio.in, set
+      `NEXT_PUBLIC_FORM_ENDPOINT`, send a test form
+
+---
+
+## Facts (source of truth for `content/site.ts`)
+
+- Studio: d2a Studio — "dream to action". Solo founder: Mohammed Ayan.
+- Domain: d2astudio.in · Email: business@d2astudio.in
+- WhatsApp: +91 77499 77352 → `https://wa.me/917749977352`
+- Instagram: @d2astudio.in
+- Who it's for: Instagram-first brands across India selling fashion, jewellery,
+  skincare, food/bakery, cafés.
+- Offer: free concept homepage for qualified brands; fixed scope; pay
+  30% to start / 40% on design approval / 30% at launch.
+- Packages:
+  - **Launch — ₹17,999**: up to 25 products, size/colour variants (no stock
+    tracking), bag, Razorpay Checkout on the client's own account, order alerts
+    by email/WhatsApp + Google Sheet, WhatsApp ordering, domain, mobile-first.
+    Not included: customer accounts, stock, COD, courier integration, order panel.
+  - **Store — ₹34,999**: Launch + accounts, stock, COD, courier integration,
+    order panel.
+  - **Signature — from ₹54,999**: custom design and build for larger catalogues
+    and brand-led stores. TODO(ayan): confirm exact inclusions.
+  - Care plan: ₹999/month or ₹9,999/year.
+  - Domain, basic SEO and analytics are bundled in all packages.
+- Clients (case studies):
+  - **Bombay Creamery** — bombaycreamery.co — premium ice-cream brand;
+    partner/distributor enquiry site. Lead case study.
+  - **Unplan** — gounplan.com — creator-led group travel platform: trip search,
+    host dashboard, chat.
+  - **Zharnyx** — zharnyx.com — cybersecurity academy: large multi-page site
+    with student login.
+
+## Needs from Ayan
+
+- [ ] For each client: what was built, results (if any), 3–5 screenshots,
+      permission to show
+- [ ] Founder photo
+- [ ] Symbol (moon + arrow) as SVG, for favicon and OG image
+- [ ] Signature package inclusions
+- [ ] Deployed Apps Script URL (after Phase 4)
+- [ ] Review the FAQ in `content/site.ts` (written only from the Facts above)
+- [ ] Confirm the prefilled WhatsApp message in `content/site.ts`
+
+## Decisions
+
+- 2026-12-06: Ivory pages + ink sections, wine accent. Static export →
+  Cloudflare Pages (Vercel Hobby is non-commercial). Forms → Apps Script.
+- 2026-12-06: Keep all motion (loader, custom cursor, Lenis, GSAP SplitText +
+  ScrollTrigger, framer-motion) — it's what makes the site feel hand-made.
+  Consolidate it into a shared motion kit and restyle for the new palette.
+- 2026-12-06: Added `@gsap/react` (official `useGSAP`). Loader progress
+  shortened from 3.0s to 1.4s (exit unchanged). Reveals keep their old timings;
+  on mobile they split by lines only and run at 0.75× duration.
+
+## Session log
+
+<!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-06 · Phase 0: npm-only, static export, brand tokens + Fraunces, `content/site.ts`, `Logo`, motion kit
+  (Hero/Works/Marquee migrated). Removed `/aboutus` (code moved to `/about`), `/projects`, fake projects.
+  Lint + build pass; `/` and `/work` checked at 390/1440 in both motion modes. Old dark sections unreadable until Phase 2.

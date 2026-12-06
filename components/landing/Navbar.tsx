@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
+import { onLoaderDone } from "@/components/motion";
 import { Button } from "../Button";
 import { MobileMenu } from "./MobileMenu";
 import { useLenis } from "lenis/react";
@@ -32,7 +33,7 @@ export const Navbar = () => {
     }
 
     if (id === "about" || id === "aboutus") {
-      router.push("/aboutus");
+      router.push("/about");
       return;
     }
 
@@ -74,10 +75,8 @@ export const Navbar = () => {
         ease: "cubic-bezier(0.16, 1, 0.3, 1)",
       });
 
-      let playNavAnimation = () => tl.play();
-      if (typeof window !== "undefined") {
-        window.addEventListener("loaderComplete", playNavAnimation);
-      }
+      // Runs at once if the loader isn't showing (repeat visits, reduced motion).
+      const stopWaiting = onLoaderDone(() => tl.play());
 
 
       // Scroll hide / show
@@ -109,9 +108,7 @@ export const Navbar = () => {
 
       return () => {
         window.removeEventListener("scroll", handleScroll);
-        if (typeof window !== "undefined") {
-          window.removeEventListener("loaderComplete", playNavAnimation);
-        }
+        stopWaiting();
       };
     }, navRef);
 
@@ -141,7 +138,7 @@ export const Navbar = () => {
           {["WORK", "PROCESS", "PRICING", "SERVICES", "ABOUT", "CONTACT"].map((link) => (
             <a
               key={link}
-              href={link === "CONTACT" ? "/contact" : link === "ABOUT" ? "/aboutus" : link === "WORK" ? "/work" : `#${link.toLowerCase()}`}
+              href={link === "CONTACT" ? "/contact" : link === "ABOUT" ? "/about" : link === "WORK" ? "/work" : `#${link.toLowerCase()}`}
               onClick={(e) => handleNavClick(e, link)}
               className="hover:text-primary transition-colors duration-500"
             >

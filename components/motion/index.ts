@@ -1,0 +1,26 @@
+/**
+ * Motion kit. New sections use these so the whole site moves the same way.
+ *
+ *   <RevealText split="words">  heading words rise through line masks
+ *   <RevealText split="lines">  paragraph lines rise
+ *   <Reveal>                    one element fades up (variant="image" for images)
+ *   <Stagger>                   children appear one after another (variant="card")
+ *   <ScrubText>                 words brighten as you scroll
+ *   <RevealSequence>            several reveals on one timeline (hero)
+ *   <Marquee>                   endless ticker
+ *   <Loader>                    first-visit loader (in app/layout.tsx)
+ *
+ * All of them: visible without JS, nothing under prefers-reduced-motion,
+ * shorter and split by lines on mobile. Timings live in ./presets.
+ * For one-off GSAP code, import { gsap, useGSAP, … } from "@/components/motion/gsap".
+ */
+export { RevealText, type RevealTextProps } from "./RevealText";
+export { Reveal, type RevealProps } from "./Reveal";
+export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";
+export { Stagger, type StaggerProps } from "./Stagger";
+export { ScrubText, type ScrubTextProps } from "./ScrubText";
+export { Marquee, type MarqueeProps } from "./Marquee";
+export { Loader } from "./Loader";
+export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
+export { onLoaderDone } from "./loader-events";
+export { EASE, EASE_KINETIC } from "./presets";

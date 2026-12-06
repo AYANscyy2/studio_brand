@@ -1,71 +1,71 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import { motion, useSpring, useMotionValue } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import { usePointerFine, useReducedMotion } from "@/components/motion";
 
+/**
+ * Custom cursor: a wine dot that follows the mouse on a spring and grows over
+ * links and buttons (with an optional label from data-cursor="…").
+ * Only on a precise pointer and when motion is allowed; touch keeps the
+ * normal cursor.
+ */
 export const KineticCursor = () => {
+  const pointerFine = usePointerFine();
+  const reducedMotion = useReducedMotion();
+  if (!pointerFine || reducedMotion) return null;
+  return <Cursor />;
+};
+
+const springConfig = { damping: 25, stiffness: 200 };
+
+function Cursor() {
   const [isHovering, setIsHovering] = useState(false);
   const [cursorText, setCursorText] = useState("");
-  const cursorRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const [isMobile, setIsMobile] = useState(false);
-  const springConfig = { damping: 25, stiffness: 200 };
   const cursorX = useSpring(mouseX, springConfig);
   const cursorY = useSpring(mouseY, springConfig);
 
   useEffect(() => {
-    // Disable on touch devices or small screens
-    const checkMobile = () => {
-      const mobile = window.matchMedia("(max-width: 1024px)").matches ||
-        ('ontouchstart' in window) ||
-        (navigator.maxTouchPoints > 0);
-      setIsMobile(mobile);
-    };
-
-    checkMobile();
-    if (isMobile) return;
-
     const moveMouse = (e: MouseEvent) => {
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
+      setVisible(true);
     };
 
     const handleHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const interactive = target.closest("button, a, input, [data-cursor]");
-
-      if (interactive) {
-        setIsHovering(true);
-        const label = interactive.getAttribute("data-cursor") || "";
-        setCursorText(label);
-      } else {
-        setIsHovering(false);
-        setCursorText("");
-      }
+      const interactive = target.closest("button, a, input, textarea, select, [data-cursor]");
+      setIsHovering(Boolean(interactive));
+      setCursorText(interactive?.getAttribute("data-cursor") ?? "");
     };
+
+    const hide = () => setVisible(false);
 
     window.addEventListener("mousemove", moveMouse);
     window.addEventListener("mouseover", handleHover);
+    document.documentElement.addEventListener("mouseleave", hide);
 
     return () => {
       window.removeEventListener("mousemove", moveMouse);
       window.removeEventListener("mouseover", handleHover);
+      document.documentElement.removeEventListener("mouseleave", hide);
     };
   }, [mouseX, mouseY]);
 
-  if (isMobile) return null;
-
   return (
     <motion.div
-      ref={cursorRef}
-      className="pointer-events-none fixed left-0 top-0 z-9999 flex items-center justify-center rounded-full bg-primary-dim backdrop-blur-sm mix-blend-difference transition-colors duration-500 ease-kinetic"
+      aria-hidden="true"
+      className="pointer-events-none fixed left-0 top-0 z-9999 flex items-center justify-center rounded-full bg-wine/85 transition-opacity duration-300"
       style={{
         x: cursorX,
         y: cursorY,
         translateX: "-50%",
         translateY: "-50%",
+        opacity: visible ? 1 : 0,
       }}
       animate={{
         width: isHovering ? 120 : 12,
@@ -73,10 +73,10 @@ export const KineticCursor = () => {
       }}
     >
       {isHovering && cursorText && (
-        <span className="text-[10px] font-bold uppercase tracking-widest font-manrope text-on-primary">
+        <span className="text-[10px] font-bold uppercase tracking-widest font-body text-ivory">
           {cursorText}
         </span>
       )}
     </motion.div>
   );
-};
+}

@@ -21,6 +21,9 @@ export const ContactForm = () => {
     const params = new URLSearchParams(window.location.search);
     const plan = params.get("plan");
     if (plan) {
+      // Read after hydration on purpose (static export: no searchParams on the
+      // server). This form is replaced in Phase 4.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSelectedType(plan);
     }
 

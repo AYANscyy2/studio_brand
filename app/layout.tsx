@@ -1,6 +1,21 @@
 import type { Metadata } from "next";
-import { Epilogue, Manrope } from "next/font/google";
+import { Epilogue, Fraunces, Manrope } from "next/font/google";
 import "./globals.css";
+
+import { KineticCursor } from "@/components/KineticCursor";
+import { SmoothScroll } from "@/components/SmoothScroll";
+import { Footer } from "@/components/landing/Footer";
+import { Navbar } from "@/components/landing/Navbar";
+import { Loader } from "@/components/motion";
+import { loaderHeadScript } from "@/components/motion/loader-events";
+import { studio } from "@/content/site";
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["300", "400"],
+  style: ["normal", "italic"],
+});
 
 const epilogue = Epilogue({
   variable: "--font-epilogue",
@@ -12,44 +27,28 @@ const manrope = Manrope({
   subsets: ["latin"],
 });
 
-import { KineticCursor } from "@/components/KineticCursor";
-import { SmoothScroll } from "@/components/SmoothScroll";
-import { Footer } from "@/components/landing/Footer";
-import { Navbar } from "@/components/landing/Navbar";
-import { Loader } from "@/components/landing/Loader";
-
 export const metadata: Metadata = {
   title: {
-    default: "d2aStudio.dev | High-End Digital Products",
-    template: "%s | d2aStudio.dev",
+    default: studio.name,
+    template: `%s · ${studio.name}`,
   },
-  description: "A premium design system built for high-impact storytelling and meticulous engineering. We define the next generation of full-stack digital products.",
-  keywords: ["Design Studio", "Digital Products", "UX/UI", "Frontend Engineering", "GSAP", "Next.js"],
-  authors: [{ name: "d2aStudio.dev" }],
-  creator: "d2aStudio.dev",
-  metadataBase: new URL("https://d2astudio.dev"),
+  description: studio.description,
+  authors: [{ name: studio.founder }],
+  creator: studio.name,
+  metadataBase: new URL(studio.url),
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: "https://d2astudio.dev",
-    siteName: "d2aStudio.dev",
-    title: "d2aStudio.dev | High-End Digital Products",
-    description: "A premium design system built for high-impact storytelling and meticulous engineering.",
-    images: [
-      {
-        url: "https://ik.imagekit.io/bkt3emitco/image(1).png",
-        width: 1200,
-        height: 630,
-        alt: "d2aStudio.dev",
-      },
-    ],
+    locale: "en_IN",
+    url: studio.url,
+    siteName: studio.name,
+    title: studio.name,
+    description: studio.description,
+    // OG image comes in Phase 5.
   },
   twitter: {
-    card: "summary_large_image",
-    title: "d2aStudio.dev | High-End Digital Products",
-    description: "A premium design system built for high-impact storytelling and meticulous engineering.",
-    images: ["https://ik.imagekit.io/bkt3emitco/image(1).png"],
-    creator: "@d2astudio",
+    card: "summary",
+    title: studio.name,
+    description: studio.description,
   },
   robots: {
     index: true,
@@ -64,15 +63,20 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
-      className={`${epilogue.variable} ${manrope.variable} h-full antialiased`}
+      lang="en-IN"
+      // The head script may add data-loader before React hydrates.
+      suppressHydrationWarning
+      className={`${fraunces.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-on-background">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-ivory text-ink">
         <Loader />
         <KineticCursor />
         <SmoothScroll>
           <Navbar />
-          <main className="">{children}</main>
+          <main>{children}</main>
           <Footer />
         </SmoothScroll>
       </body>

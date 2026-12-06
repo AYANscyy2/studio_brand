@@ -1,0 +1,77 @@
+"use client";
+
+import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
+import { gsap, SplitText, useGSAP } from "./gsap";
+import { isMobileViewport, prefersReducedMotion } from "./env";
+import { onLoaderDone } from "./loader-events";
+import { elementVars, onceTrigger, textMode, textSplitVars, textTargets, textVars } from "./reveal-core";
+import { SequenceContext, STEP_ATTR, type SequenceStep } from "./sequence-context";
+
+export type RevealSequenceProps = {
+  as?: "div" | "section" | "header";
+  children: ReactNode;
+  className?: string;
+  /** loader: plays once the loader is gone (hero). scroll: when it enters view. */
+  trigger?: "loader" | "scroll";
+  start?: string;
+  /** Delay before the whole timeline starts. */
+  delay?: number;
+} & Omit<ComponentPropsWithoutRef<"section">, "children" | "className">;
+
+/**
+ * Plays several <RevealText> / <Reveal> children on ONE timeline, in DOM
+ * order, each at its `position` ("-=0.8", "<", …). Used where reveals overlap
+ * in a set rhythm, like the hero.
+ */
+export function RevealSequence({
+  as = "div",
+  children,
+  className,
+  trigger = "loader",
+  start = "top 80%",
+  delay = 0,
+  ...rest
+}: RevealSequenceProps) {
+  const ref = useRef<HTMLElement>(null);
+  const Tag = as as ElementType;
+
+  useGSAP(
+    () => {
+      const root = ref.current;
+      if (!root || prefersReducedMotion()) return;
+
+      const mobile = isMobileViewport();
+      const tl = gsap.timeline({
+        paused: trigger === "loader",
+        delay,
+        scrollTrigger: trigger === "scroll" ? onceTrigger(root, start) : undefined,
+      });
+
+      root.querySelectorAll<HTMLElement>(`[${STEP_ATTR}]`).forEach((el) => {
+        const step = JSON.parse(el.getAttribute(STEP_ATTR) ?? "{}") as SequenceStep;
+
+        if (step.kind === "text") {
+          const mode = textMode(step.split, mobile);
+          // Created inside the useGSAP context, so it's reverted on cleanup.
+          const split = SplitText.create(el, textSplitVars(mode));
+          const v = textVars(step.split, mobile, step);
+          tl.fromTo(textTargets(split, mode), v.from, v.to, step.position);
+        } else {
+          const v = elementVars(step.variant, mobile, step);
+          tl.fromTo(el, v.from, v.to, step.position);
+        }
+      });
+
+      if (trigger === "loader") return onLoaderDone(() => tl.play());
+    },
+    { scope: ref },
+  );
+
+  return (
+    <SequenceContext.Provider value={true}>
+      <Tag ref={ref} className={className} {...rest}>
+        {children}
+      </Tag>
+    </SequenceContext.Provider>
+  );
+}

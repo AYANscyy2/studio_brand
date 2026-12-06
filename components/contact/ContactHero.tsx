@@ -92,7 +92,7 @@ export const ContactHero = () => {
             ref={headingRef}
             className="text-[clamp(2.5rem,12vw,8rem)] font-display font-black leading-[0.9] tracking-tighter whitespace-pre-line"
           >
-            Let's Build <br className="hidden md:block" />
+            Let&apos;s Build <br className="hidden md:block" />
             Something <br className="hidden md:block" />
             Extraordinary.
           </h1>

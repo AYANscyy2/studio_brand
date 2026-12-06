@@ -1,10 +1,12 @@
 import type { NextConfig } from "next";
 
+// Static export for Cloudflare Pages. No server: no route handlers,
+// no server actions, and every dynamic route needs generateStaticParams.
 const nextConfig: NextConfig = {
-  /* config options here */
+  output: "export",
   images: {
-    domains: ["images.unsplash.com", "ik.imagekit.io"],
-  }
+    unoptimized: true,
+  },
 };
 
 export default nextConfig;

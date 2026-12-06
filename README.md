@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# d2a Studio — website
 
-## Getting Started
+Marketing site for d2a Studio ("dream to action"), a solo web studio that turns
+Instagram-first brands into proper online stores. Live at
+[d2astudio.in](https://d2astudio.in).
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4,
+exported as a static site.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run lint
+npm run build    # static site in out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Use npm only (`package-lock.json`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Where things live
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **`content/site.ts`**: all contact details, links, packages and prices,
+  clients and FAQ. Edit content here; components read from it. Values marked
+  `TODO(ayan)` are still to come, and the UI hides them while they're empty.
+- **`app/globals.css`**: brand tokens (Ink `#0E0E0E`, Ivory `#F7F3EC`,
+  Wine `#A84D74`) and fonts.
+- **`components/motion/`**: the motion kit (text reveals, fades, staggers,
+  marquee, loader). New sections use these so the site moves consistently.
+  Timings are in `components/motion/presets.ts`.
+- **`components/Logo.tsx`**: the d2a Studio wordmark.
+- **`PROGRESS.md`**: the rebuild plan and what's done.
 
-## Learn More
+## Deploy
 
-To learn more about Next.js, take a look at the following resources:
+The build is a static export (`output: "export"`), so it can be hosted on
+Cloudflare Pages:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Build command: `npm run build`
+- Output directory: `out`
+- Environment variable: `NEXT_PUBLIC_FORM_ENDPOINT` (the Google Apps Script
+  web-app URL, set up in Phase 4)

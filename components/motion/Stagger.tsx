@@ -1,0 +1,62 @@
+"use client";
+
+import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
+import { gsap, useGSAP } from "./gsap";
+import { isMobileViewport, prefersReducedMotion, scaleDuration } from "./env";
+import { onceTrigger } from "./reveal-core";
+import { STAGGER_PRESETS, type StaggerVariant } from "./presets";
+
+export type StaggerProps = {
+  as?: "div" | "ul" | "ol" | "section" | "dl";
+  children: ReactNode;
+  className?: string;
+  /** fade: small items fade up. card: cards lift in. */
+  variant?: StaggerVariant;
+  start?: string;
+  duration?: number;
+  stagger?: number;
+  delay?: number;
+} & Omit<ComponentPropsWithoutRef<"div">, "children" | "className">;
+
+/** Reveals its direct children one after another. Visible without JS. */
+export function Stagger({
+  as = "div",
+  children,
+  className,
+  variant = "fade",
+  start,
+  duration,
+  stagger,
+  delay = 0,
+  ...rest
+}: StaggerProps) {
+  const ref = useRef<HTMLElement>(null);
+  const Tag = as as ElementType;
+
+  useGSAP(
+    () => {
+      const el = ref.current;
+      if (!el || el.children.length === 0 || prefersReducedMotion()) return;
+
+      const p = STAGGER_PRESETS[variant];
+      const mobile = isMobileViewport();
+      gsap.fromTo(el.children, p.from, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        duration: scaleDuration(duration ?? p.duration, mobile),
+        stagger: stagger ?? p.stagger,
+        ease: p.ease,
+        delay,
+        scrollTrigger: onceTrigger(el, start ?? p.start),
+      });
+    },
+    { scope: ref },
+  );
+
+  return (
+    <Tag ref={ref} className={className} {...rest}>
+      {children}
+    </Tag>
+  );
+}

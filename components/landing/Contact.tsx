@@ -28,7 +28,7 @@ export const Contact = () => {
           viewport={{ once: true }}
           className="text-[clamp(4rem,15vw,12rem)] font-display font-black leading-[0.9] tracking-[-0.05em] text-on-surface uppercase"
         >
-          Let's <br /> Talk.
+          Let&apos;s <br /> Talk.
         </motion.h2>
 
         {/* CTA */}

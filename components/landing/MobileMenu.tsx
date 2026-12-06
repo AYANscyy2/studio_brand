@@ -157,7 +157,7 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
       return;
     }
     if (id === "about" || id === "aboutus") {
-      router.push("/aboutus");
+      router.push("/about");
       return;
     }
     if (id === "work" || id === "works") {

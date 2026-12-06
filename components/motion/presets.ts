@@ -1,0 +1,96 @@
+/**
+ * Shared motion values, copied from the original landing components so every
+ * section moves the same way. Change a value here and the whole site follows.
+ *
+ * Note on eases: the old code passed strings like "cubic-bezier(0.16, 1, 0.3, 1)"
+ * to GSAP. GSAP doesn't parse those and silently falls back to its default,
+ * "power1.out", so that's what the site has actually been showing. We use
+ * "power1.out" explicitly to keep the look identical.
+ */
+
+/** --ease-kinetic, for framer-motion and CSS (GSAP can't parse cubic-bezier strings). */
+export const EASE_KINETIC = [0.7, 0, 0.3, 1] as const;
+
+export const EASE = {
+  /** heading words rising through line masks */
+  rise: "power4.out",
+  /** paragraph lines, fades, images */
+  out: "power3.out",
+  /** what the old "cubic-bezier(...)" strings actually rendered as */
+  soft: "power1.out",
+} as const;
+
+/** Below this width reveals get shorter and cheaper (matches the old `innerWidth < 768`). */
+export const MOBILE_MAX_WIDTH = 767;
+/** Durations on mobile are multiplied by this. */
+export const MOBILE_DURATION_SCALE = 0.75;
+
+export type TextSplit = "words" | "lines";
+
+export const TEXT_PRESETS = {
+  /** Works / About / Contact headings: words rise through line masks. */
+  words: {
+    from: { yPercent: 110, opacity: 0 },
+    duration: 1.1,
+    stagger: 0.07,
+    ease: EASE.rise,
+    start: "top 80%",
+  },
+  /** Paragraph lines rise in. */
+  lines: {
+    from: { yPercent: 105, opacity: 0 },
+    duration: 0.85,
+    stagger: 0.1,
+    ease: EASE.out,
+    start: "top 80%",
+  },
+} as const;
+
+export type ElementVariant = "fade" | "image";
+
+export const ELEMENT_PRESETS = {
+  /** Small things fading up: meta rows, eyebrows, indicators. */
+  fade: {
+    from: { opacity: 0, y: 16 },
+    duration: 0.65,
+    ease: EASE.out,
+    start: "top 88%",
+  },
+  /** Images rise from below and settle from a slight zoom. */
+  image: {
+    from: { opacity: 0, yPercent: 12, scale: 1.06 },
+    duration: 1.4,
+    ease: EASE.out,
+    start: "top 85%",
+  },
+} as const;
+
+export type StaggerVariant = "fade" | "card";
+
+export const STAGGER_PRESETS = {
+  fade: {
+    from: { opacity: 0, y: 16 },
+    duration: 0.65,
+    stagger: 0.12,
+    ease: EASE.out,
+    start: "top 88%",
+  },
+  /** Cards lift in (About process / curators). */
+  card: {
+    from: { opacity: 0, y: 60, scale: 0.98 },
+    duration: 1.1,
+    stagger: 0.12,
+    ease: EASE.soft,
+    start: "top 80%",
+  },
+} as const;
+
+/** Craft / Philosophy headings: words brighten as you scroll. */
+export const SCRUB_PRESET = {
+  fromOpacity: 0.15,
+  stagger: 0.2,
+  start: "top 80%",
+  end: "bottom 40%",
+  mobileStart: "top 85%",
+  mobileEnd: "bottom 20%",
+} as const;

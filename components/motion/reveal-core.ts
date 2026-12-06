@@ -1,0 +1,100 @@
+/**
+ * Builders shared by the standalone components (<RevealText>, <Reveal>) and
+ * <RevealSequence>. They turn a preset plus overrides into from/to vars, so
+ * both paths produce exactly the same motion.
+ */
+import { gsap, SplitText } from "./gsap";
+import { scaleDuration } from "./env";
+import {
+  ELEMENT_PRESETS,
+  TEXT_PRESETS,
+  type ElementVariant,
+  type TextSplit,
+} from "./presets";
+
+export type MotionOverrides = {
+  duration?: number;
+  stagger?: number;
+  ease?: string;
+  delay?: number;
+  /** Replaces the preset's hidden start state. */
+  from?: gsap.TweenVars;
+};
+
+type FromTo = { from: gsap.TweenVars; to: gsap.TweenVars };
+
+/** Reset values for every property a reveal might start from. */
+function settled(from: gsap.TweenVars): gsap.TweenVars {
+  const to: gsap.TweenVars = {};
+  for (const key of Object.keys(from)) {
+    if (key === "opacity" || key === "autoAlpha" || key === "scale") to[key] = 1;
+    else to[key] = 0;
+  }
+  return to;
+}
+
+/* ---------- text ---------- */
+
+/** On mobile we always split by lines only: fewer elements, cheaper. */
+export function textMode(split: TextSplit, mobile: boolean): TextSplit {
+  return mobile ? "lines" : split;
+}
+
+export function textSplitVars(mode: TextSplit): SplitText.Vars {
+  return {
+    type: mode === "words" ? "words,lines" : "lines",
+    linesClass: "line-mask",
+  };
+}
+
+/** Mask each line so words clip inside it; returns what should animate. */
+export function textTargets(self: SplitText, mode: TextSplit): Element[] {
+  gsap.set(self.lines, { overflow: "hidden", display: "block" });
+  return mode === "words" ? self.words : self.lines;
+}
+
+export function textVars(
+  split: TextSplit,
+  mobile: boolean,
+  o: MotionOverrides = {},
+): FromTo & { start: string } {
+  const p = TEXT_PRESETS[split];
+  const from = { ...(o.from ?? p.from) };
+  return {
+    from,
+    to: {
+      ...settled(from),
+      duration: scaleDuration(o.duration ?? p.duration, mobile),
+      stagger: o.stagger ?? p.stagger,
+      ease: o.ease ?? p.ease,
+      delay: o.delay ?? 0,
+    },
+    start: p.start,
+  };
+}
+
+/* ---------- single elements ---------- */
+
+export function elementVars(
+  variant: ElementVariant,
+  mobile: boolean,
+  o: MotionOverrides & { fromMobile?: gsap.TweenVars } = {},
+): FromTo & { start: string } {
+  const p = ELEMENT_PRESETS[variant];
+  const from = { ...((mobile ? o.fromMobile : undefined) ?? o.from ?? p.from) };
+  return {
+    from,
+    to: {
+      ...settled(from),
+      duration: scaleDuration(o.duration ?? p.duration, mobile),
+      ease: o.ease ?? p.ease,
+      delay: o.delay ?? 0,
+    },
+    start: p.start,
+  };
+}
+
+/** ScrollTrigger config used by every one-shot reveal. */
+export function onceTrigger(trigger: Element, start: string): ScrollTrigger.Vars {
+  return { trigger, start, toggleActions: "play none none none" };
+}
