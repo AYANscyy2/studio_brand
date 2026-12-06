@@ -19,6 +19,9 @@ export const studio = {
     "We turn Instagram-first brands into proper online stores: product pages, a bag, Razorpay checkout and WhatsApp ordering.",
 } as const;
 
+/** The kinds of brands we build for (home page marquee). */
+export const niches = ["Fashion", "Jewellery", "Skincare", "Food & bakery", "Cafés"];
+
 const whatsappNumber = "917749977352";
 // TODO(ayan): confirm the wording of the prefilled WhatsApp message.
 const whatsappMessage = "Hi d2a Studio, I'd like to know more about a website for my brand.";
@@ -61,16 +64,20 @@ export type Package = {
   price: number;
   /** true → shown as "from ₹54,999" */
   priceFrom: boolean;
+  /** One line: who it suits. */
+  summary: string;
   includes: string[];
   notIncluded: string[];
 };
 
+// TODO(ayan): review the one-line summaries (written from the inclusions).
 export const packages: Package[] = [
   {
     id: "launch",
     name: "Launch",
     price: 17999,
     priceFrom: false,
+    summary: "For brands ready to move from DMs to a simple store with up to 25 products.",
     includes: [
       "Up to 25 products",
       "Size and colour variants (no stock tracking)",
@@ -94,6 +101,7 @@ export const packages: Package[] = [
     name: "Store",
     price: 34999,
     priceFrom: false,
+    summary: "For brands that need customer accounts, stock tracking, cash on delivery and courier integration.",
     includes: [
       "Everything in Launch",
       "Customer accounts",
@@ -109,8 +117,9 @@ export const packages: Package[] = [
     name: "Signature",
     price: 54999,
     priceFrom: true,
+    summary: "For larger catalogues and brand-led stores.",
     // TODO(ayan): confirm exact inclusions for Signature.
-    includes: ["Custom design and build for larger catalogues and brand-led stores"],
+    includes: ["Custom design and build"],
     notIncluded: [],
   },
 ];
@@ -129,10 +138,96 @@ export const paymentTerms = [
   { percent: 30, when: "at launch" },
 ] as const;
 
+export type PaymentTerm = (typeof paymentTerms)[number];
+
+export type Feature = {
+  id: "products" | "variants" | "bag" | "checkout" | "whatsapp" | "alerts";
+  title: string;
+  body: string;
+};
+
+/** "What you get" on the home page. Written from the Launch inclusions. */
+// TODO(ayan): review the wording.
+export const features: Feature[] = [
+  {
+    id: "products",
+    title: "Product pages",
+    body: "Each product gets its own page with photos, price and details.",
+  },
+  {
+    id: "variants",
+    title: "Sizes and colours",
+    body: "Customers pick a size or colour before they add it to the bag.",
+  },
+  {
+    id: "bag",
+    title: "A bag",
+    body: "Customers add a few things and check out once.",
+  },
+  {
+    id: "checkout",
+    title: "Razorpay checkout",
+    body: "Customers pay on your site, and the money goes to your own Razorpay account.",
+  },
+  {
+    id: "whatsapp",
+    title: "WhatsApp ordering",
+    body: "Customers who prefer to chat can send their order to you on WhatsApp.",
+  },
+  {
+    id: "alerts",
+    title: "Order alerts",
+    body: "Every order reaches you by email and WhatsApp, and lands in a Google Sheet.",
+  },
+];
+
+export type ProcessStep = {
+  title: string;
+  body: string;
+  /** The payment due at this step, if any. */
+  payment?: PaymentTerm;
+};
+
+const [payStart, payDesign, payLaunch] = paymentTerms;
+
+// TODO(ayan): review the wording.
+export const processSteps: ProcessStep[] = [
+  {
+    title: "Free concept",
+    body: "Tell us about your brand. If it’s a good fit, we design a concept homepage for you, free.",
+  },
+  {
+    title: "Start",
+    body: `Like the concept? Pay ${payStart.percent}% ${payStart.when} and send your products, photos and prices. The timeline starts when your content arrives.`,
+    payment: payStart,
+  },
+  {
+    title: "Design",
+    body: `We design your store and you review it. Once you approve the design, ${payDesign.percent}% is due.`,
+    payment: payDesign,
+  },
+  {
+    title: "Build and launch",
+    body: `We build the store, connect your Razorpay account and domain, and launch. The last ${payLaunch.percent}% is due ${payLaunch.when}.`,
+    payment: payLaunch,
+  },
+];
+
+/** The free concept offer (home page explainer and /concept). */
+export const freeConcept = {
+  what: "A homepage concept for your brand, designed around your products and your Instagram, so you can see your store before you decide.",
+  // TODO(ayan): confirm who qualifies (any minimum, e.g. followers or catalogue size?).
+  whoFor:
+    "Instagram-first brands selling fashion, jewellery, skincare, food and bakery, or cafés. Tell us about yours and we’ll say honestly if we’re a good fit.",
+  noObligation: "If you don’t want to go ahead, you don’t owe us anything.",
+} as const;
+
 export type Client = {
   slug: string;
   name: string;
   url: string;
+  /** A few words: what the client is (home page proof strip). */
+  kind: string;
   /** One line: what the brand is and what the site does. */
   summary: string;
   lead: boolean;
@@ -147,6 +242,7 @@ export const clients: Client[] = [
     slug: "bombay-creamery",
     name: "Bombay Creamery",
     url: "https://bombaycreamery.co",
+    kind: "Ice-cream brand",
     summary: "Premium ice-cream brand. A site for partner and distributor enquiries.",
     lead: true,
     built: [],
@@ -157,6 +253,7 @@ export const clients: Client[] = [
     slug: "unplan",
     name: "Unplan",
     url: "https://gounplan.com",
+    kind: "Group travel platform",
     summary: "Creator-led group travel platform with trip search, a host dashboard and chat.",
     lead: false,
     built: [],
@@ -167,6 +264,7 @@ export const clients: Client[] = [
     slug: "zharnyx",
     name: "Zharnyx",
     url: "https://zharnyx.com",
+    kind: "Cybersecurity academy",
     summary: "Cybersecurity academy. A large multi-page site with student login.",
     lead: false,
     built: [],
@@ -188,7 +286,7 @@ export const faq: FaqItem[] = [
   {
     question: "What do I get with the Launch package?",
     answer:
-      "Up to 25 products with size and colour variants, a bag, Razorpay Checkout on your own account, order alerts by email and WhatsApp plus a Google Sheet, WhatsApp ordering and your domain. It's built for mobile first.",
+      "Up to 25 products with size and colour variants, a bag, Razorpay Checkout on your own account, order alerts by email and WhatsApp plus a Google Sheet, WhatsApp ordering and your domain. It’s built for mobile first.",
   },
   {
     question: "Is the domain included?",

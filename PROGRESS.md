@@ -45,7 +45,7 @@ and commit.
 - [x] 404 page in the new style
 - [x] Shared `Section`, `Container`, `Button` (primary wine / secondary outline)
 
-## Phase 2 — Home page ← NEXT
+## Phase 2 — Home page ✓ (2026-12-06)
 
 Notes from Phase 1:
 - The navbar is now `position: sticky` and sits in the page flow, 72px tall
@@ -62,21 +62,21 @@ Notes from Phase 1:
   `NAV_PRESET` and `MENU_PRESET` in `components/motion/presets.ts`.
 
 Order (from the plan):
-- [ ] Hero (ink): "Your Instagram, turned into a store." + one line on what d2a
+- [x] Hero (ink): "Your Instagram, turned into a store." + one line on what d2a
       does; primary CTA free concept, secondary "See our work"
-- [ ] Proof strip: the 3 real clients (name + what they are), linked to case studies
-- [ ] Problem: "DM for price" — customers drop off in DMs; no checkout, no trust
-- [ ] What you get: Instagram → store (products, variants, bag, Razorpay checkout,
+- [x] Proof strip: the 3 real clients (name + what they are), linked to case studies
+- [x] Problem: "DM for price" — customers drop off in DMs; no checkout, no trust
+- [x] What you get: Instagram → store (products, variants, bag, Razorpay checkout,
       WhatsApp ordering, order alerts)
-- [ ] Work: 3 case-study cards
-- [ ] Packages: summary of the 3 tiers → `/pricing`
-- [ ] Process: steps + 30/40/30 payment
-- [ ] Free concept explainer: what it is, who qualifies, no obligation
-- [ ] FAQ (from content)
-- [ ] Final CTA (ink) + WhatsApp
-- [ ] Every section uses the motion kit (text reveals on headings, staggered
+- [x] Work: 3 case-study cards
+- [x] Packages: summary of the 3 tiers → `/pricing`
+- [x] Process: steps + 30/40/30 payment
+- [x] Free concept explainer: what it is, who qualifies, no obligation
+- [x] FAQ (from content)
+- [x] Final CTA (ink) + WhatsApp
+- [x] Every section uses the motion kit (text reveals on headings, staggered
       cards, marquee for the client names or niches)
-- [ ] Delete old landing components only after their animations live in the
+- [x] Delete old landing components only after their animations live in the
       motion kit (Craft, Capabilities, etc.)
 
 Notes from Phase 0:
@@ -87,7 +87,19 @@ Notes from Phase 0:
   map to ink. They get replaced here; then remove the legacy aliases block
   in `globals.css`.
 
-## Phase 3 — Work
+## Phase 3 — Work ← NEXT
+
+Notes from Phase 2:
+- Home sections live in `components/home/`. The home Work cards and the
+  proof strip already link to `/work/[slug]`, so those URLs must match
+  `clients[].slug`. Reuse the card markup in `components/home/Work.tsx`
+  (screenshot slot shows only when `screenshots[0]` exists).
+- `components/SectionIntro.tsx` = eyebrow + h2 + intro with the standard
+  reveals; use it for page sections. `Client.kind` is a short "what they are".
+- Section headings: Epilogue semibold, sentence case, `text-4xl md:text-6xl`.
+  Eyebrows are `text-ink/70`, not wine: small wine text on the `bg-ink/[0.04]`
+  cards is 4.4:1 and fails AA.
+- `/about` still links to `/#work`; the home Work section keeps `id="work"`.
 
 - [ ] `/work`: grid of the 3 clients from `content/site.ts`
 - [ ] `/work/[slug]` with `generateStaticParams`: overview, what we built,
@@ -125,6 +137,10 @@ Notes from Phase 1:
 - [ ] Favicon + OG image (use the symbol once its SVG exists; until then, a
       simple "d2a" text OG image)
 - [ ] `sitemap.ts`, `robots.ts`
+- [ ] Remove the rest of the legacy colour aliases and the `.text-display-lg`,
+      `.glass-surface`, `.ghost-border`, `.ambient-shadow` utilities from
+      `globals.css` once /about, /contact, `components/project` and
+      `components/Input.tsx` no longer use them
 
 ## Phase 6 — QA and launch
 
@@ -179,6 +195,13 @@ Notes from Phase 1:
 - [ ] Deployed Apps Script URL (after Phase 4)
 - [ ] Review the FAQ in `content/site.ts` (written only from the Facts above)
 - [ ] Confirm the prefilled WhatsApp message in `content/site.ts`
+- [ ] Review the new home page copy in `content/site.ts` (all marked
+      `TODO(ayan)`): package one-liners, "What you get" features, process
+      steps, free concept wording
+- [ ] Free concept: who qualifies? Any minimum (followers, catalogue size)?
+      (`freeConcept.whoFor` in `content/site.ts`)
+- [ ] The old brand video (ImageKit `D_A_STUDIO___BRAND_VIDEO…mp4`) was dropped
+      from the home page. Want it on /about in Phase 5?
 
 ## Decisions
 
@@ -195,9 +218,26 @@ Notes from Phase 1:
   shortened from 3.0s to 1.4s (exit unchanged). Reveals keep their old timings;
   on mobile they split by lines only and run at 0.75× duration.
 
+- 2026-12-06: Home page has no background media: the AI-generated hero image
+  and the brand video are gone (faster on mobile, real content only). The
+  hero's top label is `studio.meaning` ("dream to action").
+- 2026-12-06: Two new motion-kit pieces carry the old landing animations:
+  `Timeline` (old Process: scrubbed line, marker pop, connector, card rise)
+  and `Accordion` (old FAQ: 0.4s expo.out open/close, one open at a time).
+  `Accordion` is built on `<details>` with GSAP, not framer-motion, so the
+  answers still open without JS. Capabilities' pinned header became CSS
+  `sticky` on `lg` (no GSAP pin, nothing pins on mobile). Craft's
+  word-brighten scrub is `ScrubText` on the Problem heading.
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-06 · Phase 2: new home page (10 sections in `components/home/`, `SectionIntro`, kit `Timeline` +
+  `Accordion`), new content in `content/site.ts`, `components/landing/` deleted, unused legacy CSS removed.
+  Lint (0 errors) + build pass. Checked at 390/1440 (and 360) in normal, reduced-motion and no-JS modes: no
+  overflow, one h1, nothing left hidden, accordion by mouse + keyboard. Links to /work/[slug], /pricing,
+  /concept still 404 until Phases 3–4.
 
 - 2026-12-06 · Phase 1: new sticky Navbar, MobileMenu (same animation, focus trap, Escape, closes on route change,
   no more run-on-mount warning), ink Footer, mobile WhatsApp button, 404, skip link, `Section`/`Container`/`Button`.

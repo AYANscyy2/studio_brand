@@ -109,6 +109,31 @@ export const MENU_PRESET = {
   },
 } as const;
 
+/**
+ * Timeline (from the old landing Process section): the line draws as you
+ * scroll; each step's marker pops, its connector draws, then its card rises.
+ */
+export const TIMELINE_PRESET = {
+  line: { start: "top 60%", end: "bottom 80%" },
+  item: {
+    start: "top 80%",
+    /** Steps hide again if you scroll back above them, as before. */
+    toggleActions: "play none none reverse",
+  },
+  marker: { from: { scale: 0, opacity: 0 }, duration: 0.6, ease: "back.out(2)" },
+  connector: { duration: 0.4, ease: "power2.out", position: "-=0.2" },
+  card: { from: { opacity: 0, y: 40 }, duration: 1.2, ease: EASE.out, position: "-=0.2" },
+} as const;
+
+/**
+ * Accordion (from the old landing FAQ): answers open and close over 0.4s on
+ * the old cubic-bezier(0.16, 1, 0.3, 1), which is expo.out. The plus turns
+ * 45° with a CSS transition (see Accordion.tsx), like the old "anticipate".
+ */
+export const ACCORDION_PRESET = {
+  panel: { duration: 0.4, ease: "expo.out" },
+} as const;
+
 /** Craft / Philosophy headings: words brighten as you scroll. */
 export const SCRUB_PRESET = {
   fromOpacity: 0.15,

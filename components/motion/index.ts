@@ -8,6 +8,8 @@
  *   <ScrubText>                 words brighten as you scroll
  *   <RevealSequence>            several reveals on one timeline (hero)
  *   <Marquee>                   endless ticker
+ *   <Timeline>                  steps on a line that draws as you scroll
+ *   <Accordion>                 questions that open one at a time (<details>)
  *   <Loader>                    first-visit loader (in app/layout.tsx)
  *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
@@ -20,6 +22,8 @@ export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";
 export { Stagger, type StaggerProps } from "./Stagger";
 export { ScrubText, type ScrubTextProps } from "./ScrubText";
 export { Marquee, type MarqueeProps } from "./Marquee";
+export { Timeline, type TimelineProps, type TimelineItem } from "./Timeline";
+export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion";
 export { Loader } from "./Loader";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
 export { onLoaderDone } from "./loader-events";

@@ -17,23 +17,18 @@
   --spacing-nav: 4.5rem;
 
   /* Legacy aliases: the old grey theme's names, remapped onto the new palette
-     so components not yet rewritten stay readable. Remove each one once
-     Phases 1–5 have replaced the components that use it. */
+     so components not yet rewritten stay readable. Still used by /about,
+     /contact, components/project and components/Input.tsx; remove each one
+     once Phases 3–5 have replaced the components that use it. */
   --color-background: var(--color-ivory);
   --color-on-background: var(--color-ink);
-  --color-surface: var(--color-ivory);
   --color-surface-container-lowest: #fffdf9;
   --color-surface-container-low: #f1ece3;
-  --color-surface-container: #ebe5da;
   --color-surface-container-high: #e4ddd0;
   --color-surface-container-highest: #dcd4c5;
-  --color-surface-bright: #ffffff;
   --color-on-surface: var(--color-ink);
   --color-on-surface-variant: #4a4744;
   --color-primary: var(--color-wine);
-  --color-primary-container: #8a3d5e;
-  --color-on-primary: var(--color-ivory);
-  --color-primary-dim: rgba(168, 77, 116, 0.4);
   --color-outline-variant: #cfc7ba;
   --color-error: #b3261e;
 
@@ -79,14 +74,6 @@
     @apply font-display text-[3.5rem] font-semibold leading-[1.1] -tracking-[0.04em];
   }
 
-  .text-headline-md {
-    @apply font-display text-[1.75rem] font-semibold leading-[1.1];
-  }
-
-  .text-body-lg {
-    @apply font-body text-[1rem] leading-relaxed text-on-surface-variant;
-  }
-
   .glass-surface {
     @apply bg-surface-container-high/60 backdrop-blur-3xl;
   }
@@ -97,10 +84,6 @@
 
   .ambient-shadow {
     box-shadow: 0 20px 80px -10px rgba(14, 14, 14, 0.18);
-  }
-
-  .btn-gradient {
-    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-container) 100%);
   }
 }
 

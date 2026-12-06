@@ -4,3 +4,10 @@ const inr = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 export function formatINR(amount: number): string {
   return `₹${inr.format(amount)}`;
 }
+
+const list = new Intl.ListFormat("en-IN", { style: "long", type: "conjunction" });
+
+/** formatList(["Domain", "Basic SEO", "Analytics"]) → "domain, basic SEO and analytics" */
+export function formatList(items: readonly string[]): string {
+  return list.format(items.map((item) => item.charAt(0).toLowerCase() + item.slice(1)));
+}
