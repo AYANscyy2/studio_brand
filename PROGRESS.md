@@ -111,6 +111,40 @@ Notes from Phase 2:
 
 ## Phase 4 — Pricing, concept form, contact ← NEXT
 
+Direction (agreed with Ayan 2026-12-07, picked from three options): a plain,
+easy-to-compare pricing page, and a one-page concept form with a live preview
+card. No new dependencies.
+- `/pricing`: `PageHero` → three package cards (`Stagger` card; stacked on
+  mobile, 3 columns on `lg`): name, price via `formatINR` ("from" for
+  Signature), `summary` as the "best for" line, what's included, Launch's
+  "not included", a button to `/concept`. No "most popular" badge or any
+  other claim we can't back up. → comparison table (must fit 390px without
+  page overflow: scroll inside the table or stack rows per feature) →
+  30/40/30 terms (`paymentTerms`) + "timeline starts when your content
+  arrives" → bundled (domain, basic SEO, analytics), third-party costs at
+  cost, you own everything → care plan → sample quote, labelled "Sample",
+  built only from real prices → FAQ (`Accordion` + `faq`) → `FinalCta`.
+- `/concept`: `PageHero`, then one page with the form in three groups:
+  "Your brand" (name, brand, Instagram handle with a fixed "@" prefix,
+  current site), "What you sell" (what you sell — the `niches` plus
+  "Something else" — and price range), "How to reach you" (WhatsApp, email,
+  message). Honeypot, client-side validation, success and error states.
+  Beside it on `lg` (sticky), above the submit button on mobile: a preview
+  card that fills in as they type ("A store concept for @handle", brand,
+  what they sell), with a short fade when the text changes; it's
+  `aria-hidden`, since the form already holds everything. No `FinalCta`.
+  If simple, also give the form a plain `action`/`method="post"` to the
+  Apps Script URL so it still sends without JS.
+- `/contact`: `PageHero` → three large tiles (WhatsApp, email, Instagram,
+  from `content/site.ts`) → short form (name, email or WhatsApp, message) on
+  the same endpoint, with a honeypot.
+- Form fields: rebuild `components/Input.tsx` in the new style (it still
+  uses the legacy colour aliases), shared by both forms.
+- Content not in the Facts stays `TODO(ayan)` and its UI hidden: Signature
+  inclusions, care plan inclusions, timelines, the price-range options for
+  the form, and the sample quote's rounding (30% of ₹17,999 isn't a whole
+  rupee).
+
 Notes from Phase 3:
 - Inner pages open with `components/PageHero.tsx` (ink band: eyebrow, h1,
   intro, buttons as children). It runs on `HERO_PRESET`
@@ -216,6 +250,10 @@ Notes from Phase 1:
 - [ ] Review the new home page copy in `content/site.ts` (all marked
       `TODO(ayan)`): package one-liners, "What you get" features, process
       steps, free concept wording
+- [ ] Before Phase 4 if possible: care plan inclusions (what ₹999/month
+      covers), typical timelines per package, price-range options for the
+      concept form, and a real sample quote (or how to round the 30/40/30
+      split)
 - [ ] Free concept: who qualifies? Any minimum (followers, catalogue size)?
       (`freeConcept.whoFor` in `content/site.ts`)
 - [ ] The old brand video (ImageKit `D_A_STUDIO___BRAND_VIDEO…mp4`) was dropped
@@ -253,6 +291,12 @@ Notes from Phase 1:
   the case study (phone shots capped at `max-w-sm`); the cards crop the first
   one from the top. The case-study "Visit" button is secondary: the wine
   primary stays on the final CTA.
+
+- 2026-12-07: Phase 4 direction (Ayan's pick of three): the pricing page stays
+  plain and side by side so packages are quick to compare; the concept form is
+  one page with a live preview card, the one playful touch. Rejected: a
+  "which package fits?" quiz with a multi-step form (more code), and one
+  scrolling band per package (hard to compare).
 
 ## Session log
 
