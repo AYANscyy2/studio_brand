@@ -34,6 +34,7 @@ export function Packages() {
                     {formatINR(pkg.price)}
                   </span>
                 </p>
+                <p className="mt-2 text-sm font-semibold text-ink/70">Usually {pkg.timeline}</p>
                 <p className="mt-4 text-ink/75">{pkg.summary}</p>
 
                 <ul className="mt-6 flex flex-col gap-2.5 border-t border-ink/10 pt-6 text-[15px]">
@@ -53,7 +54,7 @@ export function Packages() {
         <Reveal className="mt-10 flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-xl text-ink/75">
             After launch, you can add the care plan for {formatINR(carePlan.monthly)} a month or{" "}
-            {formatINR(carePlan.yearly)} a year.
+            {formatINR(carePlan.yearly)} a year: up to {carePlan.updatesPerMonth} updates a month.
           </p>
           <Button href="/pricing" variant="secondary">
             Compare packages

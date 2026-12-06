@@ -67,6 +67,8 @@ export type Package = {
   priceFrom: boolean;
   /** One line: who it suits. */
   summary: string;
+  /** Usual build time, counted from when the client's content arrives. */
+  timeline: string;
   includes: string[];
   notIncluded: string[];
 };
@@ -79,6 +81,7 @@ export const packages: Package[] = [
     price: 17999,
     priceFrom: false,
     summary: "For brands ready to move from DMs to a simple store with up to 25 products.",
+    timeline: "1–2 weeks",
     includes: [
       "Up to 25 products",
       "Size and colour variants (no stock tracking)",
@@ -103,6 +106,7 @@ export const packages: Package[] = [
     price: 34999,
     priceFrom: false,
     summary: "For brands that need customer accounts, stock tracking, cash on delivery and courier integration.",
+    timeline: "2–4 weeks",
     includes: [
       "Everything in Launch",
       "Customer accounts",
@@ -119,6 +123,7 @@ export const packages: Package[] = [
     price: 54999,
     priceFrom: true,
     summary: "For larger catalogues and brand-led stores.",
+    timeline: "3–5 weeks",
     // TODO(ayan): confirm exact inclusions for Signature.
     includes: ["Custom design and build"],
     notIncluded: [],
@@ -128,11 +133,22 @@ export const packages: Package[] = [
 /** Bundled in every package. */
 export const bundled = ["Domain", "Basic SEO", "Analytics"];
 
+// Ayan: "4 to 5 updates a month". Shown as a clear cap: up to 5.
+const careUpdates = 5;
+
 export const carePlan = {
   monthly: 999,
   yearly: 9999,
+  updatesPerMonth: careUpdates,
+  // TODO(ayan): review the examples of what counts as an update.
+  covers: `Up to ${careUpdates} updates a month, such as new products, price changes, photos or text.`,
 } as const;
 
+/**
+ * Amounts: the first two are rounded to whole rupees and the last is what's
+ * left, so they always add up to the price (₹5,400 + ₹7,200 + ₹5,399 for
+ * Launch). Use paymentSchedule() from lib/pricing.ts.
+ */
 export const paymentTerms = [
   { percent: 30, when: "to start" },
   { percent: 40, when: "on design approval" },
@@ -223,6 +239,30 @@ export const freeConcept = {
   noObligation: "If you don’t want to go ahead, you don’t owe us anything.",
 } as const;
 
+/** "Typical product price" options on the concept form. */
+export const priceRanges = [
+  `Under ${formatINR(500)}`,
+  `${formatINR(500)}–${formatINR(1500)}`,
+  `${formatINR(1500)}–${formatINR(5000)}`,
+  `Over ${formatINR(5000)}`,
+];
+
+/**
+ * The worked example on /pricing. Every amount comes from the package and
+ * care plan prices above, so it follows any price change.
+ */
+// TODO(ayan): review the example brand.
+export const sampleQuote: {
+  example: string;
+  packageId: Package["id"];
+  /** Shown as an optional extra after launch. */
+  carePlan: "monthly" | "yearly";
+} = {
+  example: "A jewellery brand with 20 products, ready to move from DMs to a store.",
+  packageId: "launch",
+  carePlan: "yearly",
+};
+
 // TODO(ayan): for each client, send an overview, results (if any), 3–5
 // screenshots (with their pixel sizes) and permission to show. `built` was
 // written only from the Facts in PROGRESS.md; review it and add detail.
@@ -269,11 +309,17 @@ export type FaqItem = { question: string; answer: string };
 
 // TODO(ayan): review. Every answer below only restates the Facts in
 // PROGRESS.md; add or reword questions as you like.
+const [launchPkg, storePkg, signaturePkg] = packages;
+
 export const faq: FaqItem[] = [
   {
     question: "How does payment work?",
     answer:
       "You pay 30% to start, 40% when you approve the design, and 30% at launch.",
+  },
+  {
+    question: "How long does it take?",
+    answer: `${launchPkg.name} usually takes ${launchPkg.timeline}, ${storePkg.name} ${storePkg.timeline} and ${signaturePkg.name} ${signaturePkg.timeline}. The clock starts when your products, photos and prices reach us.`,
   },
   {
     question: "What do I get with the Launch package?",
@@ -286,7 +332,7 @@ export const faq: FaqItem[] = [
   },
   {
     question: "What happens after launch?",
-    answer: `You can add the care plan for ${formatINR(carePlan.monthly)} a month or ${formatINR(carePlan.yearly)} a year.`,
+    answer: `You can add the care plan for ${formatINR(carePlan.monthly)} a month or ${formatINR(carePlan.yearly)} a year. It covers up to ${carePlan.updatesPerMonth} updates a month, such as new products, price changes, photos or text.`,
   },
   {
     question: "What is the free concept?",

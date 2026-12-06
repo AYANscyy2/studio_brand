@@ -140,10 +140,13 @@ card. No new dependencies.
   the same endpoint, with a honeypot.
 - Form fields: rebuild `components/Input.tsx` in the new style (it still
   uses the legacy colour aliases), shared by both forms.
-- Content not in the Facts stays `TODO(ayan)` and its UI hidden: Signature
-  inclusions, care plan inclusions, timelines, the price-range options for
-  the form, and the sample quote's rounding (30% of ₹17,999 isn't a whole
-  rupee).
+- Content ready in `content/site.ts` (2026-12-07): `packages[].timeline`,
+  `carePlan.covers` / `updatesPerMonth`, `priceRanges` (concept form),
+  `sampleQuote` (Launch for a 20-product jewellery brand + yearly care plan
+  as an optional extra; build its lines from the real prices).
+  `paymentSchedule(total)` in `lib/pricing.ts` gives the 30/40/30 amounts in
+  whole rupees (₹5,400 + ₹7,200 + ₹5,399 = ₹17,999). Still `TODO(ayan)`,
+  UI hidden: Signature inclusions.
 
 Notes from Phase 3:
 - Inner pages open with `components/PageHero.tsx` (ink band: eyebrow, h1,
@@ -224,7 +227,10 @@ Notes from Phase 1:
     order panel.
   - **Signature — from ₹54,999**: custom design and build for larger catalogues
     and brand-led stores. TODO(ayan): confirm exact inclusions.
-  - Care plan: ₹999/month or ₹9,999/year.
+  - Care plan: ₹999/month or ₹9,999/year. Covers 4–5 updates a month
+    (shown on the site as "up to 5 updates a month").
+  - Usual timelines, counted from when the client's content arrives:
+    Launch 1–2 weeks, Store 2–4 weeks, Signature 3–5 weeks.
   - Domain, basic SEO and analytics are bundled in all packages.
 - Clients (case studies):
   - **Bombay Creamery** — bombaycreamery.co — premium ice-cream brand;
@@ -250,10 +256,12 @@ Notes from Phase 1:
 - [ ] Review the new home page copy in `content/site.ts` (all marked
       `TODO(ayan)`): package one-liners, "What you get" features, process
       steps, free concept wording
-- [ ] Before Phase 4 if possible: care plan inclusions (what ₹999/month
-      covers), typical timelines per package, price-range options for the
-      concept form, and a real sample quote (or how to round the 30/40/30
-      split)
+- [x] Care plan inclusions and timelines per package (2026-12-07)
+- [ ] Review what Claude decided on 2026-12-07 (all in `content/site.ts`):
+      examples of a care-plan "update" (new products, price changes, photos,
+      text), concept-form price bands (under ₹500 / ₹500–₹1,500 /
+      ₹1,500–₹5,000 / over ₹5,000), sample quote example brand, and the
+      payment rounding (last payment takes the remainder)
 - [ ] Free concept: who qualifies? Any minimum (followers, catalogue size)?
       (`freeConcept.whoFor` in `content/site.ts`)
 - [ ] The old brand video (ImageKit `D_A_STUDIO___BRAND_VIDEO…mp4`) was dropped
@@ -298,9 +306,20 @@ Notes from Phase 1:
   "which package fits?" quiz with a multi-step form (more code), and one
   scrolling band per package (hard to compare).
 
+- 2026-12-07: Ayan gave the care plan (4–5 updates a month) and timelines,
+  and left the rest to Claude. Care plan shown as a clear cap, "up to 5".
+  Timelines shown as "usually". Payments: first two rounded to whole rupees,
+  last one is the remainder, so the parts always equal the price. Price bands
+  span bakery/skincare (under ₹500) to jewellery (over ₹5,000). The sample
+  quote is Launch, since it's the package most enquiries will start from.
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-07 · Content: package timelines, care plan coverage, concept-form price bands, sample quote and
+  `lib/pricing.ts` (`paymentSchedule`) added. Home: "Usually N weeks" on each package card, care plan line and a
+  new FAQ "How long does it take?". Lint (0 errors) + build pass; home Packages/FAQ checked at 390/1440.
 
 - 2026-12-07 · Phase 3: `/work` (PageHero + case-study grid shared with the home page) and static
   `/work/[slug]` ×3 (`dynamicParams = false`), `PageHero` + `HERO_PRESET`, new `CaseStudy` type,
