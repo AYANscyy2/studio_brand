@@ -262,7 +262,8 @@ Notes from Phase 5:
       in README → "Deploy"
 - [ ] **Ayan:** deploy to Cloudflare Pages (`out/`), connect d2astudio.in,
       set `NEXT_PUBLIC_FORM_ENDPOINT`, send a test form (README → "Deploy",
-      step 7 is the launch check)
+      step 7 is the launch check). Live on **Vercel** since 2026-12-08; the
+      launch check found 4 problems (see "Launch fixes" in Needs from Ayan)
 
 Notes from Phase 6 (for launch and later work):
 - New pages: use `pageMetadata({ title, description, path })` from
@@ -336,6 +337,24 @@ Notes from Phase 6 (for launch and later work):
     with student login.
 
 ## Needs from Ayan
+
+- [ ] **Launch fixes** (live check 2026-12-08; the site went up on Vercel,
+      not Cloudflare Pages):
+  1. **Site doesn't open in browsers.** `d2astudio.in` redirects to `www`,
+     but the certificate covers only `d2astudio.in`, so `www` fails with a
+     certificate error. Vercel → Settings → Domains: make `d2astudio.in`
+     the primary domain and set `www` to redirect to it (canonicals, sitemap
+     and OG URLs all use the bare domain). If `www` still errors, refresh
+     its certificate there.
+  2. **Forms can't send:** the build has no `NEXT_PUBLIC_FORM_ENDPOINT`.
+     Add it in Vercel → Environment Variables (Production), then redeploy.
+  3. **Old URLs 404 and the security headers are missing:** Vercel ignores
+     `public/_redirects` and `public/_headers`. Either move to Cloudflare
+     Pages (the plan), or stay on Vercel and Claude adds a `vercel.json`.
+  4. Vercel Hobby is for non-commercial use only (2026-12-06 decision).
+     Stay only on Pro, or move to Cloudflare Pages.
+  Email DNS was fine: Cloudflare MX, SPF, `cf2024-1` DKIM, Brevo code +
+  DKIM, DMARC `p=none`.
 
 - [ ] **Launch:** push `main` (`git push`; it's 11 commits ahead of GitHub),
       then follow README → "Deploy": connect Cloudflare Pages, add
@@ -504,6 +523,12 @@ Notes from Phase 6 (for launch and later work):
   now).
 
 ## Session log
+- 2026-12-08 · Launch check on the live site (no code changes). It's on Vercel. Bare domain → `www` (308),
+  `www` has no valid certificate, so browsers can't open it. With the certificate check off, all 8 pages,
+  sitemap, robots, OG image and the 404 work; canonicals point to the bare domain. Problems: no form endpoint
+  in the build, `/aboutus` and `/projects/*` 404 (no `_redirects` on Vercel), no `_headers`. Mail DNS intact.
+  Listed under Needs from Ayan → Launch fixes.
+
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
 
