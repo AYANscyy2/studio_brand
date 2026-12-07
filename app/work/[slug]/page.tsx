@@ -9,6 +9,7 @@ import { NextCaseStudy } from "@/components/work/NextCaseStudy";
 import { LeadScreenshot, ScreenshotGallery } from "@/components/work/Screenshots";
 import { clients } from "@/content/site";
 import { formatHost } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 
 // Static export: only the slugs below exist; anything else is the 404 page.
 export const dynamicParams = false;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   const { slug } = await params;
   const client = clients.find((c) => c.slug === slug);
   if (!client) return {};
-  return { title: client.name, description: client.summary };
+  return pageMetadata({ title: client.name, description: client.summary, path: `/work/${client.slug}` });
 }
 
 export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {

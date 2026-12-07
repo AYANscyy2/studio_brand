@@ -8,11 +8,13 @@ import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
 import { contact, nav, socials } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description: `WhatsApp ${contact.whatsapp.display}, email ${contact.email}, Instagram ${socials.instagram.handle}, or send a message.`,
-};
+  path: "/contact",
+});
 
 export default function ContactPage() {
   return (

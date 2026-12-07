@@ -65,7 +65,7 @@ export function RevealText({
       // autoSplit re-splits after fonts load / on resize and keeps the
       // returned animation's progress, so lines always match the layout.
       SplitText.create(el, {
-        ...textSplitVars(mode),
+        ...textSplitVars(mode, el),
         autoSplit: true,
         onSplit(self) {
           const targets = textTargets(self, mode);

@@ -10,6 +10,7 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion";
 import { loaderHeadScript } from "@/components/motion/loader-events";
 import { studio } from "@/content/site";
+import { openGraphBase, twitterBase } from "@/lib/metadata";
 
 const fraunces = Fraunces({
   variable: "--font-fraunces",
@@ -37,24 +38,19 @@ export const metadata: Metadata = {
   authors: [{ name: studio.founder }],
   creator: studio.name,
   metadataBase: new URL(studio.url),
+  // Defaults (the 404 uses them). Pages set their own: pageMetadata() in
+  // lib/metadata.ts, which also adds the canonical URL and og:url.
   openGraph: {
-    type: "website",
-    locale: "en_IN",
-    url: studio.url,
-    siteName: studio.name,
+    ...openGraphBase,
     title: studio.name,
     description: studio.description,
     // Image: app/opengraph-image.png (made by scripts/brand-images.mjs).
   },
   twitter: {
     // X falls back to the og:image above.
-    card: "summary_large_image",
+    ...twitterBase,
     title: studio.name,
     description: studio.description,
-  },
-  robots: {
-    index: true,
-    follow: true,
   },
 };
 

@@ -51,7 +51,9 @@ export function Hero() {
                 as="p"
                 split="lines"
                 {...HERO_PRESET.intro}
-                className="max-w-[34rem] text-lg text-ivory/75 md:text-xl"
+                // A fixed flex basis: with "auto", the split lines would set the
+                // width, the row would shrink it, and the lines would wrap again.
+                className="max-w-[34rem] text-lg text-ivory/75 md:basis-[34rem] md:text-xl"
               >
                 {studio.description}
               </RevealText>

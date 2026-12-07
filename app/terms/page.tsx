@@ -7,14 +7,18 @@ import { Section } from "@/components/Section";
 import { contact, studio } from "@/content/site";
 import { terms } from "@/content/terms";
 import { formatDate } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms",
   description: `How working with ${studio.name} works: payment, timelines, design changes, ownership, costs and the care plan, in plain words.`,
-};
+  path: "/terms",
+});
 
+// For the links in the tinted "Questions?" box: wine is 4.4:1 on that tint
+// (fails AA), wine-dark is 6.0:1.
 const linkClass =
-  "font-semibold text-wine underline decoration-wine/40 underline-offset-4 transition-colors duration-300 hover:decoration-wine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "font-semibold text-wine-dark underline decoration-wine/40 underline-offset-4 transition-colors duration-300 hover:decoration-wine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const number = (i: number) => String(i + 1).padStart(2, "0");
 
@@ -61,7 +65,7 @@ export default function TermsPage() {
                     href={`#${section.id}`}
                     className="group flex gap-3 py-1 text-ink/75 transition-colors duration-300 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
                   >
-                    <span className="w-6 shrink-0 text-ink/50 tabular-nums" aria-hidden="true">
+                    <span className="w-6 shrink-0 text-ink/60 tabular-nums" aria-hidden="true">
                       {number(i)}
                     </span>
                     <span className="underline decoration-transparent underline-offset-4 transition-colors duration-300 group-hover:decoration-ink/40">
@@ -86,7 +90,7 @@ export default function TermsPage() {
                   id={`${section.id}-title`}
                   className="flex items-baseline gap-4 text-2xl leading-tight tracking-[-0.02em] md:text-3xl"
                 >
-                  <span className="font-body text-sm font-semibold text-ink/50 tabular-nums" aria-hidden="true">
+                  <span className="font-body text-sm font-semibold text-ink/60 tabular-nums" aria-hidden="true">
                     {number(i)}
                   </span>
                   {section.title}

@@ -27,22 +27,25 @@ export function Extras() {
               </Reveal>
               <Stagger as="dl" className="flex flex-col">
                 {group.items.map((extra) => (
-                  <div key={extra.id} className="border-b border-ink/10 py-5">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <dt className="font-display text-lg font-semibold tracking-tight">
-                        {extra.name}
-                      </dt>
-                      <dd className="font-semibold whitespace-nowrap">
-                        {extra.priceFrom && (
-                          <span className="text-sm font-normal text-ink/70">from </span>
-                        )}
-                        {formatINR(extra.price)}
-                        {extra.per && (
-                          <span className="text-sm font-normal text-ink/70"> / {extra.per}</span>
-                        )}
-                      </dd>
-                    </div>
-                    <dd className="mt-1.5 text-ink/75">{extra.body}</dd>
+                  // A grid, not a nested row: a <dl> may wrap each dt/dd group
+                  // in one <div>, no deeper.
+                  <div
+                    key={extra.id}
+                    className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 border-b border-ink/10 py-5"
+                  >
+                    <dt className="font-display text-lg font-semibold tracking-tight">
+                      {extra.name}
+                    </dt>
+                    <dd className="font-semibold whitespace-nowrap">
+                      {extra.priceFrom && (
+                        <span className="text-sm font-normal text-ink/70">from </span>
+                      )}
+                      {formatINR(extra.price)}
+                      {extra.per && (
+                        <span className="text-sm font-normal text-ink/70"> / {extra.per}</span>
+                      )}
+                    </dd>
+                    <dd className="col-span-2 mt-1.5 text-ink/75">{extra.body}</dd>
                   </div>
                 ))}
               </Stagger>

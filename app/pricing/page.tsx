@@ -15,13 +15,15 @@ import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
 import { bundled, nav, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Pricing",
   description: `${packages
     .map((pkg) => `${pkg.name} ${pkg.priceFrom ? "from " : ""}${formatINR(pkg.price)}`)
     .join(", ")}. Fixed scope, paid ${paymentTerms.map((t) => t.percent).join("/")}, with ${formatList(bundled)} included.`,
-};
+  path: "/pricing",
+});
 
 export default function PricingPage() {
   return (

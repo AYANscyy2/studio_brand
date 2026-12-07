@@ -5,11 +5,13 @@ import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { CaseStudyGrid } from "@/components/work/CaseStudyGrid";
 import { clients } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Work",
   description: `Sites we've built for ${new Intl.ListFormat("en-IN", { type: "conjunction" }).format(clients.map((c) => c.name))}.`,
-};
+  path: "/work",
+});
 
 export default function WorkPage() {
   return (

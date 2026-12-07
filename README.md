@@ -75,10 +75,29 @@ and `FORMS` at the top of the script.
 
 ## Deploy
 
-The build is a static export (`output: "export"`), so it can be hosted on
-Cloudflare Pages:
+The build is a static export (`output: "export"`), hosted on Cloudflare Pages.
+`public/_redirects` (old URLs → new) and `public/_headers` (caching, security
+headers) are copied into `out/` and only take effect on Cloudflare.
 
-- Build command: `npm run build`
-- Output directory: `out`
-- Environment variable: `NEXT_PUBLIC_FORM_ENDPOINT` (the Google Apps Script
-  web-app URL; see "Forms")
+First time:
+
+1. Push `main` to GitHub (`git push`).
+2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to
+   Git** → pick `studio_brand`.
+3. Framework preset: **None**. Build command: `npm run build`. Build output
+   directory: `out`. Node comes from `.node-version` (22).
+4. **Environment variables (Production)**: `NEXT_PUBLIC_FORM_ENDPOINT` = the
+   Apps Script web-app URL (see "Forms"). It's baked in at build time.
+5. Save and deploy. Open the `*.pages.dev` URL and check it.
+6. **Custom domains → Set up a custom domain** → `d2astudio.in`, then
+   `www.d2astudio.in`. If the domain's DNS is already on Cloudflare this is
+   one click; otherwise follow the records it shows at your registrar. Add a
+   redirect from `www` to the bare domain (Rules → Redirect Rules) so there's
+   one address.
+7. On the live site: send a test from /concept and /contact (a row should
+   appear in the Sheet and an email at business@d2astudio.in), open
+   `/aboutus` and `/projects/x` (should redirect), and check the link preview
+   by pasting the URL into WhatsApp.
+
+After that, every push to `main` redeploys. Changing the environment variable
+needs a new deploy (**Deployments → Retry deployment**).

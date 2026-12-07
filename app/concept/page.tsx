@@ -4,11 +4,13 @@ import { Container } from "@/components/Container";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { freeConcept } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Free concept",
   description: `${freeConcept.what} ${freeConcept.noObligation}`,
-};
+  path: "/concept",
+});
 
 export default function ConceptPage() {
   return (

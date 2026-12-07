@@ -75,7 +75,7 @@ export const STAGGER_PRESETS = {
     ease: EASE.out,
     start: "top 88%",
   },
-  /** Cards lift in (About process / curators). */
+  /** Cards lift in (package cards, What you get, contact tiles). */
   card: {
     from: { opacity: 0, y: 60, scale: 0.98 },
     duration: 1.1,

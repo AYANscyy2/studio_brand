@@ -40,10 +40,20 @@ export function textMode(split: TextSplit, mobile: boolean): TextSplit {
   return mobile ? "lines" : split;
 }
 
-export function textSplitVars(mode: TextSplit): SplitText.Vars {
+/**
+ * aria "auto" puts the text in an aria-label and hides the pieces, but
+ * aria-label isn't allowed on a plain <p>/<span>. There we use "none": the
+ * pieces stay readable text in reading order.
+ */
+function splitAria(el: Element): SplitText.Vars["aria"] {
+  return /^H[1-6]$/.test(el.tagName) || el.hasAttribute("role") ? "auto" : "none";
+}
+
+export function textSplitVars(mode: TextSplit, el: Element): SplitText.Vars {
   return {
     type: mode === "words" ? "words,lines" : "lines",
     linesClass: "line-mask",
+    aria: splitAria(el),
   };
 }
 

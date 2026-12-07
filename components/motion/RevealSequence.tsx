@@ -47,13 +47,20 @@ export function RevealSequence({
         scrollTrigger: trigger === "scroll" ? onceTrigger(root, start) : undefined,
       });
 
+      const splits: SplitText[] = [];
+      // One-shot: once it has played, put the text back as it was, so later
+      // resizes or rotations re-wrap it naturally instead of keeping the
+      // lines measured at load.
+      tl.eventCallback("onComplete", () => splits.forEach((s) => s.revert()));
+
       root.querySelectorAll<HTMLElement>(`[${STEP_ATTR}]`).forEach((el) => {
         const step = JSON.parse(el.getAttribute(STEP_ATTR) ?? "{}") as SequenceStep;
 
         if (step.kind === "text") {
           const mode = textMode(step.split, mobile);
           // Created inside the useGSAP context, so it's reverted on cleanup.
-          const split = SplitText.create(el, textSplitVars(mode));
+          const split = SplitText.create(el, textSplitVars(mode, el));
+          splits.push(split);
           const v = textVars(step.split, mobile, step);
           tl.fromTo(textTargets(split, mode), v.from, v.to, step.position);
         } else {

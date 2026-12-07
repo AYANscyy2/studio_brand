@@ -8,11 +8,13 @@ import { ClientStrip } from "@/components/home/ClientStrip";
 import { FinalCta } from "@/components/home/FinalCta";
 import { PageHero } from "@/components/PageHero";
 import { about, studio } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "About",
   description: `${studio.name} (“${studio.meaning}”) is ${studio.founder}’s one-person web studio. ${studio.description}`,
-};
+  path: "/about",
+});
 
 export default function AboutPage() {
   return (

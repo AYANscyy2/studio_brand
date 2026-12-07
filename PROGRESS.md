@@ -209,7 +209,7 @@ Notes from Phase 4:
       `.glass-surface`, `.ghost-border`, `.ambient-shadow` utilities from
       `globals.css` once /about no longer uses them (it's the last user)
 
-## Phase 6 — QA and launch ← NEXT
+## Phase 6 — QA and launch ← NEXT (QA ✓ 2026-12-07; launch waits on Ayan)
 
 Notes from Phase 5:
 - /about = `PageHero` → `NameMeaning` → `Founder` → `BrandVideo` →
@@ -246,15 +246,47 @@ Notes from Phase 5:
   the site uses them yet). The logo
   kit (`assets/d2a-logo-kit/`) is committed; the script reads it.
 
-- [ ] Every page checked at 390px, 768px, 1440px
-- [ ] Contrast (WCAG AA), keyboard nav, alt text, one `h1` per page
-- [ ] Motion check: no jank on a mid-range Android, no layout jumps after
-      reveals, nothing stuck hidden, reduced-motion mode shows everything,
-      ScrollTrigger positions right after navigating between pages
-- [ ] Lighthouse mobile: performance ≥ 85, accessibility and SEO ≥ 90
-- [ ] Search repo for leftover fake content, old emails, `d2astudio.dev`
-- [ ] Deploy to Cloudflare Pages (`out/`), connect d2astudio.in, set
-      `NEXT_PUBLIC_FORM_ENDPOINT`, send a test form
+- [x] Every page checked at 390px, 768px, 1440px
+- [x] Contrast (WCAG AA), keyboard nav, alt text, one `h1` per page
+- [x] Motion check: no layout jumps after reveals (CLS 0), nothing stuck
+      hidden, reduced-motion mode shows everything, ScrollTrigger positions
+      right after navigating between pages. "Mid-range Android" was
+      emulated (4× CPU throttle, 412px): no long tasks, no frame over 50ms.
+      A real phone is still to try (Needs from Ayan)
+- [x] Lighthouse mobile: performance ≥ 85, accessibility and SEO ≥ 90
+      (scores in the Session log)
+- [x] Search repo for leftover fake content, old emails, `d2astudio.dev`
+- [x] SEO: per-page title, description, canonical, `og:*` and X tags
+      (`pageMetadata()` in `lib/metadata.ts`)
+- [x] Deploy prep: `public/_headers`, `.node-version`, step-by-step deploy
+      in README → "Deploy"
+- [ ] **Ayan:** deploy to Cloudflare Pages (`out/`), connect d2astudio.in,
+      set `NEXT_PUBLIC_FORM_ENDPOINT`, send a test form (README → "Deploy",
+      step 7 is the launch check)
+
+Notes from Phase 6 (for launch and later work):
+- New pages: use `pageMetadata({ title, description, path })` from
+  `lib/metadata.ts`. Setting `openGraph` by hand drops the OG image (Next
+  merges metadata shallowly and adds `app/opengraph-image.png` only where no
+  page sets `openGraph`). Home sets its own in `app/page.tsx`; the root layout
+  keeps the defaults the 404 uses.
+- Motion kit fixes (same look and timings): `RevealSequence` reverts its
+  SplitText once the one-shot timeline ends, so a resize or phone rotation
+  re-wraps the hero naturally; SplitText uses `aria: "auto"` only on headings
+  (or elements with a role) and `"none"` elsewhere, because `aria-label` isn't
+  allowed on a plain `<p>`. In a flex row, give split text a fixed basis
+  (the hero paragraph has `md:basis-[34rem]`): with `auto`, the split lines
+  set its width and it re-wraps.
+- A `<dl>` may wrap each dt/dd group in one `<div>`, no deeper (Extras now
+  uses a grid row).
+- Lighthouse runs against `out/` need compression to match Cloudflare:
+  without it, home scored 65 (LCP 7.2s); with brotli, 86–87. The loader
+  doesn't change the score.
+- `public/_headers` has no Content-Security-Policy: Next's inline scripts and
+  the loader's head script would need hashes or nonces. Add one later if
+  wanted.
+- QA scripts (Playwright + Lighthouse, borrowed from other local projects,
+  no dependency added) were kept out of the repo.
 
 ---
 
@@ -305,6 +337,21 @@ Notes from Phase 5:
 
 ## Needs from Ayan
 
+- [ ] **Launch:** push `main` (`git push`; it's 11 commits ahead of GitHub),
+      then follow README → "Deploy": connect Cloudflare Pages, add
+      `NEXT_PUBLIC_FORM_ENDPOINT`, connect d2astudio.in (+ `www` redirect), and
+      do the launch check in step 7 (test form, old-URL redirects, WhatsApp
+      link preview)
+- [ ] Try the live site on a real iPhone (Safari: the hero, problem and final
+      CTA videos use the mp4 fallback) and a real mid-range Android (smooth
+      scrolling). Phase 6 could only emulate these
+- [ ] Hero video on phones: its captions ("01 YOUR FEED", "02 A REAL BAG",
+      "03 PAID VIA UPI") sit about halfway down the phone cut, which on
+      360–390px phones is right beside the headline ("store. 01 YOUR FEED").
+      From 430px up, and on tablets and desktop, they don't clash. Options:
+      (a) a phone cut (`spark-mobile`) without captions or with them above
+      the icon, (b) darken that band on phones in code (captions disappear
+      there). (a) keeps the most; tell me which
 - [ ] For each client: overview, results (if any), 3–5 screenshots with their
       pixel sizes (width × height), permission to show
 - [ ] Review "What we built" in `content/site.ts` (`clients[].built`). It was
@@ -446,9 +493,31 @@ Notes from Phase 5:
   rate card's sample quote. Comparison groups and the "dash" legend follow
   rate card page 3. Creator packages left off until Ayan decides.
 
+- 2026-12-07: Phase 6 (Claude's calls): the Problem heading's word-brighten
+  scrub (`ScrubText`) is kept even though Lighthouse flags its dim start
+  state (words at 15% before you scroll): it's the effect itself, and
+  accessibility still scores 96. /terms clause numbers went from ink/50 to
+  ink/60 (4.9:1), and the "Questions?" links to wine-dark (wine is 4.4:1 on
+  that tint). The 404 keeps the site's default title (only
+  `global-not-found` can set one; 404s are noindexed anyway). The stacked
+  wordmark files stay in `public/brand/` (part of `Logo`'s API, unused for
+  now).
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-07 · Phase 6 (QA): committed the pending rate-card pricing update first. Scripted checks on `out/`
+  (served with clean URLs + brotli): 11 pages × 390/768/1440 × normal/reduced/no-JS (overflow, one h1, heading
+  order, alt/names, contrast, nothing left faded/offset, console, 404s), keyboard on every page (focus ring, skip
+  link, menu trap + Escape, accordion), loader once per session, reduced motion = no loader/cursor/Lenis, client
+  nav (lands at top, reveals settle as on a fresh load), CLS 0, 4× CPU throttle with no long tasks. Fixed: hero
+  paragraph re-wrapping at 768 (+ `RevealSequence` reverts its split), `aria-label` on split `<p>`s, Extras
+  `<dl>` nesting, /terms contrast (numbers, links), og:image missing on inner pages, duplicate robots on 404.
+  Added per-page metadata, `_headers`, `.node-version`, README deploy steps. Lighthouse mobile (perf / a11y / BP /
+  SEO): home 86–87/96/100/100, /pricing 90/100/100/100, /about 93/100, /work 94/100, case studies 95/100,
+  /concept /contact /terms 95/100 (all SEO 100). Lint + build pass. Left: deploy, real-device check and the hero
+  video captions on phones (Needs from Ayan).
 
 - 2026-12-07 · Background videos (between phases; Phase 6 still next): Ayan's loops from
   `assets/d2a-animated video` → `public/video/` (webm + H.264 mp4 + first-frame webp poster, wide + phone
