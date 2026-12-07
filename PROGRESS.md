@@ -523,6 +523,11 @@ Notes from Phase 6 (for launch and later work):
   now).
 
 ## Session log
+- 2026-12-08 · Full-screen page heroes (Ayan's request; Phase 6 launch still next): `PageHero` now uses the home
+  hero's layout: fills the screen under the nav (`100svh` − nav), eyebrow at the top, heading at the bottom at
+  the home size, intro + buttons in one row below. Applies to /work, case studies, /pricing, /concept,
+  /contact, /about, /terms. No background video on inner pages (no footage for them). Lint + build pass;
+  checked at 390 and 1440 (no overflow). Note: on /concept and /contact the form now starts below the fold.
 - 2026-12-08 · Launch check on the live site (no code changes). It's on Vercel. Bare domain → `www` (308),
   `www` has no valid certificate, so browsers can't open it. With the certificate check off, all 8 pages,
   sitemap, robots, OG image and the 404 work; canonicals point to the bare domain. Problems: no form endpoint
