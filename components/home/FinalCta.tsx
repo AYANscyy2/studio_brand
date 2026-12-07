@@ -2,18 +2,37 @@ import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { WhatsAppIcon } from "@/components/layout/WhatsAppButton";
-import { Reveal, RevealText } from "@/components/motion";
+import { LoopVideo, Reveal, RevealText } from "@/components/motion";
 import { contact, nav } from "@/content/site";
+import { videos } from "@/content/videos";
 
 export function FinalCta() {
   return (
-    <Section tone="ink" aria-labelledby="cta-title" className="border-b border-ivory/10">
-      <Container className="flex flex-col items-start gap-8 md:py-12">
+    <Section
+      tone="ink"
+      aria-labelledby="cta-title"
+      className="relative isolate overflow-hidden border-b border-ivory/10 max-lg:pt-0"
+    >
+      {/* Order slips printing for "yourbrand". Below lg: a strip above the
+          text (tall cut, printer in view), edges fading into the ink, pause
+          button at the top, clear of the WhatsApp button. From lg: the whole
+          band, wide cut, printer on the right. */}
+      <LoopVideo
+        video={videos.receipt}
+        tallQuery="(max-width: 1023px)"
+        className="aspect-[4/5] max-h-[30rem] w-full lg:absolute lg:inset-0 lg:aspect-auto lg:max-h-none"
+        objectClassName="object-[50%_30%] lg:object-right"
+        layerClassName="max-lg:[mask-image:linear-gradient(to_bottom,transparent,black_25%,black_85%,transparent)]"
+        overlayClassName="lg:bg-linear-to-r lg:from-ink/85 lg:via-ink/40 lg:via-50% lg:to-transparent lg:to-75%"
+        controlClassName="top-6 right-6 md:right-10 lg:top-auto lg:right-20 lg:bottom-10"
+      />
+
+      <Container className="relative z-10 flex flex-col items-start gap-8 md:py-12">
         <RevealText
           as="h2"
           id="cta-title"
           split="words"
-          className="max-w-5xl text-[clamp(2.5rem,8vw,6.5rem)] leading-[1] tracking-[-0.04em]"
+          className="max-w-5xl text-[clamp(2.5rem,8vw,6.5rem)] leading-[1] tracking-[-0.04em] lg:max-w-[62%]"
         >
           Ready to sell beyond the DMs?
         </RevealText>

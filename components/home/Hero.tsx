@@ -1,19 +1,21 @@
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
-import { HERO_PRESET, Reveal, RevealSequence, RevealText } from "@/components/motion";
+import { HERO_PRESET, LoopVideo, Reveal, RevealSequence, RevealText } from "@/components/motion";
 import { nav, studio } from "@/content/site";
+import { videos } from "@/content/videos";
 
 // Same timeline as the old hero (HERO_PRESET, shared with PageHero): the label
 // at the top fades in, heading words rise, then the paragraph lines and the
-// buttons overlap in.
+// buttons overlap in. Behind it, the spark loop: wide cut on the right in
+// landscape, tall cut above the text in portrait.
 
 export function Hero() {
   return (
     <section
       aria-labelledby="hero-title"
-      className="flex min-h-[calc(100svh-var(--spacing-nav))] bg-ink text-ivory"
+      className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
     >
-      <Container className="flex pt-10 pb-12 md:pt-14 md:pb-16">
+      <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
         <RevealSequence
           trigger="loader"
           delay={HERO_PRESET.delay}
@@ -66,6 +68,17 @@ export function Hero() {
           </div>
         </RevealSequence>
       </Container>
+
+      <LoopVideo
+        video={videos.spark}
+        tallQuery="(orientation: portrait)"
+        afterLoader
+        priority
+        className="absolute inset-0"
+        objectClassName="object-right portrait:object-top"
+        overlayClassName="bg-linear-to-r from-ink/85 via-ink/35 via-45% to-transparent to-70% portrait:bg-linear-to-t portrait:from-ink portrait:from-35% portrait:via-ink/60 portrait:via-55% portrait:to-transparent portrait:to-80%"
+        controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
+      />
     </section>
   );
 }

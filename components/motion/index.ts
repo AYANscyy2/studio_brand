@@ -12,6 +12,7 @@
  *   <Accordion>                 questions that open one at a time (<details>)
  *   <SwapText>                  live text that fades up when it changes
  *   <Loader>                    first-visit loader (in app/layout.tsx)
+ *   <LoopVideo>                 muted background loop: poster first, plays on screen, pause button
  *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
  * shorter and split by lines on mobile. Timings live in ./presets.
@@ -27,6 +28,7 @@ export { Timeline, type TimelineProps, type TimelineItem } from "./Timeline";
 export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion";
 export { SwapText, type SwapTextProps } from "./SwapText";
 export { Loader } from "./Loader";
+export { LoopVideo, type LoopVideoProps } from "./LoopVideo";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
 export { onLoaderDone } from "./loader-events";
 export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET } from "./presets";
