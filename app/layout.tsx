@@ -44,10 +44,11 @@ export const metadata: Metadata = {
     siteName: studio.name,
     title: studio.name,
     description: studio.description,
-    // OG image comes in Phase 5.
+    // Image: app/opengraph-image.png (made by scripts/brand-images.mjs).
   },
   twitter: {
-    card: "summary",
+    // X falls back to the og:image above.
+    card: "summary_large_image",
     title: studio.name,
     description: studio.description,
   },

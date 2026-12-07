@@ -1,9 +1,12 @@
+import Link from "next/link";
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
-import { Stagger } from "@/components/motion";
-import { bundled, paymentTerms, pricingNotes } from "@/content/site";
+import { Reveal, Stagger } from "@/components/motion";
+import { bundled, nav, paymentTerms, pricingNotes } from "@/content/site";
 import { capitalize, formatList } from "@/lib/format";
+
+const [termsLink] = nav.legal;
 
 const [first, ...rest] = paymentTerms;
 const payment = `${first.percent}% ${first.when}, ${new Intl.ListFormat("en-IN", { type: "conjunction" }).format(
@@ -31,14 +34,28 @@ export function PricingTerms() {
           className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)] lg:self-start"
         />
 
-        <Stagger as="dl" className="flex flex-col gap-6 md:gap-8">
-          {points.map((point) => (
-            <div key={point.term} className="border-t border-ink/15 pt-5">
-              <dt className="font-display text-xl font-semibold tracking-tight">{point.term}</dt>
-              <dd className="mt-2 text-ink/75">{point.detail}</dd>
-            </div>
-          ))}
-        </Stagger>
+        <div className="flex flex-col gap-8">
+          <Stagger as="dl" className="flex flex-col gap-6 md:gap-8">
+            {points.map((point) => (
+              <div key={point.term} className="border-t border-ink/15 pt-5">
+                <dt className="font-display text-xl font-semibold tracking-tight">{point.term}</dt>
+                <dd className="mt-2 text-ink/75">{point.detail}</dd>
+              </div>
+            ))}
+          </Stagger>
+          <Reveal>
+            <p className="text-ink/75">
+              Design changes, cancelling and the care plan are in{" "}
+              <Link
+                href={termsLink.href}
+                className="font-semibold text-wine underline decoration-wine/40 underline-offset-4 transition-colors duration-300 hover:decoration-wine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                the full terms
+              </Link>
+              .
+            </p>
+          </Reveal>
+        </div>
       </Container>
     </Section>
   );

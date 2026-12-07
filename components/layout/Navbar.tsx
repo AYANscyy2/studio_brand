@@ -96,7 +96,7 @@ export function Navbar() {
         <Container as="nav" aria-label="Main" className="flex h-nav items-center justify-between gap-6">
           <Link href="/" aria-label="d2a Studio, home" className="rounded-sm focus-visible:outline-2 focus-visible:outline-ink">
             {/* Pull the logo's clear space into the gutter so the glyphs line up with the page edge. */}
-            <Logo className="-ml-[0.55em] text-[1.6rem]" />
+            <Logo preload className="-ml-[0.55em] text-[1.6rem]" />
           </Link>
 
           <ul className="hidden items-center gap-10 lg:flex">

@@ -23,14 +23,24 @@ Use npm only (`package-lock.json`).
 - **`content/site.ts`**: all contact details, links, packages and prices,
   clients and FAQ. Edit content here; components read from it. Values marked
   `TODO(ayan)` are still to come, and the UI hides them while they're empty.
+  The /about page's story, photo and video live here too (`about`).
+- **`content/terms.ts`**: the /terms page text. Prices, percentages and
+  contact details in it come from `content/site.ts`.
 - **`app/globals.css`**: brand tokens (Ink `#0E0E0E`, Ivory `#F7F3EC`,
   Wine `#A84D74`) and fonts.
 - **`components/motion/`**: the motion kit (text reveals, fades, staggers,
   marquee, loader). New sections use these so the site moves consistently.
   Timings are in `components/motion/presets.ts`.
-- **`components/Logo.tsx`**: the d2a Studio wordmark.
+- **`components/Logo.tsx`**: the d2a Studio wordmark (artwork from
+  `assets/d2a-logo-kit/`, trimmed copies in `public/brand/`).
 - **`PROGRESS.md`**: the rebuild plan and what's done.
 - **`scripts/apps-script.gs`**: the form endpoint (see "Forms").
+- **Favicon, app icons and the social preview image** are plain files in
+  `app/` (`favicon.ico`, `icon.svg`, `icon.png`, `apple-icon.png`,
+  `opengraph-image.png`). Rebuild them from the logo kit with
+  `node scripts/brand-images.mjs` (needs the internet for the fonts).
+- **`app/sitemap.ts`, `app/robots.ts`**: built from the nav links and the
+  clients in `content/site.ts`, so new pages there are listed automatically.
 
 ## Forms
 

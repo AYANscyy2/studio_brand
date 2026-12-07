@@ -99,7 +99,7 @@ export function Loader() {
     >
       <div className="flex flex-col items-center justify-center gap-12 -mt-[5%]">
         <div ref={logoRef}>
-          <Logo tone="ivory" variant="horizontal" className="text-5xl md:text-6xl" />
+          <Logo tone="ivory" variant="horizontal" preload className="text-5xl md:text-6xl" />
         </div>
 
         <div className="relative w-48 h-48 flex items-center justify-center">

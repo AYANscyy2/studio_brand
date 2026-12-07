@@ -286,6 +286,78 @@ export const freeConcept = {
   noObligation: "If you don’t want to go ahead, you don’t owe us anything.",
 } as const;
 
+export type AboutPhoto = { src: string; width: number; height: number; alt: string };
+
+/** A video file with its real pixel size (sets the frame, so nothing jumps). */
+export type AboutVideo = {
+  src: string;
+  /** Still shown before it plays, under reduced motion and without JS. */
+  poster: string;
+  width: number;
+  height: number;
+  /** What it shows, for screen readers. */
+  label: string;
+};
+
+const [dreamWord, toWord, actionWord] = studio.meaning.split(" ");
+const [aboutPayStart, aboutPayDesign, aboutPayLaunch] = paymentTerms;
+
+/**
+ * /about. Facts only (Ayan, 2026-12-07): no backstory until Ayan sends one.
+ * The story, photo and video blocks stay hidden while they're empty.
+ * Copy speaks as "we", like the rest of the site.
+ */
+export const about: {
+  /** d2a, letter by letter (the "2" is set in wine italic, as in the wordmark). */
+  name: { letter: string; word: string }[];
+  nameLine: string;
+  founder: { name: string; role: string; intro: string };
+  story: string[];
+  photo: AboutPhoto | null;
+  video: AboutVideo | null;
+  principles: { title: string; body: string }[];
+} = {
+  name: [
+    { letter: "d", word: dreamWord },
+    { letter: "2", word: toWord },
+    { letter: "a", word: actionWord },
+  ],
+  // TODO(ayan): review.
+  nameLine:
+    "You bring the dream: the brand you’ve built on Instagram. We bring the action: a store that takes orders.",
+  founder: {
+    name: studio.founder,
+    role: "Founder",
+    intro: `d2a Studio is a one-person studio. You deal with ${studio.founder} directly, from the free concept to launch.`,
+  },
+  // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
+  story: [],
+  // TODO(ayan): founder photo: put it in /public and add { src, width, height, alt }.
+  photo: null,
+  // TODO(ayan): the brand video, once you have a real one (the old Veo clip is AI-generated).
+  video: null,
+  // TODO(ayan): review the wording; every point restates the Facts.
+  principles: [
+    {
+      title: "You talk to the person doing the work",
+      body: `From your first message to launch, you deal with ${studio.founder}. No account managers, no hand-offs.`,
+    },
+    {
+      title: "You see it before you pay",
+      body: `For brands that are a good fit, we design a concept homepage first, free. ${freeConcept.noObligation}`,
+    },
+    {
+      title: "A fixed price and a fixed scope",
+      body: `Every package has a set price and a set list of what’s included. You pay ${aboutPayStart.percent}% ${aboutPayStart.when}, ${aboutPayDesign.percent}% ${aboutPayDesign.when} and ${aboutPayLaunch.percent}% ${aboutPayLaunch.when}.`,
+    },
+    {
+      title: "Made for phones first",
+      body: "Your customers find you on Instagram, on their phones. So every store is designed for a small screen first.",
+    },
+    { title: "Yours to keep", body: pricingNotes.ownership },
+  ],
+};
+
 /** "Typical product price" options on the concept form. */
 export const priceRanges = [
   `Under ${formatINR(500)}`,

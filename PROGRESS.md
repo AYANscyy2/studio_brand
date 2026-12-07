@@ -177,7 +177,7 @@ Notes from Phase 1:
       and setup steps in README
 - [x] `/contact`: email, WhatsApp, Instagram, short form (same endpoint)
 
-## Phase 5 — About, terms, polish ← NEXT
+## Phase 5 — About, terms, polish ✓ (2026-12-07)
 
 Notes from Phase 4:
 - Forms: fields come from `components/Input.tsx` (`Input`, `Textarea`,
@@ -195,21 +195,56 @@ Notes from Phase 4:
 - The theme's `h-12` is 64px (spacing override); inputs use `h-14` (56px).
 - Inner pages without a FinalCta: /concept and /contact (both are the CTA).
 
-- [ ] `/about`: the old `/aboutus` page now lives in `app/about/page.tsx`. It
+- [x] `/about`: the old `/aboutus` page now lives in `app/about/page.tsx`. It
       still has invented stats ("99+", "12+") and the "Curators" team
       section; remove both here
-- [ ] `/about`: solo founder, real story (d2a = dream to action), how I work;
-      founder photo slot hidden until provided
-- [ ] `/terms`: plain-language terms (payment 30/40/30, scope, revisions,
+- [x] `/about`: solo founder, real story (d2a = dream to action), how I work;
+      founder photo slot hidden until provided (story and video slots too)
+- [x] `/terms`: plain-language terms (payment 30/40/30, scope, revisions,
       ownership, third-party costs, care plan)
-- [ ] Favicon + OG image (use the symbol once its SVG exists; until then, a
-      simple "d2a" text OG image)
-- [ ] `sitemap.ts`, `robots.ts`
-- [ ] Remove the rest of the legacy colour aliases and the `.text-display-lg`,
+- [x] Favicon + OG image: favicon, app icons and the OG wordmark come from
+      Ayan's logo kit (`assets/d2a-logo-kit/`) via `scripts/brand-images.mjs`
+- [x] `sitemap.ts`, `robots.ts`
+- [x] Remove the rest of the legacy colour aliases and the `.text-display-lg`,
       `.glass-surface`, `.ghost-border`, `.ambient-shadow` utilities from
       `globals.css` once /about no longer uses them (it's the last user)
 
-## Phase 6 — QA and launch
+## Phase 6 — QA and launch ← NEXT
+
+Notes from Phase 5:
+- /about = `PageHero` → `NameMeaning` → `Founder` → `BrandVideo` →
+  `HowWeWork` → `ClientStrip` → `FinalCta` (sections in `components/about/`;
+  `ClientStrip` now takes a `className`). The story, photo and video show
+  only once `about.story` / `about.photo` / `about.video` in
+  `content/site.ts` are set. `BrandVideo` (the one client piece) was tested
+  with a temporary video, since removed: it loads nothing until on screen,
+  plays only in view, keeps the visitor's pause, never autoplays under
+  reduced motion, shows the poster without JS. A new video needs its real
+  `width`/`height` and a `poster`.
+- /terms text is in `content/terms.ts` (apart from site.ts only because of
+  `paymentSchedule()`). Each clause has an anchor (`/terms#payment`,
+  `#care-plan`, …); the "On this page" list shows on `lg` only. Jumping
+  down hides the nav, so the clause lands 88px from the top (104px going up).
+  /pricing's terms block links to /terms.
+- Favicon, icons and OG image are static files in `app/`, made by
+  `scripts/brand-images.mjs`. Not `icon.tsx` / `opengraph-image.tsx`: in a
+  static export those are written without a file extension, and Cloudflare
+  would serve them with the wrong type.
+- Every page has the same `og:title` / `og:description` (the site's), because
+  the root layout sets them and pages set only `title` / `description`. Worth
+  fixing in the SEO pass (per-page `openGraph`, or drop the root's so
+  crawlers use each page's own).
+- `sitemap.xml` (10 URLs, from nav + clients, no `lastModified`) and
+  `robots.txt` are `force-static`.
+- The legacy colour aliases and old utilities are gone; a grep finds no class
+  using them.
+- Checks ran with `playwright-core` 1.65.1 borrowed from another local project
+  (matches the cached Chromium 1255), against `out/` served with clean URLs.
+  No dependency added.
+- Not committed: `assets/d2a-insta-posts`, `assets/d2a-logo-files`,
+  `assets/d2a Studio Rate Card` and `assets/d2a-animated video` (nothing in
+  the site uses them yet). The logo
+  kit (`assets/d2a-logo-kit/`) is committed; the script reads it.
 
 - [ ] Every page checked at 390px, 768px, 1440px
 - [ ] Contrast (WCAG AA), keyboard nav, alt text, one `h1` per page
@@ -262,8 +297,24 @@ Notes from Phase 4:
 - [ ] Review "What we built" in `content/site.ts` (`clients[].built`). It was
       written only from the Facts above, so it's thin (Bombay Creamery has one
       line); add what else was built
-- [ ] Founder photo
-- [ ] Symbol (moon + arrow) as SVG, for favicon and OG image
+- [ ] Founder photo (`about.photo` in `content/site.ts`)
+- [ ] A few lines on why you started d2a, for /about (`about.story`)
+- [ ] A real brand video for /about, when you have one (`about.video`). The
+      old ImageKit clip isn't used: it's AI-generated (Veo watermark, garbled
+      text, a generated person who'd read as you, the old blue logo)
+- [ ] Review the /about copy (all in `about`, `content/site.ts`): the name
+      line ("You bring the dream… We bring the action…"), "d2a Studio is a
+      one-person studio. You deal with Mohammed Ayan directly", and the five
+      "What you can count on" points (e.g. "No account managers, no
+      hand-offs")
+- [ ] Review /terms (`content/terms.ts`), written from your answers and the
+      Facts. Check especially: "anything not included is priced and agreed
+      before we start it"; "On the care plan, we take care of renewing [the
+      domain]" (you still pay the renewal at cost); "Razorpay's fees are
+      charged to that account by Razorpay"; and that payments not refunded +
+      "you keep what we've made" is what you want in writing
+- [x] Symbol (moon + arrow) as SVG, for favicon and OG image (logo kit in
+      `assets/`, 2026-12-07)
 - [ ] Signature package inclusions (its /pricing comparison column stays
       hidden until then: add `"signature"` to `comparison.columns`)
 - [ ] Deploy the form script (README → "Forms"), set
@@ -290,8 +341,8 @@ Notes from Phase 4:
       payment rounding (last payment takes the remainder)
 - [ ] Free concept: who qualifies? Any minimum (followers, catalogue size)?
       (`freeConcept.whoFor` in `content/site.ts`)
-- [ ] The old brand video (ImageKit `D_A_STUDIO___BRAND_VIDEO…mp4`) was dropped
-      from the home page. Want it on /about in Phase 5?
+- [x] The old brand video: not used (AI-generated); Ayan will send a real one
+      (2026-12-07)
 
 ## Decisions
 
@@ -351,9 +402,43 @@ Notes from Phase 4:
   the Apps Script escapes values starting with = + - @ so Sheets doesn't run
   them as formulas.
 
+- 2026-12-07: The logo kit in `assets/d2a-logo-kit/` is the source for the
+  logo. `Logo.tsx` now shows the kit's wordmark artwork (its "2" is a larger
+  swash that overlaps the "d" and "a", which the typed version couldn't
+  match), from trimmed lossless WebPs in `public/brand/` (15–21 KB, 2× the
+  largest size used). Horizontal mark is 1.5em tall (navbar: 101 × 38px).
+  Favicon/app icons = the kit's symbol on ink; the OG image keeps the hero
+  line, with the kit wordmark on top. The kit's PNGs are RGB, and Next
+  refuses an .ico without RGBA, so the script re-saves them.
+
+- 2026-12-07: Phase 5 (Ayan's answers): /about is facts only, in "we" like
+  the rest of the site; a story block appears once Ayan writes one. The old
+  brand video turned out to be AI-generated, so it isn't used; the video slot
+  waits for a real one. Terms: 2 rounds of design changes (more quoted
+  first); payments made aren't refunded and the client keeps the work so
+  far; domain in the client's name, first year included, then renewal at
+  cost; care plan: monthly cancels any time from next month, yearly is paid
+  upfront and not refunded, unused updates don't carry over. Claude's calls:
+  /about's h1 is "Dream to action." (accent: "action"), /terms' is "The
+  terms, in plain words." (accent: "plain"); /terms has no FinalCta (it ends
+  with a "Questions?" box); the video pauses whenever it's off screen; the
+  sitemap gives no `lastModified` rather than a made-up one.
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-07 · Phase 5: `/about` rebuilt as a Server Component from real content (name, founder, how we work,
+  clients; hidden story/photo/video slots), new `/terms` (`content/terms.ts`, 10 clauses + anchors), sitemap +
+  robots, legacy CSS and unused `public/` files removed, README. Combined with the logo-kit work from the other
+  session: lint (0) + build pass; /about, /terms, /, /pricing, /contact, /work checked at 390/1440 in normal,
+  reduced-motion and no-JS modes (no overflow, one h1, nothing hidden, no console errors), terms anchors,
+  client-side nav, and the video slot with a temporary video.
+
+- 2026-12-07 · Phase 5 (logo only): site uses the logo kit from `assets/`: `Logo.tsx` → kit wordmark
+  (`public/brand/*.webp`), favicon/icon.svg/icon.png/apple-icon from the kit, OG image redrawn with the kit
+  wordmark. Lint + build pass; navbar, menu, footer, loader checked at 390/1440 (no overflow, no console
+  errors). Rest of Phase 5 (about, terms, sitemap, CSS cleanup) is in the working tree, unchecked.
 
 - 2026-12-07 · Phase 4: `/pricing` (cards, comparison table, terms, care plan, sample quote, FAQ), `/concept`
   (3-group form + live preview), `/contact` rebuilt (tiles + short form), shared form kit, `PackageCard`,

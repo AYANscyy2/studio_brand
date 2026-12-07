@@ -17,20 +17,6 @@
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
 
-  /* Legacy aliases: the old grey theme's names, remapped onto the new palette
-     so components not yet rewritten stay readable. Still used by /about;
-     remove them in Phase 5 once it's rebuilt. */
-  --color-background: var(--color-ivory);
-  --color-on-background: var(--color-ink);
-  --color-surface-container-lowest: #fffdf9;
-  --color-surface-container-low: #f1ece3;
-  --color-surface-container-high: #e4ddd0;
-  --color-surface-container-highest: #dcd4c5;
-  --color-on-surface: var(--color-ink);
-  --color-on-surface-variant: #4a4744;
-  --color-primary: var(--color-wine);
-  --color-outline-variant: #cfc7ba;
-
   /* Spacing Tokens (Editorial scale) */
   --spacing-12: 4rem;
   --spacing-16: 5.5rem;
@@ -65,24 +51,6 @@
   h5,
   h6 {
     @apply font-display font-semibold tracking-tight;
-  }
-}
-
-@layer utilities {
-  .text-display-lg {
-    @apply font-display text-[3.5rem] font-semibold leading-[1.1] -tracking-[0.04em];
-  }
-
-  .glass-surface {
-    @apply bg-surface-container-high/60 backdrop-blur-3xl;
-  }
-
-  .ghost-border {
-    @apply border border-outline-variant/20;
-  }
-
-  .ambient-shadow {
-    box-shadow: 0 20px 80px -10px rgba(14, 14, 14, 0.18);
   }
 }
 

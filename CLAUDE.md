@@ -88,11 +88,13 @@ and framer-motion where it's already used.
 - Fonts (via `next/font/google`): **Fraunces** for the logo and at most one
   italic accent word per page; **Epilogue** for headings; **Manrope** for body
   and UI.
-- Wordmark (`components/Logo.tsx`): "d2a" in Fraunces regular with the "2" in
-  italic light and coloured Wine, plus "STUDIO" in Manrope 600 with wide
-  tracking. Minimum 96px wide. Clear space = height of the "a".
+- Wordmark (`components/Logo.tsx`, the kit's artwork): "d2a" in Fraunces with
+  a swash italic "2" in Wine, plus "STUDIO" in Manrope with wide tracking. Minimum 96px wide. Clear space = height of the "a".
 - Symbol (crescent moon + upward arrow forming a "d") is for favicon and
-  Instagram only; never next to the wordmark. SVG still pending from Ayan.
+  Instagram only; never next to the wordmark.
+- Logo files: `assets/d2a-logo-kit/` (wordmark, symbol, social, web icons;
+  see its README). `Logo.tsx` uses trimmed copies in `public/brand/`;
+  `scripts/brand-images.mjs` builds the favicon, icons and OG image from it.
 - Mobile-first. Design at 390px, then scale up.
 
 ## Site map

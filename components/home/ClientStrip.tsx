@@ -5,10 +5,13 @@ import { Section } from "@/components/Section";
 import { Reveal, Stagger } from "@/components/motion";
 import { clients } from "@/content/site";
 
-/** Proof strip under the hero: the real clients, each linked to its case study. */
-export function ClientStrip() {
+/**
+ * Proof strip: the real clients, each linked to its case study. Under the
+ * home hero, and on /about (where `className` trims the top padding).
+ */
+export function ClientStrip({ className }: { className?: string }) {
   return (
-    <Section spacing="tight" aria-labelledby="clients-title">
+    <Section spacing="tight" aria-labelledby="clients-title" className={className}>
       <Container className="flex flex-col gap-6 md:flex-row md:items-center md:gap-12">
         <Reveal className="shrink-0">
           <h2
