@@ -109,7 +109,7 @@ Notes from Phase 2:
       in Phase 0)
 - [x] `public/_redirects`: `/projects/*  /work/:splat  301`, `/aboutus  /about  301`
 
-## Phase 4 — Pricing, concept form, contact ← NEXT
+## Phase 4 — Pricing, concept form, contact ✓ (2026-12-07)
 
 Direction (agreed with Ayan 2026-12-07, picked from three options): a plain,
 easy-to-compare pricing page, and a one-page concept form with a live preview
@@ -167,17 +167,33 @@ Notes from Phase 1:
 - `app/contact/page.tsx` renders its own `<main>`, which now sits inside the
   layout's `<main id="main">`. Remove it when rebuilding the page.
 
-- [ ] `/pricing`: 3 packages, "best for" line, what's included, comparison table,
+- [x] `/pricing`: 3 packages, "best for" line, what's included, comparison table,
       30/40/30 terms, timeline starts when content arrives, third-party costs at
       cost, client owns everything, care plan, sample quote
-- [ ] `/concept`: form (name, brand, Instagram handle, what you sell, price range,
+- [x] `/concept`: form (name, brand, Instagram handle, what you sell, price range,
       current site if any, WhatsApp, email, message) with honeypot, client-side
       validation, success and error states
-- [ ] `scripts/apps-script.gs` (append to Sheet + email to business@d2astudio.in)
+- [x] `scripts/apps-script.gs` (append to Sheet + email to business@d2astudio.in)
       and setup steps in README
-- [ ] `/contact`: email, WhatsApp, Instagram, short form (same endpoint)
+- [x] `/contact`: email, WhatsApp, Instagram, short form (same endpoint)
 
-## Phase 5 — About, terms, polish
+## Phase 5 — About, terms, polish ← NEXT
+
+Notes from Phase 4:
+- Forms: fields come from `components/Input.tsx` (`Input`, `Textarea`,
+  `Choices`); each field carries its own error text (`missing` / `invalid`).
+  `useFormSubmit()` in `components/form/` does validation (the fields' HTML
+  rules), the honeypot, sending and status; `FormParts.tsx` has `Honeypot`,
+  `FormSent`, `FormError`. Field `name`s must match `FORMS` in
+  `scripts/apps-script.gs`.
+- `PackageCard` (`components/PackageCard.tsx`) is shared by home and /pricing.
+  /pricing data: `comparison` and `pricingNotes` in `content/site.ts`.
+- New kit piece: `SwapText` (fade-up when text changes, `SWAP_PRESET`).
+- `--color-error` is now a brand token (form errors only, 5.9:1 on ivory).
+  Every other legacy alias is now used only by /about.
+- `capitalize()` is in `lib/format.ts`.
+- The theme's `h-12` is 64px (spacing override); inputs use `h-14` (56px).
+- Inner pages without a FinalCta: /concept and /contact (both are the CTA).
 
 - [ ] `/about`: the old `/aboutus` page now lives in `app/about/page.tsx`. It
       still has invented stats ("99+", "12+") and the "Curators" team
@@ -191,8 +207,7 @@ Notes from Phase 1:
 - [ ] `sitemap.ts`, `robots.ts`
 - [ ] Remove the rest of the legacy colour aliases and the `.text-display-lg`,
       `.glass-surface`, `.ghost-border`, `.ambient-shadow` utilities from
-      `globals.css` once /about, /contact, `components/project` and
-      `components/Input.tsx` no longer use them
+      `globals.css` once /about no longer uses them (it's the last user)
 
 ## Phase 6 — QA and launch
 
@@ -249,8 +264,19 @@ Notes from Phase 1:
       line); add what else was built
 - [ ] Founder photo
 - [ ] Symbol (moon + arrow) as SVG, for favicon and OG image
-- [ ] Signature package inclusions
-- [ ] Deployed Apps Script URL (after Phase 4)
+- [ ] Signature package inclusions (its /pricing comparison column stays
+      hidden until then: add `"signature"` to `comparison.columns`)
+- [ ] Deploy the form script (README → "Forms"), set
+      `NEXT_PUBLIC_FORM_ENDPOINT` (`.env.local` + Cloudflare Pages) and send a
+      test from /concept. Until then both forms show the error with WhatsApp
+      and email links. (Without JS and without the URL, the forms can't send
+      at all.)
+- [ ] Review the Phase 4 copy (all new, written by Claude): `comparison.note`
+      and `pricingNotes` in `content/site.ts` ("we agree what Signature
+      includes with you", "no markup", "you own your domain, store and
+      content"); page headings ("Know the price first.", "See your store
+      first.", "Let's talk."); the form success messages ("We'll look at your
+      brand and reply on WhatsApp") and the preview card's note
 - [ ] Review the FAQ in `content/site.ts` (written only from the Facts above)
 - [ ] Confirm the prefilled WhatsApp message in `content/site.ts`
 - [ ] Review the new home page copy in `content/site.ts` (all marked
@@ -313,9 +339,29 @@ Notes from Phase 1:
   span bakery/skincare (under ₹500) to jewellery (over ₹5,000). The sample
   quote is Launch, since it's the package most enquiries will start from.
 
+- 2026-12-07: Phase 4 (Ayan's answers): Store also shows "Up to 25"
+  products; the comparison table has Launch and Store only until Signature's
+  inclusions are known (a note under the table describes Signature); on the
+  concept form WhatsApp is required and email optional (used as reply-to).
+  Claude's calls: the package cards' buttons are secondary (the wine primary
+  is FinalCta's, or the submit button on the form pages); the concept form
+  keeps the browser's own validation and posts natively when JS is off; the
+  "Something else" field opens in CSS (`:has`), so it isn't required; the
+  care plan card shows the yearly saving (₹1,989, worked out from the prices);
+  the Apps Script escapes values starting with = + - @ so Sheets doesn't run
+  them as formulas.
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-07 · Phase 4: `/pricing` (cards, comparison table, terms, care plan, sample quote, FAQ), `/concept`
+  (3-group form + live preview), `/contact` rebuilt (tiles + short form), shared form kit, `PackageCard`,
+  `SwapText`, `scripts/apps-script.gs` + README setup. Lint (0 errors) + build pass. Checked /pricing, /concept,
+  /contact and home at 390/1440 in normal, reduced-motion and no-JS modes (no overflow, one h1, nothing left
+  hidden, no console errors) and 63 scripted form checks against a mock endpoint (validation, focus,
+  preview, sticky, error, success, honeypot, no-JS post). The Apps Script was tested with stubbed Google services
+  only; it still needs a real deploy.
 
 - 2026-12-07 · Content: package timelines, care plan coverage, concept-form price bands, sample quote and
   `lib/pricing.ts` (`paymentSchedule`) added. Home: "Usually N weeks" on each package card, care plan line and a

@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ScrollTrigger } from "@/components/motion/gsap";
+
+/**
+ * The Google Apps Script web app both forms post to (scripts/apps-script.gs).
+ * Inlined at build time; empty until it's deployed, and then the forms show
+ * their error state with the WhatsApp and email fallbacks.
+ */
+export const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
+
+/** The hidden field bots fill in and people never see (see <Honeypot>). */
+export const HONEYPOT_NAME = "website";
+
+export type FormStatus = "idle" | "sending" | "sent" | "error";
+export type FormErrors = Record<string, string>;
+
+type Field = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+
+function isField(el: Element): el is Field {
+  return (
+    el instanceof HTMLInputElement ||
+    el instanceof HTMLTextAreaElement ||
+    el instanceof HTMLSelectElement
+  );
+}
+
+/** The field's own message for what's wrong with it (data-missing / data-invalid). */
+function messageFor(field: Field): string {
+  const { validity, dataset } = field;
+  if (validity.valueMissing) return dataset.missing ?? "Please fill this in.";
+  return dataset.invalid ?? dataset.missing ?? "Please check this.";
+}
+
+/** Every invalid field's error, by name (radio groups once), in page order. */
+function validate(form: HTMLFormElement): { errors: FormErrors; first?: Field } {
+  const errors: FormErrors = {};
+  let first: Field | undefined;
+  for (const el of Array.from(form.elements)) {
+    if (!isField(el) || !el.name || el.validity.valid || errors[el.name]) continue;
+    errors[el.name] = messageFor(el);
+    first ??= el;
+  }
+  return { errors, first };
+}
+
+/**
+ * Validation, sending and status for a form that posts to the Apps Script.
+ *
+ * The rules are the fields' own HTML attributes. Without JS the browser
+ * checks them and posts the form itself (when FORM_ENDPOINT is set); with JS
+ * we turn the browser's bubbles off, show our own messages under each field,
+ * and send with fetch.
+ */
+export function useFormSubmit() {
+  const formRef = useRef<HTMLFormElement>(null);
+  const [status, setStatus] = useState<FormStatus>("idle");
+  const [errors, setErrors] = useState<FormErrors>({});
+
+  // Only once JS is running; the server HTML keeps native validation.
+  useEffect(() => {
+    if (formRef.current) formRef.current.noValidate = true;
+  }, []);
+
+  // The form is replaced by a shorter panel: move the triggers below it.
+  useEffect(() => {
+    if (status === "sent") ScrollTrigger.refresh();
+  }, [status]);
+
+  /** Clear a field's error as soon as it's fixed. */
+  const onInput = (event: FormEvent<HTMLFormElement>) => {
+    const target = event.target;
+    // (A required radio group is valid on every radio once one is picked.)
+    if (!(target instanceof Element) || !isField(target) || !errors[target.name]) return;
+    if (!target.validity.valid) return;
+    setErrors((current) => {
+      const next = { ...current };
+      delete next[target.name];
+      return next;
+    });
+  };
+
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (status === "sending") return;
+    const form = event.currentTarget;
+
+    const { errors: found, first } = validate(form);
+    setErrors(found);
+    if (first) {
+      first.focus();
+      return;
+    }
+
+    const data = new URLSearchParams();
+    for (const [key, value] of new FormData(form)) {
+      if (typeof value === "string") data.append(key, value.trim());
+    }
+
+    // A bot filled the hidden field: look done, send nothing.
+    if (data.get(HONEYPOT_NAME)) {
+      setStatus("sent");
+      return;
+    }
+
+    if (!FORM_ENDPOINT) {
+      setStatus("error");
+      return;
+    }
+
+    setStatus("sending");
+    data.set("format", "json");
+    try {
+      // URL-encoded body = a "simple" request: no CORS preflight, which Apps Script can't answer.
+      const res = await fetch(FORM_ENDPOINT, { method: "POST", body: data });
+      const json: unknown = await res.json();
+      const ok = res.ok && typeof json === "object" && json !== null && "ok" in json && json.ok === true;
+      setStatus(ok ? "sent" : "error");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  /** Props for the <form>. Posts natively too when JS hasn't loaded. */
+  const formProps = {
+    ref: formRef,
+    onSubmit,
+    onInput,
+    ...(FORM_ENDPOINT ? { action: FORM_ENDPOINT, method: "post" } : {}),
+    "aria-busy": status === "sending" || undefined,
+  };
+
+  return { formProps, status, errors };
+}

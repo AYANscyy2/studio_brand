@@ -148,6 +148,13 @@ export const ACCORDION_PRESET = {
   panel: { duration: 0.4, ease: "expo.out" },
 } as const;
 
+/** Live text that changes as someone types (concept preview): a short fade-up. */
+export const SWAP_PRESET = {
+  from: { opacity: 0, y: 6 },
+  duration: 0.35,
+  ease: EASE.out,
+} as const;
+
 /** Craft / Philosophy headings: words brighten as you scroll. */
 export const SCRUB_PRESET = {
   fromOpacity: 0.15,

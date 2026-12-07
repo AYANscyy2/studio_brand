@@ -10,6 +10,7 @@
  *   <Marquee>                   endless ticker
  *   <Timeline>                  steps on a line that draws as you scroll
  *   <Accordion>                 questions that open one at a time (<details>)
+ *   <SwapText>                  live text that fades up when it changes
  *   <Loader>                    first-visit loader (in app/layout.tsx)
  *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
@@ -24,6 +25,7 @@ export { ScrubText, type ScrubTextProps } from "./ScrubText";
 export { Marquee, type MarqueeProps } from "./Marquee";
 export { Timeline, type TimelineProps, type TimelineItem } from "./Timeline";
 export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion";
+export { SwapText, type SwapTextProps } from "./SwapText";
 export { Loader } from "./Loader";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
 export { onLoaderDone } from "./loader-events";

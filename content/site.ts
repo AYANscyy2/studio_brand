@@ -5,7 +5,7 @@
  * Anything marked TODO(ayan) is waiting on Ayan; UI hides empty values.
  */
 
-import { formatINR } from "@/lib/format";
+import { capitalize, formatINR, formatList } from "@/lib/format";
 import type { CaseStudy } from "@/types/project";
 
 export const studio = {
@@ -132,6 +132,53 @@ export const packages: Package[] = [
 
 /** Bundled in every package. */
 export const bundled = ["Domain", "Basic SEO", "Analytics"];
+
+/** A comparison table cell: true = included, false = not, text = a limit. */
+export type ComparisonCell = boolean | string;
+
+export type ComparisonRow = {
+  feature: string;
+} & Partial<Record<Package["id"], ComparisonCell>>;
+
+const [launchPackage] = packages;
+
+/**
+ * The /pricing comparison table. Keep it in step with `packages` above.
+ * Store = everything in Launch + what Launch leaves out (Facts), and Ayan
+ * confirmed Store also has up to 25 products (2026-12-07).
+ */
+export const comparison: {
+  /** Package columns, in order. */
+  columns: Package["id"][];
+  rows: ComparisonRow[];
+  /** Shown under the table while Signature has no column. */
+  note: string;
+} = {
+  // TODO(ayan): add "signature" (and a signature cell on each row) once its inclusions are confirmed.
+  columns: ["launch", "store"],
+  rows: [
+    { feature: "Products", launch: "Up to 25", store: "Up to 25" },
+    { feature: "Size and colour variants", launch: true, store: true },
+    { feature: "Bag", launch: true, store: true },
+    { feature: "Razorpay Checkout on your own account", launch: true, store: true },
+    { feature: "Order alerts by email and WhatsApp, plus a Google Sheet", launch: true, store: true },
+    { feature: "WhatsApp ordering", launch: true, store: true },
+    { feature: "Mobile-first design", launch: true, store: true },
+    { feature: capitalize(formatList(bundled)), launch: true, store: true },
+    ...launchPackage.notIncluded.map((feature) => ({ feature, launch: false, store: true })),
+  ],
+  // TODO(ayan): review.
+  note: "Signature is a custom design and build for larger catalogues and brand-led stores, so we agree what it includes with you.",
+};
+
+/** The plain facts under the prices on /pricing. */
+// TODO(ayan): review the wording of all three.
+export const pricingNotes = {
+  timelineStart: "The timeline starts when your products, photos and prices reach us.",
+  thirdParty:
+    "If your store needs a paid service that isn’t bundled, you pay what it costs, with no markup.",
+  ownership: "You own everything we make for you: your domain, your store and your content.",
+} as const;
 
 // Ayan: "4 to 5 updates a month". Shown as a clear cap: up to 5.
 const careUpdates = 5;

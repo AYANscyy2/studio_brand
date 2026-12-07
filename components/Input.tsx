@@ -1,42 +1,244 @@
-"use client";
-
-import React from "react";
+import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+/**
+ * Form fields shared by /concept and /contact.
+ *
+ * The rules live in the HTML attributes (required, type, pattern), so the
+ * browser checks them even without JS. With JS, useFormSubmit reads the same
+ * rules and shows `missing` / `invalid` (kept on the field as data-*) as the
+ * error under it.
+ */
+
+type FieldProps = {
+  label: string;
+  name: string;
+  /** Small help text under the label. */
+  hint?: ReactNode;
+  /** The error to show (from useFormSubmit). */
   error?: string;
-  label?: string;
+  /** Message when a required field is empty. */
+  missing?: string;
+  /** Message when the value doesn't fit its type / pattern. */
+  invalid?: string;
+  /** Show "(optional)" after the label. Defaults to !required. */
+  optional?: boolean;
+};
+
+const labelClass = "text-[15px] font-semibold";
+const hintClass = "text-sm text-ink/70";
+
+/** 16px text (no zoom on iOS); ink/50 border is 3.6:1 on ivory. */
+const boxClass =
+  "w-full rounded-2xl border border-ink/50 bg-transparent px-4 text-base text-ink " +
+  "transition-[border-color,outline-color] duration-300 ease-kinetic placeholder:text-ink/45 " +
+  "hover:border-ink/80 focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-wine";
+
+function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; optional: boolean }) {
+  return (
+    <label htmlFor={htmlFor} className={labelClass}>
+      {label}
+      {optional && <span className="font-normal text-ink/70"> (optional)</span>}
+    </label>
+  );
 }
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, error, label, ...props }, ref) => {
-    return (
-      <div className="group relative w-full flex flex-col gap-2">
-        {label && (
-          <label className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant group-focus-within:text-primary transition-colors duration-500 ease-kinetic">
-            {label}
-          </label>
-        )}
-        <input
-          ref={ref}
-          className={cn(
-            "w-full bg-transparent border-b border-outline-variant py-4 outline-none transition-all duration-500 ease-kinetic",
-            "focus:border-primary focus:ring-0",
-            error ? "border-error bg-surface-container-highest/20" : "",
-            className
-          )}
-          {...props}
-        />
-        {error && (
-          <span className="text-[10px] font-bold uppercase tracking-widest text-error animate-in fade-in slide-in-from-top-1 duration-500">
-            {error}
+export function FieldError({ id, children }: { id: string; children?: string }) {
+  if (!children) return null;
+  return (
+    <p id={id} className="flex items-start gap-2 text-sm font-semibold text-error">
+      <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+      {children}
+    </p>
+  );
+}
+
+function describedBy(...ids: (string | false | undefined)[]) {
+  return ids.filter(Boolean).join(" ") || undefined;
+}
+
+type InputProps = FieldProps & {
+  /** Fixed text inside the box, before the value (e.g. "@"). */
+  prefix?: string;
+} & Omit<ComponentPropsWithoutRef<"input">, "name" | "prefix">;
+
+export function Input({
+  label,
+  name,
+  hint,
+  error,
+  missing,
+  invalid,
+  prefix,
+  required,
+  optional = !required,
+  className,
+  ...rest
+}: InputProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = `${id}-error`;
+
+  const input = (
+    <input
+      id={id}
+      name={name}
+      required={required}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={describedBy(hintId, error && errorId)}
+      data-missing={missing}
+      data-invalid={invalid}
+      className={cn(
+        boxClass,
+        "h-14",
+        error && "border-error",
+        prefix && "rounded-l-none border-l-0 pl-1 focus:outline-none",
+        className,
+      )}
+      {...rest}
+    />
+  );
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id} label={label} optional={optional} />
+      {hint && (
+        <p id={hintId} className={hintClass}>
+          {hint}
+        </p>
+      )}
+      {prefix ? (
+        // The outline moves to the wrapper so it goes round the prefix too.
+        <div className="group/prefix flex rounded-2xl has-focus:outline-2 has-focus:outline-offset-2 has-focus:outline-wine">
+          <span
+            aria-hidden="true"
+            className={cn(
+              "grid h-14 place-items-center rounded-l-2xl border border-r-0 border-ink/50 pl-4 text-base text-ink/70",
+              "transition-colors duration-300 group-hover/prefix:border-ink/80 group-has-focus/prefix:border-ink",
+              error && "border-error",
+            )}
+          >
+            {prefix}
           </span>
-        )}
+          {input}
+        </div>
+      ) : (
+        input
+      )}
+      <FieldError id={errorId}>{error}</FieldError>
+    </div>
+  );
+}
+
+type TextareaProps = FieldProps & Omit<ComponentPropsWithoutRef<"textarea">, "name">;
+
+export function Textarea({
+  label,
+  name,
+  hint,
+  error,
+  missing,
+  invalid,
+  required,
+  optional = !required,
+  className,
+  rows = 4,
+  ...rest
+}: TextareaProps) {
+  const id = useId();
+  const hintId = hint ? `${id}-hint` : undefined;
+  const errorId = `${id}-error`;
+
+  return (
+    <div className="flex flex-col gap-2">
+      <Label htmlFor={id} label={label} optional={optional} />
+      {hint && (
+        <p id={hintId} className={hintClass}>
+          {hint}
+        </p>
+      )}
+      <textarea
+        id={id}
+        name={name}
+        rows={rows}
+        required={required}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy(hintId, error && errorId)}
+        data-missing={missing}
+        data-invalid={invalid}
+        className={cn(boxClass, "min-h-32 resize-y py-3.5", error && "border-error", className)}
+        {...rest}
+      />
+      <FieldError id={errorId}>{error}</FieldError>
+    </div>
+  );
+}
+
+type ChoicesProps = {
+  legend: string;
+  name: string;
+  options: readonly { value: string; label: string }[];
+  required?: boolean;
+  error?: string;
+  missing?: string;
+  /** Shown under the options, e.g. a field that opens for one of them. */
+  children?: ReactNode;
+  className?: string;
+};
+
+/**
+ * One choice from a few, as pills. Native radios underneath, so arrow keys
+ * move between them and the browser checks `required` without JS.
+ */
+export function Choices({
+  legend,
+  name,
+  options,
+  required,
+  error,
+  missing,
+  children,
+  className,
+}: ChoicesProps) {
+  const id = useId();
+  const errorId = `${id}-error`;
+
+  return (
+    <fieldset
+      aria-describedby={error ? errorId : undefined}
+      className={cn("flex min-w-0 flex-col gap-3", className)}
+    >
+      <legend className={cn(labelClass, "mb-3")}>
+        {legend}
+        {!required && <span className="font-normal text-ink/70"> (optional)</span>}
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <label
+            key={option.value}
+            className={cn(
+              "relative inline-flex h-11 cursor-pointer items-center rounded-full border border-ink/50 px-4 text-[15px] font-medium select-none",
+              "transition-[background-color,border-color,color] duration-300 ease-kinetic hover:border-ink",
+              "has-checked:border-ink has-checked:bg-ink has-checked:text-ivory",
+              "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine",
+              error && "border-error",
+            )}
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              required={required}
+              data-missing={missing}
+              className="sr-only"
+            />
+            {option.label}
+          </label>
+        ))}
       </div>
-    );
-  }
-);
-
-Input.displayName = "Input";
-
-export { Input };
+      {children}
+      <FieldError id={errorId}>{error}</FieldError>
+    </fieldset>
+  );
+}

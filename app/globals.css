@@ -12,14 +12,14 @@
   --color-wine: #a84d74;   /* the "2", links, the one primary button. 4.8:1 on ivory */
   --color-wine-dark: #8a3d5e;  /* primary button hover */
   --color-wine-light: #c97a9c; /* wine for small text on ink. 6.2:1 on ink */
+  --color-error: #b3261e;      /* form errors only (with an icon). 5.9:1 on ivory */
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
 
   /* Legacy aliases: the old grey theme's names, remapped onto the new palette
-     so components not yet rewritten stay readable. Still used by /about,
-     /contact and components/Input.tsx; remove each one
-     once Phases 4–5 have replaced the components that use it. */
+     so components not yet rewritten stay readable. Still used by /about;
+     remove them in Phase 5 once it's rebuilt. */
   --color-background: var(--color-ivory);
   --color-on-background: var(--color-ink);
   --color-surface-container-lowest: #fffdf9;
@@ -30,7 +30,6 @@
   --color-on-surface-variant: #4a4744;
   --color-primary: var(--color-wine);
   --color-outline-variant: #cfc7ba;
-  --color-error: #b3261e;
 
   /* Spacing Tokens (Editorial scale) */
   --spacing-12: 4rem;

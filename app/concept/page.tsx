@@ -1,0 +1,40 @@
+import type { Metadata } from "next";
+import { ConceptForm } from "@/components/concept/ConceptForm";
+import { Container } from "@/components/Container";
+import { PageHero } from "@/components/PageHero";
+import { Section } from "@/components/Section";
+import { freeConcept } from "@/content/site";
+
+export const metadata: Metadata = {
+  title: "Free concept",
+  description: `${freeConcept.what} ${freeConcept.noObligation}`,
+};
+
+export default function ConceptPage() {
+  return (
+    <>
+      <PageHero
+        id="concept-title"
+        eyebrow="Free concept"
+        title={
+          <>
+            See your store{" "}
+            {/* nowrap keeps the full stop with its word once SplitText splits them. */}
+            <span className="whitespace-nowrap">
+              {/* The page's one Fraunces accent word. wine-light: 6.2:1 on ink. */}
+              <span className="font-serif font-light text-wine-light italic">first</span>.
+            </span>
+          </>
+        }
+        intro={freeConcept.what}
+      />
+
+      {/* No FinalCta: this page is the call to action. */}
+      <Section as="div">
+        <Container>
+          <ConceptForm />
+        </Container>
+      </Section>
+    </>
+  );
+}

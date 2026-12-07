@@ -30,6 +30,38 @@ Use npm only (`package-lock.json`).
   Timings are in `components/motion/presets.ts`.
 - **`components/Logo.tsx`**: the d2a Studio wordmark.
 - **`PROGRESS.md`**: the rebuild plan and what's done.
+- **`scripts/apps-script.gs`**: the form endpoint (see "Forms").
+
+## Forms
+
+The free concept form (`/concept`) and the contact form (`/contact`) post to a
+Google Apps Script web app. It adds a row to a Google Sheet (a "Concept" and a
+"Contact" tab) and emails the details to business@d2astudio.in. Until the
+endpoint is set, the forms show an error with the WhatsApp and email links.
+
+Set it up once:
+
+1. Create a Google Sheet (e.g. "d2a enquiries") with the Google account that
+   should send the emails.
+2. In the Sheet: **Extensions → Apps Script**. Replace the code with
+   `scripts/apps-script.gs` and save.
+3. **Deploy → New deployment →** type **Web app**. Execute as: **Me**. Who has
+   access: **Anyone**. Deploy, then allow the permissions it asks for (Sheets
+   and sending email).
+4. Copy the **Web app URL** (ends in `/exec`). Open it in a browser: it should
+   say "d2a Studio form endpoint is live."
+5. Put the URL in `NEXT_PUBLIC_FORM_ENDPOINT`: in `.env.local` for local work,
+   and in Cloudflare Pages → Settings → Environment variables for the live
+   site. It's baked in at build time, so rebuild / redeploy after changing it.
+6. Send a test from `/concept` and check the Sheet and the inbox.
+
+Changing the script later: edit it, then **Deploy → Manage deployments →**
+edit the existing deployment → **Version: New version**. That keeps the same
+URL. ("New deployment" would give a new URL.)
+
+If you add or rename a form field, change it in both the form component
+(`components/concept/ConceptForm.tsx` or `components/contact/ContactForm.tsx`)
+and `FORMS` at the top of the script.
 
 ## Deploy
 
@@ -39,4 +71,4 @@ Cloudflare Pages:
 - Build command: `npm run build`
 - Output directory: `out`
 - Environment variable: `NEXT_PUBLIC_FORM_ENDPOINT` (the Google Apps Script
-  web-app URL, set up in Phase 4)
+  web-app URL; see "Forms")

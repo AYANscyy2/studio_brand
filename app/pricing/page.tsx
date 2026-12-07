@@ -1,0 +1,88 @@
+import type { Metadata } from "next";
+import { Button } from "@/components/Button";
+import { Container } from "@/components/Container";
+import { Faq } from "@/components/home/Faq";
+import { FinalCta } from "@/components/home/FinalCta";
+import { Stagger } from "@/components/motion";
+import { PackageCard } from "@/components/PackageCard";
+import { PageHero } from "@/components/PageHero";
+import { CarePlan } from "@/components/pricing/CarePlan";
+import { Comparison } from "@/components/pricing/Comparison";
+import { PricingTerms } from "@/components/pricing/PricingTerms";
+import { SampleQuote } from "@/components/pricing/SampleQuote";
+import { Section } from "@/components/Section";
+import { SectionIntro } from "@/components/SectionIntro";
+import { bundled, nav, packages, paymentTerms } from "@/content/site";
+import { formatINR, formatList } from "@/lib/format";
+
+export const metadata: Metadata = {
+  title: "Pricing",
+  description: `${packages
+    .map((pkg) => `${pkg.name} ${pkg.priceFrom ? "from " : ""}${formatINR(pkg.price)}`)
+    .join(", ")}. Fixed scope, paid ${paymentTerms.map((t) => t.percent).join("/")}, with ${formatList(bundled)} included.`,
+};
+
+export default function PricingPage() {
+  return (
+    <>
+      <PageHero
+        id="pricing-title"
+        eyebrow="Pricing"
+        title={
+          <>
+            Know the{" "}
+            {/* nowrap keeps the word and what follows together once SplitText splits them. */}
+            <span className="whitespace-nowrap">
+              {/* The page's one Fraunces accent word. wine-light: 6.2:1 on ink. */}
+              <span className="font-serif font-light text-wine-light italic">price</span> first.
+            </span>
+          </>
+        }
+        intro={`Three packages, each with a fixed price and a fixed scope. Every one includes ${formatList(bundled)}.`}
+      />
+
+      <Section aria-labelledby="packages-title">
+        <Container>
+          <SectionIntro
+            id="packages-title"
+            eyebrow="Packages"
+            title="Pick the one that fits."
+            intro="Start with the size of your catalogue and how you take orders today."
+          />
+
+          <Stagger
+            as="ul"
+            variant="card"
+            className="mt-12 grid gap-4 md:mt-16 md:gap-5 lg:grid-cols-3"
+          >
+            {packages.map((pkg) => (
+              <li key={pkg.id}>
+                <PackageCard pkg={pkg} detail="full">
+                  <Button href={nav.cta.href} variant="secondary" className="w-full">
+                    {nav.cta.label}
+                  </Button>
+                </PackageCard>
+              </li>
+            ))}
+          </Stagger>
+        </Container>
+      </Section>
+
+      <Comparison />
+      <PricingTerms />
+
+      {/* Each card carries its own h2. */}
+      <Section as="div" className="pt-0 md:pt-0">
+        <Container>
+          <Stagger variant="card" className="grid gap-4 md:gap-5 lg:grid-cols-2">
+            <CarePlan />
+            <SampleQuote />
+          </Stagger>
+        </Container>
+      </Section>
+
+      <Faq />
+      <FinalCta />
+    </>
+  );
+}

@@ -16,3 +16,8 @@ export function formatList(items: readonly string[]): string {
 export function formatHost(url: string): string {
   return url.replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\/$/, "");
 }
+
+/** capitalize("domain, basic SEO and analytics") → "Domain, basic SEO and analytics" */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
