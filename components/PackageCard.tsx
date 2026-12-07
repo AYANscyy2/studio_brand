@@ -23,22 +23,30 @@ export function PackageCard({ pkg, detail = "summary", children }: PackageCardPr
   return (
     <div className="flex h-full flex-col rounded-3xl bg-ink/[0.04] p-6 md:p-8">
       <h3 className="text-2xl">{pkg.name}</h3>
+      <p className="mt-1 text-ink/70">{pkg.tagline}</p>
       <p className="mt-4 flex items-baseline gap-2">
         {pkg.priceFrom && <span className="text-sm font-semibold text-ink/70">from</span>}
         <span className="font-display text-4xl font-semibold tracking-[-0.03em] md:text-5xl">
           {formatINR(pkg.price)}
         </span>
       </p>
-      <p className="mt-2 text-sm font-semibold text-ink/70">Usually {pkg.timeline}</p>
+      <p className="mt-2 text-sm font-semibold text-ink/70">{pkg.timeline}</p>
       <p className="mt-4 text-ink/75">{pkg.summary}</p>
 
       <ul className="mt-6 flex flex-col gap-2.5 border-t border-ink/10 pt-6 text-[15px]">
-        {shown.map((item) => (
-          <li key={item} className="flex gap-3">
-            <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-wine" />
-            {item}
-          </li>
-        ))}
+        {shown.map((item) =>
+          // "Everything in Launch, plus" introduces the list rather than being an item.
+          item.endsWith(", plus") ? (
+            <li key={item} className="text-ink/70 italic">
+              {item}
+            </li>
+          ) : (
+            <li key={item} className="flex gap-3">
+              <Check aria-hidden="true" className="mt-1 size-4 shrink-0 text-wine" />
+              {item}
+            </li>
+          ),
+        )}
         {more > 0 && <li className="pl-7 text-ink/70">+ {more} more</li>}
       </ul>
 

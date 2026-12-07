@@ -14,10 +14,12 @@ const payment = `${first.percent}% ${first.when}, ${new Intl.ListFormat("en-IN",
 )}.`;
 
 const points = [
-  { term: "Paid in three parts", detail: payment },
+  { term: "Paid in three parts", detail: `${payment} Nothing is due after.` },
+  { term: "Final prices", detail: pricingNotes.prices },
+  { term: "A written quote first", detail: pricingNotes.quotes },
   { term: "The clock starts with your content", detail: pricingNotes.timelineStart },
   { term: "Included in every package", detail: `${capitalize(formatList(bundled))}.` },
-  { term: "Paid services at cost", detail: pricingNotes.thirdParty },
+  { term: "Running costs at cost", detail: pricingNotes.thirdParty },
   { term: "You own everything", detail: pricingNotes.ownership },
 ];
 

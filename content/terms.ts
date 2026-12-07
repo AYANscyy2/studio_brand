@@ -16,10 +16,13 @@
 import {
   bundled,
   carePlan,
+  designRounds,
+  domainRenewal,
   freeConcept,
   packages,
   paymentTerms,
   pricingNotes,
+  runningCosts,
 } from "@/content/site";
 import { capitalize, formatINR, formatList } from "@/lib/format";
 import { paymentSchedule } from "@/lib/pricing";
@@ -51,17 +54,19 @@ export const terms: { updated: string; sections: TermsSection[] } = {
       body: [
         "Each package has a fixed price and a fixed list of what’s included, as set out on our pricing page.",
         `${capitalize(formatList(bundled))} are included in every package.`,
-        "If you want something that isn’t included, we’ll tell you the price first, and only start on it once you agree.",
+        pricingNotes.quotes,
+        pricingNotes.scope,
       ],
     },
     {
       id: "payment",
       title: "Payment",
       body: [
-        `You pay in three parts: ${formatList(paymentTerms.map((term) => `${term.percent}% ${term.when}`))}.`,
+        `You pay in three parts: ${formatList(paymentTerms.map((term) => `${term.percent}% ${term.when}`))}. Nothing is due after.`,
+        pricingNotes.prices,
         `For example, ${launch.name} at ${formatINR(launch.price)} is paid as ${formatList(
           paymentSchedule(launch.price).map((part) => `${formatINR(part.amount)} ${part.when}`),
-        )}. The first two parts are rounded to whole rupees and the last one makes up the rest.`,
+        )}. Each part is rounded to whole rupees, and the design payment makes up the difference.`,
       ],
     },
     {
@@ -69,16 +74,23 @@ export const terms: { updated: string; sections: TermsSection[] } = {
       title: "Timeline",
       body: [
         pricingNotes.timelineStart,
-        `From then, ${launch.name} usually takes ${launch.timeline}, ${store.name} ${store.timeline} and ${signature.name} ${signature.timeline}.`,
+        `From then, ${launch.name} takes ${launch.timeline}, ${store.name} ${store.timeline} and ${signature.name} ${signature.timeline}.`,
       ],
     },
     {
       id: "design-changes",
       title: "Design changes",
       body: [
-        "Two rounds of changes to the design are included.",
+        `${designRounds.included} rounds of changes to the design are included, each sent as one list.`,
         `Once you approve the design, the ${payDesign.percent}% is due and we start building.`,
-        "If you’d like more rounds, we’ll quote them before we start.",
+        `Extra rounds are ${formatINR(designRounds.extraPrice)} each.`,
+      ],
+    },
+    {
+      id: "fixes",
+      title: "Fixes after launch",
+      body: [
+        `Fixes are free for ${packages.map((pkg) => `${pkg.fixes.replace(", priority", " with priority")} (${pkg.name})`).join(", ").replace(/, ([^,]*)$/, " or $1")}.`,
       ],
     },
     {
@@ -94,7 +106,7 @@ export const terms: { updated: string; sections: TermsSection[] } = {
       title: "Your domain",
       body: [
         "We register your domain in your name, and the first year is included.",
-        "After that, you pay the renewal at cost. On the care plan, we take care of renewing it for you.",
+        `After that, you pay the renewal at cost (about ${formatINR(domainRenewal)} a year). On the care plan, we check the renewal for you.`,
       ],
     },
     {
@@ -102,6 +114,9 @@ export const terms: { updated: string; sections: TermsSection[] } = {
       title: "Other costs",
       body: [
         pricingNotes.thirdParty,
+        ...runningCosts.map(
+          (cost) => `${cost.item}${cost.detail ? ` (${cost.detail})` : ""}: ${cost.cost.charAt(0).toLowerCase()}${cost.cost.slice(1)}.`,
+        ),
         "Customers pay through your own Razorpay account, so Razorpay’s fees are charged to that account by Razorpay.",
       ],
     },

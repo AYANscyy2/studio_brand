@@ -266,22 +266,35 @@ Notes from Phase 5:
 - Instagram: @d2astudio.in
 - Who it's for: Instagram-first brands across India selling fashion, jewellery,
   skincare, food/bakery, cafés.
-- Offer: free concept homepage for qualified brands; fixed scope; pay
-  30% to start / 40% on design approval / 30% at launch.
-- Packages:
-  - **Launch — ₹17,999**: up to 25 products, size/colour variants (no stock
-    tracking), bag, Razorpay Checkout on the client's own account, order alerts
-    by email/WhatsApp + Google Sheet, WhatsApp ordering, domain, mobile-first.
-    Not included: customer accounts, stock, COD, courier integration, order panel.
-  - **Store — ₹34,999**: Launch + accounts, stock, COD, courier integration,
-    order panel.
-  - **Signature — from ₹54,999**: custom design and build for larger catalogues
-    and brand-led stores. TODO(ayan): confirm exact inclusions.
-  - Care plan: ₹999/month or ₹9,999/year. Covers 4–5 updates a month
-    (shown on the site as "up to 5 updates a month").
-  - Usual timelines, counted from when the client's content arrives:
-    Launch 1–2 weeks, Store 2–4 weeks, Signature 3–5 weeks.
-  - Domain, basic SEO and analytics are bundled in all packages.
+- Prices, inclusions, extras, care plan, terms and running costs: the
+  **2026 rate card** (`assets/d2a Studio Rate Card`; Ayan, 2026-12-07). It
+  replaces the earlier package notes here.
+  - Offer: free homepage concept with the brand's own products; no advance,
+    no obligation. Pay 30% to start / 40% on design approval / 30% before
+    go-live; nothing after. Prices final, in INR, no GST added. Written quote,
+    valid 7 days.
+  - **Launch — ₹17,999**, 10–14 working days: up to 25 products with
+    variants, bag + Razorpay checkout on the client's account, order alerts
+    (email, WhatsApp, Sheet), order on WhatsApp, domain 1 year, basic SEO +
+    Analytics, 2 design rounds, 30 days of fixes.
+  - **Store — ₹34,999**, 3–4 weeks: Launch + up to 150 products with stock
+    tracking, customer accounts + order history, COD + shipping rules,
+    Shiprocket tracking, order panel, coupons, GST invoices, 60 days of fixes.
+  - **Signature — from ₹54,999**, 5–8 weeks: Store + fully custom design,
+    lookbook + brand story pages, unlimited products, custom features and
+    integrations, speed + SEO tuning, 90 days of priority support.
+  - Extras (one-time): Meta Pixel + CAPI ₹3,999, Instagram Shopping ₹3,999,
+    drops/pre-orders ₹4,999, abandoned cart from ₹4,999, photo reviews
+    ₹2,999, extra 25 products ₹2,499, descriptions ₹2,999 / 25, delivery
+    slots + pincode ₹3,999, gift options ₹1,999, extra page ₹1,499, extra
+    design round ₹999.
+  - Care plan: ₹999/month or ₹9,999/year; up to 2 updates a month, 30 min
+    each, plus minor fixes, uptime and renewal checks, priority WhatsApp.
+  - Running costs at actual cost: domain renewal ~₹1,000/year from year 2,
+    hosting usually free, Razorpay ~2%, Shiprocket, business email, WhatsApp
+    API.
+- Creator rate card (Creator Site ₹11,999, Creator Store ₹17,999) exists
+  but is **not on the site** yet; see Needs from Ayan.
 - Clients (case studies):
   - **Bombay Creamery** — bombaycreamery.co — premium ice-cream brand;
     partner/distributor enquiry site. Lead case study.
@@ -315,8 +328,10 @@ Notes from Phase 5:
       "you keep what we've made" is what you want in writing
 - [x] Symbol (moon + arrow) as SVG, for favicon and OG image (logo kit in
       `assets/`, 2026-12-07)
-- [ ] Signature package inclusions (its /pricing comparison column stays
-      hidden until then: add `"signature"` to `comparison.columns`)
+- [x] Signature package inclusions (from the 2026 rate card, 2026-12-07)
+- [ ] Creator packages (Creator Site ₹11,999, Creator Store ₹17,999, 50/50
+      payment for Creator Site): add them to the site, or keep the site
+      brands-only?
 - [ ] Deploy the form script (README → "Forms"), set
       `NEXT_PUBLIC_FORM_ENDPOINT` (`.env.local` + Cloudflare Pages) and send a
       test from /concept. Until then both forms show the error with WhatsApp
@@ -424,9 +439,33 @@ Notes from Phase 5:
   with a "Questions?" box); the video pauses whenever it's off screen; the
   sitemap gives no `lastModified` rather than a made-up one.
 
+- 2026-12-07: The 2026 rate card is the source for every price and inclusion
+  (supersedes "Store shows up to 25 products", "up to 5 care updates",
+  the old timelines and "last payment takes the remainder"). Payments: each
+  part rounded, the 40% design payment absorbs the difference, matching the
+  rate card's sample quote. Comparison groups and the "dash" legend follow
+  rate card page 3. Creator packages left off until Ayan decides.
+
 ## Session log
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-07 · Background videos (between phases; Phase 6 still next): Ayan's loops from
+  `assets/d2a-animated video` → `public/video/` (webm + H.264 mp4 + first-frame webp poster, wide + phone
+  cuts). New `LoopVideo` in the motion kit (`content/videos.ts` holds the paths): poster is a `<picture>`;
+  video loads ~400px before the screen, plays only on screen, pause button; poster only under reduced
+  motion, data saver or no JS. Spark = home hero (portrait → phone cut), dukaan = panel next to "The
+  problem" heading (phone cut at every size), receipt = FinalCta (strip above the text below lg, full band
+  from lg, so on every page with FinalCta). Lint + build pass; checked at 390/768/1440, reduced motion,
+  no JS and with the loader. Still to check in Phase 6: real iPhone Safari (mp4 fallback) and Lighthouse
+  mobile with the videos.
+
+- 2026-12-07 · Pricing update (between phases; Phase 6 still next): all prices, inclusions, timelines, care
+  plan (now 2 updates/month, 30 min), payment wording ("before go-live"), process (6 steps), FAQ and /terms
+  moved to the 2026 rate card. /pricing: Signature column, grouped comparison table that fits 390px, new
+  Extras section (`components/pricing/Extras.tsx`), sample quote = Launch + 25 products = ₹20,498 paid
+  ₹6,149 / ₹8,200 / ₹6,149 (rounding now puts the difference on the design payment). Lint + build pass;
+  /pricing and home checked at 390/1440. Not committed (Phase 5 work is still uncommitted too).
 
 - 2026-12-07 · Phase 5: `/about` rebuilt as a Server Component from real content (name, founder, how we work,
   clients; hidden story/photo/video slots), new `/terms` (`content/terms.ts`, 10 clauses + anchors), sitemap +

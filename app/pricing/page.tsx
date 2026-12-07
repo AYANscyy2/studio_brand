@@ -8,6 +8,7 @@ import { PackageCard } from "@/components/PackageCard";
 import { PageHero } from "@/components/PageHero";
 import { CarePlan } from "@/components/pricing/CarePlan";
 import { Comparison } from "@/components/pricing/Comparison";
+import { Extras } from "@/components/pricing/Extras";
 import { PricingTerms } from "@/components/pricing/PricingTerms";
 import { SampleQuote } from "@/components/pricing/SampleQuote";
 import { Section } from "@/components/Section";
@@ -69,6 +70,7 @@ export default function PricingPage() {
       </Section>
 
       <Comparison />
+      <Extras />
       <PricingTerms />
 
       {/* Each card carries its own h2. */}

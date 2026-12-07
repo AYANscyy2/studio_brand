@@ -31,8 +31,9 @@ function Cell({ value }: { value: ComparisonCell | undefined }) {
 }
 
 /**
- * Package-by-package table. With two packages it fits at 390px; the wrapper
- * scrolls sideways if a third column ever makes it too wide.
+ * Package-by-package table, grouped as on the rate card. Fixed column widths
+ * keep all three packages on screen at 390px; the wrapper scrolls sideways
+ * only below 320px.
  */
 export function Comparison() {
   return (
@@ -41,23 +42,23 @@ export function Comparison() {
         <SectionIntro id="compare-title" eyebrow="Compare" title="Side by side." />
 
         <Reveal className="mt-10 max-w-4xl overflow-x-auto md:mt-14">
-          <table className="w-full min-w-[20rem] border-collapse text-left text-[15px] md:text-base">
+          <table className="w-full min-w-[20rem] table-fixed border-collapse text-left text-sm md:text-base">
             <caption className="sr-only">What each package includes</caption>
             <thead>
               <tr className="border-b border-ink/15">
-                <th scope="col" className="py-4 pr-4 align-bottom">
+                <th scope="col" className="w-[31%] py-4 pr-3 align-bottom md:w-[40%] md:pr-4">
                   <span className="sr-only">Feature</span>
                 </th>
                 {columns.map((pkg) => (
                   <th
                     key={pkg.id}
                     scope="col"
-                    className="w-[26%] px-2 py-4 text-center align-bottom md:w-1/4"
+                    className="px-0.5 py-4 text-center align-bottom md:px-2"
                   >
-                    <span className="block font-display text-lg font-semibold md:text-2xl">
+                    <span className="block font-display text-sm font-semibold tracking-tight md:text-2xl md:tracking-normal">
                       {pkg.name}
                     </span>
-                    <span className="mt-1 block text-sm font-semibold text-ink/70 md:text-base">
+                    <span className="mt-1 block text-xs font-semibold text-ink/70 md:text-base">
                       {pkg.priceFrom && "from "}
                       {formatINR(pkg.price)}
                     </span>
@@ -65,38 +66,37 @@ export function Comparison() {
                 ))}
               </tr>
             </thead>
-            <tbody>
-              {comparison.rows.map((row) => (
-                <tr key={row.feature} className="border-b border-ink/10">
-                  <th scope="row" className="py-4 pr-4 font-normal">
-                    {row.feature}
+            {comparison.groups.map((group) => (
+              <tbody key={group.title}>
+                <tr>
+                  <th
+                    scope="colgroup"
+                    colSpan={columns.length + 1}
+                    className="border-b border-ink pt-10 pb-3 text-xs font-semibold tracking-[0.2em] text-ink/70 uppercase"
+                  >
+                    {group.title}
                   </th>
-                  {columns.map((pkg) => (
-                    <td key={pkg.id} className="px-2 py-4 text-center font-semibold">
-                      <Cell value={row[pkg.id]} />
-                    </td>
-                  ))}
                 </tr>
-              ))}
-              <tr>
-                <th scope="row" className="py-4 pr-4 font-normal">
-                  Usually takes
-                </th>
-                {columns.map((pkg) => (
-                  <td key={pkg.id} className="px-2 py-4 text-center font-semibold whitespace-nowrap">
-                    {pkg.timeline}
-                  </td>
+                {group.rows.map((row) => (
+                  <tr key={row.feature} className="border-b border-ink/10">
+                    <th scope="row" className="py-4 pr-3 font-normal md:pr-4">
+                      {row.feature}
+                    </th>
+                    {columns.map((pkg) => (
+                      <td key={pkg.id} className="px-1 py-4 text-center font-semibold md:px-2">
+                        <Cell value={row[pkg.id]} />
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            </tbody>
+              </tbody>
+            ))}
           </table>
         </Reveal>
 
-        {!comparison.columns.includes("signature") && (
-          <Reveal>
-            <p className="mt-8 max-w-2xl text-ink/75">{comparison.note}</p>
-          </Reveal>
-        )}
+        <Reveal>
+          <p className="mt-8 max-w-2xl text-ink/75">{comparison.note}</p>
+        </Reveal>
       </Container>
     </Section>
   );

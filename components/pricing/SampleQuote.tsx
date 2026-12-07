@@ -1,9 +1,11 @@
 import { bundled, carePlan, packages, sampleQuote } from "@/content/site";
 import { capitalize, formatINR, formatList } from "@/lib/format";
-import { paymentSchedule } from "@/lib/pricing";
+import { findExtra, paymentSchedule } from "@/lib/pricing";
 
 const pkg = packages.find((p) => p.id === sampleQuote.packageId) ?? packages[0];
-const schedule = paymentSchedule(pkg.price);
+const added = sampleQuote.extraIds.flatMap((id) => findExtra(id) ?? []);
+const total = pkg.price + added.reduce((sum, extra) => sum + extra.price, 0);
+const schedule = paymentSchedule(total);
 const care = carePlan[sampleQuote.carePlan];
 const carePer = sampleQuote.carePlan === "yearly" ? "a year" : "a month";
 const included = capitalize(formatList(bundled));
@@ -30,6 +32,12 @@ export function SampleQuote() {
           <dt>{pkg.name} package</dt>
           <dd className="font-semibold whitespace-nowrap">{formatINR(pkg.price)}</dd>
         </div>
+        {added.map((extra) => (
+          <div key={extra.id} className={row}>
+            <dt>{extra.name}</dt>
+            <dd className="font-semibold whitespace-nowrap">{formatINR(extra.price)}</dd>
+          </div>
+        ))}
         <div className={row}>
           <dt>{included}</dt>
           <dd className="font-semibold whitespace-nowrap">Included</dd>
@@ -37,10 +45,13 @@ export function SampleQuote() {
         <div className={row}>
           <dt className="font-semibold">Total</dt>
           <dd className="font-display text-2xl font-semibold tracking-[-0.03em] whitespace-nowrap">
-            {formatINR(pkg.price)}
+            {formatINR(total)}
           </dd>
         </div>
       </dl>
+      <p className="mt-3 text-sm text-ink/70">
+        {pkg.timeline} from when all your content arrives. No GST added. Valid for 7 days.
+      </p>
 
       <h3 className="mt-8 text-sm font-semibold tracking-[0.2em] text-ink/70 uppercase">
         Paid in three parts

@@ -1,7 +1,7 @@
 /**
  * Single source of truth for the site's content.
  * Components import from here: no emails, numbers or prices anywhere else.
- * Values come from the "Facts" section of PROGRESS.md.
+ * Values come from the "Facts" section of PROGRESS.md and the 2026 rate card.
  * Anything marked TODO(ayan) is waiting on Ayan; UI hides empty values.
  */
 
@@ -62,76 +62,101 @@ export const nav: { links: NavLink[]; cta: NavLink; legal: NavLink[] } = {
 export type Package = {
   id: "launch" | "store" | "signature";
   name: string;
+  /** Short line under the name, as on the rate card ("Start selling"). */
+  tagline: string;
   price: number;
   /** true → shown as "from ₹54,999" */
   priceFrom: boolean;
-  /** One line: who it suits. */
+  /** One line: who it suits (the rate card's "Made for"). */
   summary: string;
-  /** Usual build time, counted from when the client's content arrives. */
+  /** Build time, counted from when all the client's content arrives. */
   timeline: string;
+  /** Free fixes after launch. */
+  fixes: string;
   includes: string[];
   notIncluded: string[];
 };
 
-// TODO(ayan): review the one-line summaries (written from the inclusions).
+// From the 2026 rate card (assets/d2a Studio Rate Card).
 export const packages: Package[] = [
   {
     id: "launch",
     name: "Launch",
+    tagline: "Start selling",
     price: 17999,
     priceFrom: false,
-    summary: "For brands ready to move from DMs to a simple store with up to 25 products.",
-    timeline: "1–2 weeks",
+    summary: "Made for brands taking orders in DMs who want a real checkout.",
+    timeline: "10–14 working days",
+    fixes: "30 days",
     includes: [
-      "Up to 25 products",
-      "Size and colour variants (no stock tracking)",
-      "Bag",
-      "Razorpay Checkout on your own Razorpay account",
-      "Order alerts by email and WhatsApp, plus a Google Sheet",
-      "WhatsApp ordering",
-      "Domain",
-      "Mobile-first design",
+      "Up to 25 products with size and colour variants",
+      "Bag and Razorpay checkout on your own account",
+      "Order alerts by email, WhatsApp and Google Sheet",
+      "Order on WhatsApp from any product",
+      "Domain for 1 year, basic SEO and Analytics",
+      "2 rounds of design changes",
+      "30 days of free fixes",
     ],
     notIncluded: [
-      "Customer accounts",
       "Stock tracking",
-      "Cash on delivery",
-      "Courier integration",
-      "Order panel",
+      "Customer accounts",
+      "Cash on delivery and shipping rules",
+      "Shiprocket courier tracking",
+      "Order panel, coupons and GST invoices",
     ],
   },
   {
     id: "store",
     name: "Store",
+    tagline: "Run the whole shop",
     price: 34999,
     priceFrom: false,
-    summary: "For brands that need customer accounts, stock tracking, cash on delivery and courier integration.",
-    timeline: "2–4 weeks",
+    summary: "Made for brands shipping daily that need stock, COD and tracking.",
+    timeline: "3–4 weeks",
+    fixes: "60 days",
     includes: [
-      "Everything in Launch",
-      "Customer accounts",
-      "Stock tracking",
-      "Cash on delivery",
-      "Courier integration",
-      "Order panel",
+      "Everything in Launch, plus",
+      "Up to 150 products with stock tracking",
+      "Customer accounts and order history",
+      "Cash on delivery and shipping rules",
+      "Shiprocket courier tracking",
+      "Order panel, coupons and GST invoices",
+      "60 days of free fixes",
     ],
-    notIncluded: [],
+    notIncluded: [
+      "Fully custom design",
+      "Lookbook and brand story pages",
+      "Custom features and integrations",
+      "Speed and SEO tuning",
+    ],
   },
   {
     id: "signature",
     name: "Signature",
+    tagline: "Built around your brand",
     price: 54999,
     priceFrom: true,
-    summary: "For larger catalogues and brand-led stores.",
-    timeline: "3–5 weeks",
-    // TODO(ayan): confirm exact inclusions for Signature.
-    includes: ["Custom design and build"],
+    summary: "Made for established labels where the website is the brand.",
+    timeline: "5–8 weeks",
+    fixes: "90 days, priority",
+    includes: [
+      "Everything in Store, plus",
+      "Fully custom design for your brand",
+      "Lookbook and brand story pages",
+      "Unlimited products",
+      "Custom features and integrations",
+      "Speed and SEO tuning",
+      "90 days of priority support",
+    ],
     notIncluded: [],
   },
 ];
 
 /** Bundled in every package. */
 export const bundled = ["Domain", "Basic SEO", "Analytics"];
+
+/** Two rounds of design changes come with every package; more cost this each. */
+export const designRounds = { included: 2, extraPrice: 999 } as const;
 
 /** A comparison table cell: true = included, false = not, text = a limit. */
 export type ComparisonCell = boolean | string;
@@ -140,66 +165,205 @@ export type ComparisonRow = {
   feature: string;
 } & Partial<Record<Package["id"], ComparisonCell>>;
 
-const [launchPackage] = packages;
+const all = { launch: true, store: true, signature: true } as const;
+const storeUp = { launch: false, store: true, signature: true } as const;
+const signatureOnly = { launch: false, store: false, signature: true } as const;
 
-/**
- * The /pricing comparison table. Keep it in step with `packages` above.
- * Store = everything in Launch + what Launch leaves out (Facts), and Ayan
- * confirmed Store also has up to 25 products (2026-12-07).
- */
+/** The /pricing comparison table: page 3 ("Side by side") of the rate card. */
 export const comparison: {
   /** Package columns, in order. */
   columns: Package["id"][];
-  rows: ComparisonRow[];
-  /** Shown under the table while Signature has no column. */
+  groups: { title: string; rows: ComparisonRow[] }[];
+  /** Shown under the table: what a dash means. */
   note: string;
 } = {
-  // TODO(ayan): add "signature" (and a signature cell on each row) once its inclusions are confirmed.
-  columns: ["launch", "store"],
-  rows: [
-    { feature: "Products", launch: "Up to 25", store: "Up to 25" },
-    { feature: "Size and colour variants", launch: true, store: true },
-    { feature: "Bag", launch: true, store: true },
-    { feature: "Razorpay Checkout on your own account", launch: true, store: true },
-    { feature: "Order alerts by email and WhatsApp, plus a Google Sheet", launch: true, store: true },
-    { feature: "WhatsApp ordering", launch: true, store: true },
-    { feature: "Mobile-first design", launch: true, store: true },
-    { feature: capitalize(formatList(bundled)), launch: true, store: true },
-    ...launchPackage.notIncluded.map((feature) => ({ feature, launch: false, store: true })),
+  columns: ["launch", "store", "signature"],
+  groups: [
+    {
+      title: "Your store",
+      rows: [
+        { feature: "Products included", launch: "25", store: "150", signature: "Unlimited" },
+        { feature: "Size and colour variants", ...all },
+        { feature: "Stock tracking", ...storeUp },
+        {
+          feature: "Design",
+          launch: "Styled to your brand",
+          store: "Styled to your brand",
+          signature: "Fully custom",
+        },
+        { feature: "Lookbook and brand story pages", ...signatureOnly },
+      ],
+    },
+    {
+      title: "Orders and payments",
+      rows: [
+        { feature: "Bag, Razorpay checkout and WhatsApp ordering", ...all },
+        { feature: "Order alerts: email, WhatsApp, Google Sheet", ...all },
+        { feature: "Customer accounts and order history", ...storeUp },
+        { feature: "Cash on delivery and shipping rules", ...storeUp },
+        { feature: "Shiprocket courier tracking", ...storeUp },
+        { feature: "Order panel and coupon codes", ...storeUp },
+        { feature: "GST invoices for your orders", ...storeUp },
+        { feature: "Custom features and integrations", ...signatureOnly },
+      ],
+    },
+    {
+      title: "Getting found",
+      rows: [
+        { feature: "Domain, first year", ...all },
+        { feature: "Basic SEO and Google Analytics", ...all },
+        { feature: "Speed and SEO tuning", ...signatureOnly },
+      ],
+    },
+    {
+      title: "Delivery and support",
+      rows: [
+        {
+          feature: "Delivery time",
+          ...Object.fromEntries(packages.map((pkg) => [pkg.id, pkg.timeline])),
+        },
+        {
+          feature: "Free fixes after launch",
+          ...Object.fromEntries(packages.map((pkg) => [pkg.id, pkg.fixes])),
+        },
+      ],
+    },
   ],
-  // TODO(ayan): review.
-  note: "Signature is a custom design and build for larger catalogues and brand-led stores, so we agree what it includes with you.",
+  note: "A dash means it’s available as an extra or in a higher package. Every package is mobile-first, with 2 rounds of design changes.",
 };
 
-/** The plain facts under the prices on /pricing. */
-// TODO(ayan): review the wording of all three.
+/** The plain facts under the prices on /pricing (rate card page 6). */
 export const pricingNotes = {
-  timelineStart: "The timeline starts when your products, photos and prices reach us.",
+  timelineStart:
+    "The clock starts once we have all your content: products, photos, prices and logo.",
   thirdParty:
-    "If your store needs a paid service that isn’t bundled, you pay what it costs, with no markup.",
-  ownership: "You own everything we make for you: your domain, your store and your content.",
+    "Running costs, like domain renewal from the second year or Razorpay’s fee, are paid by you directly or passed on at actual cost. No markup.",
+  ownership: "Your domain, store, Razorpay account and every login are in your name.",
+  prices: "Prices are final and in rupees. No GST is added.",
+  quotes: "Every quote is in writing, with a fixed scope, price and delivery time. It’s valid for 7 days.",
+  scope: "Anything that isn’t listed is quoted in writing before work starts.",
 } as const;
 
-// Ayan: "4 to 5 updates a month". Shown as a clear cap: up to 5.
-const careUpdates = 5;
+/** Domain renewal from the second year, roughly, paid at cost. */
+export const domainRenewal = 1000;
+
+/** Running costs after launch (rate card page 6). Paid at cost, no markup. */
+export const runningCosts: { item: string; detail?: string; cost: string }[] = [
+  { item: "Domain renewal", detail: "from year 2", cost: `about ${formatINR(domainRenewal)} a year` },
+  { item: "Hosting and SSL", detail: "on your account", cost: "Usually free" },
+  { item: "Razorpay fee", detail: "per payment", cost: "about 2%" },
+  { item: "Shipping", detail: "Shiprocket, Store and Signature", cost: "At actual cost" },
+  { item: "Business email", detail: "optional", cost: "At actual cost" },
+  { item: "WhatsApp Business API", detail: "only with automation", cost: "At actual cost" },
+];
+
+export type Extra = {
+  id: string;
+  name: string;
+  price: number;
+  /** true → "from ₹4,999" */
+  priceFrom?: boolean;
+  /** e.g. "/ 25" → "₹2,999 / 25 products" */
+  per?: string;
+  body: string;
+};
+
+/** One-time extras, added to any package (rate card page 4). */
+export const extras: { title: string; items: Extra[] }[] = [
+  {
+    title: "Grow from Instagram",
+    items: [
+      {
+        id: "meta-pixel",
+        name: "Meta Pixel and Conversions API",
+        price: 3999,
+        body: "See exactly which ads, posts and reels turn into sales, and retarget visitors who didn’t buy.",
+      },
+      {
+        id: "instagram-shopping",
+        name: "Instagram Shopping catalogue",
+        price: 3999,
+        body: "Your products synced to Meta, so you can tag them in posts, reels and stories.",
+      },
+      {
+        id: "drops",
+        name: "Drops and pre-orders",
+        price: 4999,
+        body: "Countdown, waitlist and pre-order button for new collections and limited launches.",
+      },
+      {
+        id: "abandoned-cart",
+        name: "Abandoned cart reminders",
+        price: 4999,
+        priceFrom: true,
+        body: "An automatic WhatsApp or email nudge to finish checkout. WhatsApp API charges extra.",
+      },
+      {
+        id: "photo-reviews",
+        name: "Photo reviews",
+        price: 2999,
+        body: "Customers leave reviews with photos on each product. Real social proof on the page.",
+      },
+    ],
+  },
+  {
+    title: "Store extras",
+    items: [
+      {
+        id: "extra-products",
+        name: "Extra 25 products",
+        price: 2499,
+        body: "Added in the same format, from one sheet you send.",
+      },
+      {
+        id: "descriptions",
+        name: "Product descriptions",
+        price: 2999,
+        per: "25 products",
+        body: "Written in your brand voice from your notes, with one round of corrections.",
+      },
+      {
+        id: "delivery-slots",
+        name: "Delivery slots and pincode check",
+        price: 3999,
+        body: "For bakeries, cafés and cloud kitchens: delivery areas, time slots and same-day cut-offs.",
+      },
+      {
+        id: "gift-options",
+        name: "Gift options",
+        price: 1999,
+        body: "Gift wrap, a note and hidden prices on the invoice, chosen at checkout.",
+      },
+      {
+        id: "extra-page",
+        name: "Extra page",
+        price: 1499,
+        body: "Size guide, care guide, wholesale or any other page, in the same design.",
+      },
+    ],
+  },
+];
+
+const careUpdates = 2;
 
 export const carePlan = {
   monthly: 999,
   yearly: 9999,
   updatesPerMonth: careUpdates,
-  // TODO(ayan): review the examples of what counts as an update.
-  covers: `Up to ${careUpdates} updates a month, such as new products, price changes, photos or text.`,
+  minutesPerUpdate: 30,
+  covers: `We add your new drops, update prices and swap festive and sale banners: up to ${careUpdates} updates a month, 30 minutes each. Plus minor fixes, uptime and domain renewal checks, and priority replies on WhatsApp.`,
 } as const;
 
 /**
- * Amounts: the first two are rounded to whole rupees and the last is what's
- * left, so they always add up to the price (₹5,400 + ₹7,200 + ₹5,399 for
- * Launch). Use paymentSchedule() from lib/pricing.ts.
+ * Amounts: each part is rounded to whole rupees and the design payment takes
+ * the difference, so they always add up to the price (₹6,149 + ₹8,200 +
+ * ₹6,149 for ₹20,498, as on the rate card). Use paymentSchedule() from
+ * lib/pricing.ts.
  */
 export const paymentTerms = [
   { percent: 30, when: "to start" },
   { percent: 40, when: "on design approval" },
-  { percent: 30, when: "at launch" },
+  { percent: 30, when: "before go-live" },
 ] as const;
 
 export type PaymentTerm = (typeof paymentTerms)[number];
@@ -254,36 +418,44 @@ export type ProcessStep = {
 
 const [payStart, payDesign, payLaunch] = paymentTerms;
 
-// TODO(ayan): review the wording.
+// The six steps from the rate card (page 5, "How we work").
 export const processSteps: ProcessStep[] = [
   {
     title: "Free concept",
-    body: "Tell us about your brand. If it’s a good fit, we design a concept homepage for you, free.",
+    body: "Send us your Instagram handle on WhatsApp or email. If your brand is a fit, we design your homepage, free.",
   },
   {
-    title: "Start",
-    body: `Like the concept? Pay ${payStart.percent}% ${payStart.when} and send your products, photos and prices. The timeline starts when your content arrives.`,
+    title: "Short call",
+    body: "We walk you through the concept and agree on a package.",
+  },
+  {
+    title: "Written quote",
+    body: "A fixed scope, price and delivery time, valid for 7 days.",
+  },
+  {
+    title: "Advance and content",
+    body: `Pay ${payStart.percent}% and send your products, photos and prices in one sheet. The delivery clock starts.`,
     payment: payStart,
   },
   {
-    title: "Design",
-    body: `We design your store and you review it. Once you approve the design, ${payDesign.percent}% is due.`,
+    title: "Design approval",
+    body: `Review the design on your phone. Pay ${payDesign.percent}% once you approve it.`,
     payment: payDesign,
   },
   {
-    title: "Build and launch",
-    body: `We build the store, connect your Razorpay account and domain, and launch. The last ${payLaunch.percent}% is due ${payLaunch.when}.`,
+    title: "Go live",
+    body: `Pay the final ${payLaunch.percent}%. We publish your store and hand over every login.`,
     payment: payLaunch,
   },
 ];
 
 /** The free concept offer (home page explainer and /concept). */
 export const freeConcept = {
-  what: "A homepage concept for your brand, designed around your products and your Instagram, so you can see your store before you decide.",
+  what: "Your homepage, designed with your own products, so you can see your store before you pay.",
   // TODO(ayan): confirm who qualifies (any minimum, e.g. followers or catalogue size?).
   whoFor:
-    "Instagram-first brands selling fashion, jewellery, skincare, food and bakery, or cafés. Tell us about yours and we’ll say honestly if we’re a good fit.",
-  noObligation: "If you don’t want to go ahead, you don’t owe us anything.",
+    "Instagram-first brands selling fashion, jewellery, skincare, food and bakery, or cafés. Send us your handle and we’ll say honestly if we’re a good fit.",
+  noObligation: "Free: no advance, no card. Like it? We build it. If not, you owe nothing.",
 } as const;
 
 export type AboutPhoto = { src: string; width: number; height: number; alt: string };
@@ -344,7 +516,7 @@ export const about: {
     },
     {
       title: "You see it before you pay",
-      body: `For brands that are a good fit, we design a concept homepage first, free. ${freeConcept.noObligation}`,
+      body: `If your brand is a fit, we design your homepage with your own products before you pay anything. ${freeConcept.noObligation}`,
     },
     {
       title: "A fixed price and a fixed scope",
@@ -367,19 +539,21 @@ export const priceRanges = [
 ];
 
 /**
- * The worked example on /pricing. Every amount comes from the package and
- * care plan prices above, so it follows any price change.
+ * The worked example on /pricing: the rate card's sample quote (page 7).
+ * Every amount comes from the package, extra and care plan prices above.
  */
-// TODO(ayan): review the example brand.
 export const sampleQuote: {
   example: string;
   packageId: Package["id"];
+  /** Extra ids from `extras`, each added once. */
+  extraIds: string[];
   /** Shown as an optional extra after launch. */
   carePlan: "monthly" | "yearly";
 } = {
-  example: "A jewellery brand with 20 products, ready to move from DMs to a store.",
+  example: "A Launch store with 50 products, as you’d receive it.",
   packageId: "launch",
-  carePlan: "yearly",
+  extraIds: ["extra-products"],
+  carePlan: "monthly",
 };
 
 // TODO(ayan): for each client, send an overview, results (if any), 3–5
@@ -426,36 +600,32 @@ export const clients: CaseStudy[] = [
 
 export type FaqItem = { question: string; answer: string };
 
-// TODO(ayan): review. Every answer below only restates the Facts in
-// PROGRESS.md; add or reword questions as you like.
+// Every answer restates the 2026 rate card.
 const [launchPkg, storePkg, signaturePkg] = packages;
 
 export const faq: FaqItem[] = [
   {
     question: "How does payment work?",
-    answer:
-      "You pay 30% to start, 40% when you approve the design, and 30% at launch.",
+    answer: `You pay ${formatList(paymentTerms.map((t) => `${t.percent}% ${t.when}`))}. Nothing is due after. ${pricingNotes.prices}`,
   },
   {
     question: "How long does it take?",
-    answer: `${launchPkg.name} usually takes ${launchPkg.timeline}, ${storePkg.name} ${storePkg.timeline} and ${signaturePkg.name} ${signaturePkg.timeline}. The clock starts when your products, photos and prices reach us.`,
+    answer: `${launchPkg.name} takes ${launchPkg.timeline}, ${storePkg.name} ${storePkg.timeline} and ${signaturePkg.name} ${signaturePkg.timeline}. ${pricingNotes.timelineStart}`,
   },
   {
     question: "What do I get with the Launch package?",
-    answer:
-      "Up to 25 products with size and colour variants, a bag, Razorpay Checkout on your own account, order alerts by email and WhatsApp plus a Google Sheet, WhatsApp ordering and your domain. It’s built for mobile first.",
+    answer: `${capitalize(formatList(launchPkg.includes))}.`,
   },
   {
     question: "Is the domain included?",
-    answer: "Yes. Domain, basic SEO and analytics are included in every package.",
+    answer: `Yes. The domain is registered in your name and the first year is included, with basic SEO and Analytics. Renewal from the second year is about ${formatINR(domainRenewal)} a year, at cost.`,
   },
   {
     question: "What happens after launch?",
-    answer: `You can add the care plan for ${formatINR(carePlan.monthly)} a month or ${formatINR(carePlan.yearly)} a year. It covers up to ${carePlan.updatesPerMonth} updates a month, such as new products, price changes, photos or text.`,
+    answer: `You get ${launchPkg.fixes} of free fixes on ${launchPkg.name}, ${storePkg.fixes} on ${storePkg.name} and ${signaturePkg.fixes.replace(", priority", " with priority support")} on ${signaturePkg.name}. After that, you can add the care plan for ${formatINR(carePlan.monthly)} a month or ${formatINR(carePlan.yearly)} a year: up to ${carePlan.updatesPerMonth} updates a month, ${carePlan.minutesPerUpdate} minutes each.`,
   },
   {
     question: "What is the free concept?",
-    answer:
-      "For brands that are a good fit, we design a concept homepage for free, so you can see your store before you decide.",
+    answer: `Send us your Instagram handle. If your brand is a fit, we design your homepage with your own products. ${freeConcept.noObligation}`,
   },
 ];

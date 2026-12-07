@@ -30,7 +30,8 @@ export function Packages() {
         <Reveal className="mt-10 flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
           <p className="max-w-xl text-ink/75">
             After launch, you can add the care plan for {formatINR(carePlan.monthly)} a month or{" "}
-            {formatINR(carePlan.yearly)} a year: up to {carePlan.updatesPerMonth} updates a month.
+            {formatINR(carePlan.yearly)} a year: up to {carePlan.updatesPerMonth} updates a month,{" "}
+            {carePlan.minutesPerUpdate} minutes each.
           </p>
           <Button href="/pricing" variant="secondary">
             Compare packages
