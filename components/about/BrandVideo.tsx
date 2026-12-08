@@ -73,7 +73,7 @@ export function BrandVideo({ video }: { video: AboutVideo }) {
               type="button"
               onClick={toggle}
               aria-label={playing ? "Pause the video" : "Play the video"}
-              className="absolute right-4 bottom-4 flex size-12 items-center justify-center rounded-full bg-ink/75 text-ivory backdrop-blur-sm transition-[background-color,scale] duration-500 ease-kinetic hover:bg-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory md:right-6 md:bottom-6"
+              className="absolute right-4 bottom-4 flex size-12 items-center justify-center rounded-full bg-ink/75 text-ivory transition-[background-color,scale] duration-500 ease-kinetic hover:bg-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory md:right-6 md:bottom-6"
             >
               {playing ? (
                 <Pause aria-hidden="true" className="size-5" />

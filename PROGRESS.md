@@ -675,6 +675,7 @@ Notes from Phase 7 (for later work):
   mobile" rule's intent), and no blur anywhere (it made scrolling choppy).
 
 ## Session log
+- 2026-12-08 · Phone lag: hero fog is fade-only under 768px (no scale/smoke), no backdrop-blur on video buttons, marquee pauses off screen, phone video cuts re-encoded 1080×1920 → 720×1280.
 - 2026-12-08 · /concept hero video (Ayan's loop: particles swirl into a glowing orb; wide + phone cuts, 16s).
   webm, mp4 (H.264, from Ayan's `d2a-concept-hero-video.zip`) and webp poster copied as-is to `public/video/`;
   `videos.concept` in `content/videos.ts`, passed to `PageHero`. Lint + build pass. Not yet checked in a

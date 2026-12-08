@@ -1,7 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
-import { gsap, useGSAP } from "./gsap";
+import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import { prefersReducedMotion } from "./env";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +27,18 @@ export function Marquee({ items, direction = "left", speed = 1, className }: Mar
     () => {
       if (!trackRef.current || prefersReducedMotion()) return;
       const [from, to] = direction === "left" ? [0, -50] : [-50, 0];
-      gsap.fromTo(
+      const tween = gsap.fromTo(
         trackRef.current,
         { xPercent: from },
         { xPercent: to, duration: 60 / speed, ease: "none", repeat: -1 },
       );
+      // Only run while on screen.
+      ScrollTrigger.create({
+        trigger: trackRef.current,
+        start: "top bottom",
+        end: "bottom top",
+        onToggle: (self) => (self.isActive ? tween.play() : tween.pause()),
+      });
     },
     { scope: trackRef, dependencies: [direction, speed], revertOnUpdate: true },
   );

@@ -2,7 +2,7 @@
 
 import { useRef, type ReactNode } from "react";
 import { gsap, useGSAP } from "./gsap";
-import { prefersReducedMotion } from "./env";
+import { isMobileViewport, prefersReducedMotion } from "./env";
 import { SCROLL_FOG_PRESET } from "./presets";
 
 export type ScrollFogProps = {
@@ -65,6 +65,18 @@ export function ScrollFog({ children }: ScrollFogProps) {
         },
       });
 
+      // Phones: just the fade to black. Scaling the video band and moving the
+      // tall smoke layer every scroll frame is what made phones stutter.
+      if (isMobileViewport()) {
+        tl.fromTo(
+          q("[data-fog-veil]"),
+          { opacity: 0 },
+          { opacity: 1, ease: "power2.in" },
+          0,
+        );
+        return;
+      }
+
       // Only transform and opacity, so every frame is a compositor move of
       // ready-made layers (no blur: re-rendering the video each frame stutters).
       tl.fromTo(
@@ -110,7 +122,7 @@ export function ScrollFog({ children }: ScrollFogProps) {
           {/* Smoke: uneven ink with a faint wine haze, rising from below. */}
           <div
             data-fog-smoke
-            className="will-change-transform absolute inset-x-[-10%] top-full h-[200%] bg-[radial-gradient(60%_18%_at_25%_42%,rgb(14_14_14/0.9),transparent_70%),radial-gradient(55%_16%_at_78%_38%,rgb(14_14_14/0.85),transparent_70%),radial-gradient(70%_20%_at_50%_45%,rgb(168_77_116/0.12),transparent_70%),linear-gradient(to_bottom,transparent_30%,rgb(14_14_14/0.85)_48%,var(--color-ink)_60%)]"
+            className="absolute inset-x-[-10%] max-md:hidden md:will-change-transform top-full h-[200%] bg-[radial-gradient(60%_18%_at_25%_42%,rgb(14_14_14/0.9),transparent_70%),radial-gradient(55%_16%_at_78%_38%,rgb(14_14_14/0.85),transparent_70%),radial-gradient(70%_20%_at_50%_45%,rgb(168_77_116/0.12),transparent_70%),linear-gradient(to_bottom,transparent_30%,rgb(14_14_14/0.85)_48%,var(--color-ink)_60%)]"
           />
           {/* Veil: makes sure the band ends fully black. */}
           <div

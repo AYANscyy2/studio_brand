@@ -164,7 +164,7 @@ export function LoopVideo({
         onClick={() => setVisitorPaused((paused) => !paused)}
         aria-label={visitorPaused ? "Play the background video" : "Pause the background video"}
         className={cn(
-          "absolute z-20 flex size-11 items-center justify-center rounded-full border border-ivory/20 bg-ink/60 text-ivory backdrop-blur-sm transition-[background-color,scale] duration-500 ease-kinetic hover:bg-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory",
+          "absolute z-20 flex size-11 items-center justify-center rounded-full border border-ivory/20 bg-ink/75 text-ivory transition-[background-color,scale] duration-500 ease-kinetic hover:bg-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory",
           controlClassName ?? "right-4 bottom-4",
         )}
         {...(steps?.control && stepAttr(steps.control))}
