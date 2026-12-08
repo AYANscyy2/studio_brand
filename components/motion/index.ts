@@ -7,6 +7,7 @@
  *   <Stagger>                   children appear one after another (variant="card")
  *   <ScrubText>                 words brighten as you scroll
  *   <RevealSequence>            several reveals on one timeline (heroes: HERO_PRESET)
+ *   <ScrollFog>                 hero stays put and sinks into fog as the page covers it
  *   <Marquee>                   endless ticker
  *   <Timeline>                  steps on a line that draws as you scroll
  *   <Accordion>                 questions that open one at a time (<details>)
@@ -23,6 +24,7 @@ export { Reveal, type RevealProps } from "./Reveal";
 export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";
 export { Stagger, type StaggerProps } from "./Stagger";
 export { ScrubText, type ScrubTextProps } from "./ScrubText";
+export { ScrollFog, type ScrollFogProps } from "./ScrollFog";
 export { Marquee, type MarqueeProps } from "./Marquee";
 export { Timeline, type TimelineProps, type TimelineItem } from "./Timeline";
 export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion";

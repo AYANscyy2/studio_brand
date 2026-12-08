@@ -1,0 +1,113 @@
+"use client";
+
+import { useRef, type ReactNode } from "react";
+import { gsap, useGSAP } from "./gsap";
+import { isMobileViewport, prefersReducedMotion } from "./env";
+import { SCROLL_FOG_PRESET } from "./presets";
+
+export type ScrollFogProps = {
+  /** The hero band (one element). */
+  children: ReactNode;
+};
+
+/**
+ * Hero exit: the hero stays put at the top (the navbar hides on scroll
+ * down) while the next sections
+ * slide up over it, and over the first half of that scroll it sinks into
+ * black fog (shrinks, blurs, smoke rises from the bottom). Tied to the
+ * scrollbar, so scrolling back brings it out again.
+ *
+ * Layout (CSS only, so it works without JS): the hero is sticky inside a
+ * wrapper with a one-screen spacer under it, and the wrapper's negative
+ * bottom margin pulls the next sections back up to the hero's bottom edge.
+ * The hero unsticks after one screen, scrolls away, and its video pauses.
+ * The `.hero-stack ~ *` rule in globals.css lifts those sections above it.
+ * Under reduced motion: no sticky, no spacer, no fog.
+ */
+export function ScrollFog({ children }: ScrollFogProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      const sticky = stickyRef.current;
+      const band = sticky?.firstElementChild;
+      if (!root || !sticky || !band || prefersReducedMotion()) return;
+
+      const mobile = isMobileViewport();
+      const p = SCROLL_FOG_PRESET;
+      const q = gsap.utils.selector(root);
+
+      const tl = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: root,
+          // From the very top of the page (the wrapper sits under the navbar).
+          start: () => `top ${root.offsetTop}px`,
+          end: () => `+=${sticky.offsetHeight * p.end}`,
+          scrub: true,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      tl.fromTo(
+        band,
+        { scale: 1, yPercent: 0, filter: "blur(0px)" },
+        {
+          scale: p.scale,
+          yPercent: p.yPercent,
+          // Blurring a full-screen video is too costly on phones.
+          filter: `blur(${mobile ? 0 : p.blur}px)`,
+          transformOrigin: "50% 40%",
+          // Stays sharp at first, then sinks.
+          ease: "power1.in",
+        },
+        0,
+      )
+        // Starts just below the band; ends with its solid part covering it.
+        .fromTo(q("[data-fog-smoke]"), { yPercent: 0 }, { yPercent: -100 }, 0)
+        .fromTo(
+          q("[data-fog-veil]"),
+          { opacity: 0 },
+          { opacity: 1, ease: "power2.in" },
+          0,
+        );
+    },
+    { scope: rootRef },
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      className="hero-stack motion-safe:-mb-[calc(100svh-var(--spacing-nav))]"
+    >
+      <div
+        ref={stickyRef}
+        className="relative z-0 overflow-hidden bg-ink motion-safe:sticky motion-safe:top-0"
+      >
+        {children}
+
+        {/* Fog. Hidden until the scroll brings it in. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-20 motion-reduce:hidden"
+        >
+          {/* Smoke: uneven ink with a faint wine haze, rising from below. */}
+          <div
+            data-fog-smoke
+            className="absolute inset-x-[-10%] top-full h-[200%] bg-[radial-gradient(60%_18%_at_25%_42%,rgb(14_14_14/0.9),transparent_70%),radial-gradient(55%_16%_at_78%_38%,rgb(14_14_14/0.85),transparent_70%),radial-gradient(70%_20%_at_50%_45%,rgb(168_77_116/0.12),transparent_70%),linear-gradient(to_bottom,transparent_30%,rgb(14_14_14/0.85)_48%,var(--color-ink)_60%)]"
+          />
+          {/* Veil: makes sure the band ends fully black. */}
+          <div data-fog-veil className="absolute inset-0 bg-ink opacity-0" />
+        </div>
+      </div>
+
+      {/* How long the hero stays put: one screen (its minimum height). */}
+      <div
+        aria-hidden="true"
+        className="h-[calc(100svh-var(--spacing-nav))] motion-reduce:hidden"
+      />
+    </div>
+  );
+}

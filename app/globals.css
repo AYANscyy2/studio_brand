@@ -39,6 +39,16 @@
     overflow: hidden;
   }
 
+  /* <ScrollFog>: the sections after a hero slide up over it, so they sit
+     above it and need a background (in base, so bg-*, fixed, … utilities win). */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-stack ~ * {
+      position: relative;
+      z-index: 1;
+      background-color: var(--color-ivory);
+    }
+  }
+
   body {
     @apply bg-ivory text-ink font-body antialiased selection:bg-wine/25;
     line-height: 1.6;

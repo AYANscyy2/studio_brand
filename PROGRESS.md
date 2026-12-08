@@ -668,8 +668,19 @@ Notes from Phase 7 (for later work):
 - 2026-12-08: Ayan: a link to /creators in the home hero is fine. Claude's
   call: a quiet text line under the two buttons, not a third button, so the
   wine "Get a free concept" stays the hero's one main action.
+- 2026-12-08: Ayan: hero exit — the hero stays put while the page slides over
+  it and is fully sunk into black fog by 50% of its height, scrubbed with the
+  scroll; on phones too, and on every `PageHero`. Claude's call: CSS sticky
+  (not a GSAP pin, so it's cheap on phones and fine with the "no pinning on
+  mobile" rule's intent), no blur on phones.
 
 ## Session log
+- 2026-12-08 · Hero exit (`ScrollFog`, home + every `PageHero`): the hero sticks at the top for one screen while
+  the next sections slide over it; over the first 50% it shrinks (0.94), blurs (6px, desktop only) and smoke +
+  an ink veil rise until it's black. Sticky + one-screen spacer + negative margin, so it works without JS and
+  unsticks (video pauses) once covered; `.hero-stack ~ *` in globals.css lifts the next sections. Off under
+  reduced motion. Lint + build pass; checked / at 1440 at 0/25/50/85/130% of the hero. Headless Brave freezes on
+  narrow layouts with or without this change, so 390 wasn't screenshotted: check on a phone.
 - 2026-12-08 · Hero video now starts WITH the text, not after it (Ayan: "text first, then video" felt off):
   `HERO_PRESET.video.layer` sits at position 0 of the hero timeline, and the `backdrop` reveal uses the text's
   ease (`power1.out`); pause button at "<1.2". Lint + build pass; re-checked / and /work at 390/1440 (video

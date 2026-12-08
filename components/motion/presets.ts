@@ -189,3 +189,13 @@ export const SCRUB_PRESET = {
   mobileStart: "top 85%",
   mobileEnd: "bottom 20%",
 } as const;
+
+/** Hero exit (<ScrollFog>): the hero sinks into black fog as the page covers it. */
+export const SCROLL_FOG_PRESET = {
+  /** Fully black once this share of the hero has been scrolled past. */
+  end: 0.5,
+  scale: 0.94,
+  yPercent: -4,
+  /** px, desktop only */
+  blur: 6,
+} as const;

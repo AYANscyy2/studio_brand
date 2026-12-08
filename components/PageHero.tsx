@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/Container";
-import { HERO_PRESET, LoopVideo, Reveal, RevealSequence, RevealText } from "@/components/motion";
+import {
+  HERO_PRESET,
+  LoopVideo,
+  Reveal,
+  RevealSequence,
+  RevealText,
+  ScrollFog,
+} from "@/components/motion";
 import type { LoopVideoSet } from "@/content/videos";
 
 type PageHeroProps = {
@@ -26,76 +33,88 @@ type PageHeroProps = {
  * the bottom keeps the heading readable. The whole band is one timeline: the
  * video starts with the text, fading up from ink and settling as the words rise.
  */
-export function PageHero({ id, eyebrow, title, intro, children, video }: PageHeroProps) {
+export function PageHero({
+  id,
+  eyebrow,
+  title,
+  intro,
+  children,
+  video,
+}: PageHeroProps) {
   return (
-    <RevealSequence
-      as="section"
-      trigger="loader"
-      delay={HERO_PRESET.delay}
-      aria-labelledby={id}
-      className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
-    >
-      <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
-        <div className="flex flex-1 flex-col justify-between gap-16">
-          <Reveal
-            as="span"
-            className="text-xs font-semibold tracking-[0.2em] text-ivory/70 uppercase"
-          >
-            {eyebrow}
-          </Reveal>
-
-          <div className="flex flex-col gap-8 md:gap-12">
-            <RevealText
-              as="h1"
-              id={id}
-              split="words"
-              {...HERO_PRESET.heading}
-              className="max-w-6xl text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em]"
+    <ScrollFog>
+      <RevealSequence
+        as="section"
+        trigger="loader"
+        delay={HERO_PRESET.delay}
+        aria-labelledby={id}
+        className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
+      >
+        <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
+          <div className="flex flex-1 flex-col justify-between gap-16">
+            <Reveal
+              as="span"
+              className="text-xs font-semibold tracking-[0.2em] text-ivory/70 uppercase"
             >
-              {title}
-            </RevealText>
+              {eyebrow}
+            </Reveal>
 
-            {(intro || children) && (
-              <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
-                {intro && (
-                  <RevealText
-                    as="p"
-                    split="lines"
-                    {...HERO_PRESET.intro}
-                    // A fixed flex basis: with "auto", the split lines would set
-                    // the width, the row would shrink it, and the lines would wrap again.
-                    className="max-w-[34rem] text-lg text-pretty text-ivory/75 md:basis-[34rem] md:text-xl"
-                  >
-                    {intro}
-                  </RevealText>
-                )}
+            <div className="flex flex-col gap-8 md:gap-12">
+              <RevealText
+                as="h1"
+                id={id}
+                split="words"
+                {...HERO_PRESET.heading}
+                className="max-w-6xl text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em]"
+              >
+                {title}
+              </RevealText>
 
-                {children && (
-                  <Reveal {...HERO_PRESET.actions} className="flex flex-wrap gap-3">
-                    {children}
-                  </Reveal>
-                )}
-              </div>
-            )}
+              {(intro || children) && (
+                <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
+                  {intro && (
+                    <RevealText
+                      as="p"
+                      split="lines"
+                      {...HERO_PRESET.intro}
+                      // A fixed flex basis: with "auto", the split lines would set
+                      // the width, the row would shrink it, and the lines would wrap again.
+                      className="max-w-[34rem] text-lg text-pretty text-ivory/75 md:basis-[34rem] md:text-xl"
+                    >
+                      {intro}
+                    </RevealText>
+                  )}
+
+                  {children && (
+                    <Reveal
+                      {...HERO_PRESET.actions}
+                      className="flex flex-wrap gap-3"
+                    >
+                      {children}
+                    </Reveal>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
-        </div>
-      </Container>
+        </Container>
 
-      {video && (
-        <LoopVideo
-          video={video}
-          tallQuery="(orientation: portrait)"
-          afterLoader
-          priority
-          steps={HERO_PRESET.video}
-          className="absolute inset-0"
-          // Portrait tablets are wider than the tall cut, so it scales up and its
-          // art drops behind the heading; lift it (the gap is under solid ink).
-          objectClassName="object-center portrait:object-top md:portrait:-translate-y-[14%]"
-          overlayClassName="bg-linear-to-t from-ink from-20% via-ink/60 via-45% to-transparent to-70% portrait:from-35% portrait:via-55% portrait:to-80%"
-          controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
-        />
-      )}
-    </RevealSequence>
+        {video && (
+          <LoopVideo
+            video={video}
+            tallQuery="(orientation: portrait)"
+            afterLoader
+            priority
+            steps={HERO_PRESET.video}
+            className="absolute inset-0"
+            // Portrait tablets are wider than the tall cut, so it scales up and its
+            // art drops behind the heading; lift it (the gap is under solid ink).
+            objectClassName="object-center portrait:object-top md:portrait:-translate-y-[14%]"
+            overlayClassName="bg-linear-to-t from-ink from-20% via-ink/60 via-45% to-transparent to-70% portrait:from-35% portrait:via-55% portrait:to-80%"
+            controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
+          />
+        )}
+      </RevealSequence>
+    </ScrollFog>
   );
 }
