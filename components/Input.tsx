@@ -179,6 +179,9 @@ type ChoicesProps = {
   legend: string;
   name: string;
   options: readonly { value: string; label: string }[];
+  /** Any number of options (checkboxes) instead of one (radios). */
+  multiple?: boolean;
+  /** With `multiple`: at least one (checked by useFormSubmit, so only with JS). */
   required?: boolean;
   error?: string;
   missing?: string;
@@ -190,11 +193,14 @@ type ChoicesProps = {
 /**
  * One choice from a few, as pills. Native radios underneath, so arrow keys
  * move between them and the browser checks `required` without JS.
+ * With `multiple`, checkboxes: HTML can't say "at least one of these", so the
+ * fieldset is marked `data-required-group` and useFormSubmit checks it.
  */
 export function Choices({
   legend,
   name,
   options,
+  multiple = false,
   required,
   error,
   missing,
@@ -207,6 +213,7 @@ export function Choices({
   return (
     <fieldset
       aria-describedby={error ? errorId : undefined}
+      data-required-group={multiple && required ? "" : undefined}
       className={cn("flex min-w-0 flex-col gap-3", className)}
     >
       <legend className={cn(labelClass, "mb-3")}>
@@ -226,10 +233,10 @@ export function Choices({
             )}
           >
             <input
-              type="radio"
+              type={multiple ? "checkbox" : "radio"}
               name={name}
               value={option.value}
-              required={required}
+              required={multiple ? undefined : required}
               data-missing={missing}
               className="sr-only"
             />

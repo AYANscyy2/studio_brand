@@ -2,9 +2,10 @@ import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
 import { Accordion, Reveal } from "@/components/motion";
-import { contact, faq } from "@/content/site";
+import { contact, faq, type FaqItem } from "@/content/site";
 
-export function Faq() {
+/** The questions: brands by default, `creatorFaq` on /creators. */
+export function Faq({ items = faq }: { items?: FaqItem[] }) {
   return (
     <Section aria-labelledby="faq-title">
       <Container className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
@@ -26,7 +27,7 @@ export function Faq() {
           </Reveal>
         </div>
 
-        <Accordion items={faq} />
+        <Accordion items={items} />
       </Container>
     </Section>
   );

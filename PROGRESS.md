@@ -209,7 +209,7 @@ Notes from Phase 4:
       `.glass-surface`, `.ghost-border`, `.ambient-shadow` utilities from
       `globals.css` once /about no longer uses them (it's the last user)
 
-## Phase 6 — QA and launch ← NEXT (QA ✓ 2026-12-07; launch waits on Ayan)
+## Phase 6 — QA and launch ← NEXT (QA ✓ 2026-12-07; open only for Ayan's launch tasks)
 
 Notes from Phase 5:
 - /about = `PageHero` → `NameMeaning` → `Founder` → `BrandVideo` →
@@ -289,6 +289,100 @@ Notes from Phase 6 (for launch and later work):
 - QA scripts (Playwright + Lighthouse, borrowed from other local projects,
   no dependency added) were kept out of the repo.
 
+## Phase 7 — Creators page ✓ (2026-12-08)
+
+A `/creators` page for d2a's second lane: creators who need their own site.
+Facts are under "Facts → Creators". The repo is public: no private rates or
+names on the page or in this file.
+
+**Content (`content/site.ts`)**
+- [x] `creatorPackages` (reuse `Package` if it fits, else `CreatorPackage`),
+      each with its own payment terms
+- [x] `creatorSegments` (the three kinds), `creatorFeatures`, `creatorCarePlan`
+      (price from `carePlan`, creator version of `covers`)
+- [x] `creatorFaq` and a `creatorCredit` line
+- [x] Generalise `paymentSchedule()` in `lib/pricing.ts` to take the terms;
+      `paymentSchedule(17999)` unchanged; ₹11,999 at 50/50 → ₹6,000 + ₹5,999
+- [x] FAQ and feature wording marked `TODO(ayan): review`
+
+**Page (`app/creators/page.tsx`, sections in `components/creators/`)**, in order:
+- [x] `PageHero` (ink): eyebrow "For creators", title "Your audience, turned
+      into *income.*" ("income." = the page's one Fraunces italic word,
+      `text-wine-light`, as on /pricing), intro on owning your page, brand
+      deals and sales; buttons "Get a free concept" → `#creator-concept`,
+      "See packages" → `#creator-packages`
+- [x] Who it's for: the three segments as cards (`Stagger`)
+- [x] What you get: media kit, link-in-bio on your own domain, brand
+      enquiries (Sheet + WhatsApp alert), email list; on Creator Store, sell
+      courses, presets, merch and paid calls. Same pattern as home `WhatYouGet`
+- [x] Why your own site, in plain words: one link to send brands; sales land
+      in your own Razorpay account (about 2% fee) instead of a platform taking
+      a cut; your email list stays yours. No competitor names, no quoting
+      their fees, no invented numbers
+- [x] Packages (`id="creator-packages"`): two `PackageCard`s (extend it if
+      needed: a payment line per package), creator care plan below. No
+      "Recommended" badge, no crossed-out prices. Under the cards: "Every
+      creator site has a small 'Site by d2a' credit in the footer." + the
+      "no GST added" note
+- [x] How it works: same steps as `processSteps`, payment shown per package
+      (Site 50/50, Store 30/40/30)
+- [x] Work: the Unplan card only (`/work/unplan`), reusing the home Work card
+- [x] FAQ (`creatorFaq` + `Accordion`): Do I need my own domain? · What
+      happens to my Linktree? · Who owns the site? · Can I sell courses later?
+      · What's the d2a credit? · I have fewer than 30k followers. Is this for
+      me? (honest: we focus on 30k+, but send your handle anyway)
+- [x] Free concept form (`id="creator-concept"`), reusing `Input.tsx`,
+      `useFormSubmit()` and `FormParts`, laid out like /concept. Fields: name,
+      Instagram handle (fixed "@"), followers band (Under 30k / 30k–100k /
+      100k–300k / 300k+), what you do (brand deals / sell courses or presets /
+      coaching or calls / merch / something else; multi-choice if `Choices`
+      supports it), domain you'd like (optional), WhatsApp, email, message.
+      Honeypot, validation, success and error states
+- [x] `CreatorPreview` beside the form (sticky on `lg`, above submit on
+      mobile), built like `ConceptPreview`: a phone-sized homepage that fills
+      in as they type (name, @handle, domain, a "Media kit" block). Neutral
+      placeholders, no fake follower counts, `aria-hidden`
+- [x] No `FinalCta` on this page; the form is the CTA
+
+**Wiring**
+- [x] `scripts/apps-script.gs`: `creator` entry in `FORMS` (sheet "Creators",
+      subject `New creator concept: @handle (band)`); field names match the form
+- [x] Metadata: `pageMetadata({ title: "For creators", description, path: "/creators" })`
+- [x] `/creators` in `sitemap.ts`
+- [x] Links: not in the main navbar (brands come first); in the footer
+      "Pages" list (e.g. `nav.secondary`); one quiet line on /pricing under
+      the package cards: "Creator? Creator packages start at ₹11,999." → `/creators`
+- [x] `content/terms.ts`: short "Creator packages" clause (50/50 payment for
+      Creator Site, the "Site by d2a" credit), marked `TODO(ayan): review`
+
+**Checks**
+- [x] The page at 390px and 1440px
+- [x] The form sends a test row (or shows the error state with no endpoint)
+- [x] Reduced motion shows everything
+- [x] One `h1` per page
+- [x] Contrast is AA
+- [x] `npm run lint && npm run build` pass
+
+
+Notes from Phase 7 (for later work):
+- `/creators` = `PageHero` → `Segments` → `CreatorFeatures` → `WhyOwnSite` →
+  `CreatorPackages` (`#creator-packages`) → `Process` → Work (Unplan) →
+  `Faq` → form (`#creator-concept`). Sections in `components/creators/`;
+  all copy in `content/site.ts` (creator block at the end of the file).
+- Shared pieces now take props (defaults unchanged): `Process` (`steps`,
+  `plans`, `intro`), `Faq` (`items`), `CarePlan` (`plan`, `headingAs`),
+  `CaseStudyGrid` (`slugs`; a card on its own gets the wide layout),
+  `PackageCard` (a package with `payment` shows "Paid ₹… to start and ₹…
+  before go-live"). New `FeatureCards` (home `WhatYouGet` uses it too) and
+  `FormGroup` (in `FormParts`, was `Group` in `ConceptForm`).
+- `paymentSchedule(total, terms = paymentTerms)`: the largest part takes the
+  rounding difference, the last of them when parts are equal (₹11,999 →
+  ₹6,000 + ₹5,999). `PaymentTerm` is now `{ percent, when }`.
+- `Choices multiple` = checkboxes. "At least one" is checked by
+  `useFormSubmit` (fieldset `data-required-group`), so only with JS; the
+  no-JS post sends without it. Ticked boxes arrive as repeated fields; the
+  Apps Script now joins any repeated field into one cell ("a, b").
+- `nav.secondary` holds pages kept out of the navbar (footer + sitemap only).
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -326,8 +420,36 @@ Notes from Phase 6 (for launch and later work):
   - Running costs at actual cost: domain renewal ~₹1,000/year from year 2,
     hosting usually free, Razorpay ~2%, Shiprocket, business email, WhatsApp
     API.
-- Creator rate card (Creator Site ₹11,999, Creator Store ₹17,999) exists
-  but is **not on the site** yet; see Needs from Ayan.
+- **Creators** (second lane, `/creators`, Phase 7):
+  - Who it's for: creators with about 30k–300k followers. Three kinds:
+    creators who sell (courses, presets, coaching, merch); creators doing
+    brand deals (fashion, beauty, food, travel); personal brands (LinkedIn
+    creators, fitness coaches, doctors, educators).
+  - The pitch is about money, never "you need a premium website": a media
+    kit page brands can open; selling on their own site, with the money going
+    to their own Razorpay account (about 2% fee, no platform cut); an email
+    list they own.
+  - **Creator Site — ₹11,999**, 7 working days, paid 50% to start / 50%
+    before go-live: custom design from our creator template with the d2a
+    motion, home page + media kit page, link-in-bio page on their own domain
+    (replaces Linktree), brand enquiry form (Google Sheet + WhatsApp alert),
+    email signup, domain 1 year, basic SEO + Analytics, 2 design rounds, 30
+    days of fixes.
+  - **Creator Store — ₹17,999**, 10–14 working days, paid 30/40/30: Creator
+    Site + up to 25 courses, presets or merch items, paid 1:1 calls with
+    booking, Razorpay checkout on the creator's own account (no platform
+    cut), downloads sent to buyers automatically, sale alerts by email and
+    WhatsApp.
+  - Care plan: ₹999/month or ₹9,999/year (same as brands). For creators: up
+    to 2 updates a month, 30 min each (media kit numbers, new collabs, links
+    and launches), plus minor fixes, uptime and renewal checks, priority
+    WhatsApp replies.
+  - Every creator site carries a small "Site by d2a" credit in its footer;
+    stated on the page and in the terms.
+  - Same offer as brands: a free concept of their homepage (e.g.
+    "yourname.in") with a media kit; no advance, no obligation. Prices final,
+    no GST added.
+  - Relevant past work: Unplan (gounplan.com), creator-led group travel.
 - Clients (case studies):
   - **Bombay Creamery** — bombaycreamery.co — premium ice-cream brand;
     partner/distributor enquiry site. Lead case study.
@@ -395,9 +517,19 @@ Notes from Phase 6 (for launch and later work):
 - [x] Symbol (moon + arrow) as SVG, for favicon and OG image (logo kit in
       `assets/`, 2026-12-07)
 - [x] Signature package inclusions (from the 2026 rate card, 2026-12-07)
-- [ ] Creator packages (Creator Site ₹11,999, Creator Store ₹17,999, 50/50
-      payment for Creator Site): add them to the site, or keep the site
-      brands-only?
+- [ ] Redeploy the Apps Script (new version) so the creator form saves.
+      (Apps Script → Deploy → Manage deployments → edit → New version; the
+      URL stays the same.) Until then /creators shows the form's error state
+      with the WhatsApp and email links, like the other forms
+- [ ] Review the /creators copy (all new, written by Claude, marked
+      `TODO(ayan): review` in `content/site.ts`, `content/terms.ts` and the
+      page): package taglines and "Made for" lines ("Your own page, your own
+      link", "Sell from your own site"), the three segments, the six "What
+      you get" cards, the three "Why your own site" points, the creator care
+      plan line, the six FAQ answers (especially "We quote the upgrade in
+      writing" and "Already have [a domain]? We use it"), the hero intro, the
+      form's "Smaller than that? Send your handle anyway" and success
+      message, and the new "Creator packages" clause in /terms
 - [ ] Deploy the form script (README → "Forms"), set
       `NEXT_PUBLIC_FORM_ENDPOINT` (`.env.local` + Cloudflare Pages) and send a
       test from /concept. Until then both forms show the error with WhatsApp
@@ -522,6 +654,18 @@ Notes from Phase 6 (for launch and later work):
   wordmark files stay in `public/brand/` (part of `Logo`'s API, unused for
   now).
 
+- 2026-12-08: Phase 7 (Ayan's answers): creators get their own page,
+  `/creators`, kept out of the navbar (footer, sitemap and one line on
+  /pricing). On the creator form WhatsApp is required and email and message
+  are optional, as on /concept. Creator Site's "Not included" lists what
+  Creator Store adds. Claude's calls: package cards show the payment in
+  rupees; the steps show each package's share as its own chip, and both
+  splits are drawn to scale; the form preview turns each ticked "What do you
+  do?" into a link-in-bio button and shows the "Site by d2a" credit, but not
+  the follower band (it would read as a stat); the Work section has no
+  intro, since the Unplan card already says what it is; the hero's accent
+  word keeps its full stop inside the italic ("*income.*", as briefed).
+
 ## Session log
 - 2026-12-08 · Full-screen page heroes (Ayan's request; Phase 6 launch still next): `PageHero` now uses the home
   hero's layout: fills the screen under the nav (`100svh` − nav), eyebrow at the top, heading at the bottom at
@@ -536,6 +680,15 @@ Notes from Phase 6 (for launch and later work):
 
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-08 · Phase 7: new `/creators` (hero, who it's for, what you get, why your own site, 2 packages + creator
+  care plan + credit line, steps with per-package payments, Unplan card, creator FAQ, free concept form with a live
+  phone preview), `creator` form in the Apps Script, terms clause, footer/sitemap/pricing links. Lint + build pass.
+  Checked /creators, /pricing, /terms, /, /concept, /work, /work/unplan, /contact at 390/1440 in normal and reduced
+  motion (no overflow, one h1, no heading skips, AA contrast, nothing left hidden, no console errors); 44 scripted
+  form checks (validation incl. "pick at least one", preview, anchors, error state with no endpoint, success +
+  honeypot + no-JS post against a mock endpoint); Apps Script tested with stubbed Google services. Left: redeploy
+  the Apps Script, review the creator copy (Needs from Ayan).
 
 - 2026-12-07 · Phase 6 (QA): committed the pending rate-card pricing update first. Scripted checks on `out/`
   (served with clean URLs + brotli): 11 pages × 390/768/1440 × normal/reduced/no-JS (overflow, one h1, heading

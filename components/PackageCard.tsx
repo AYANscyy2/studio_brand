@@ -1,13 +1,15 @@
 import type { ReactNode } from "react";
 import { Check, Minus } from "lucide-react";
-import type { Package } from "@/content/site";
-import { formatINR } from "@/lib/format";
+import type { PackageBase, PaymentTerm } from "@/content/site";
+import { formatINR, formatList } from "@/lib/format";
+import { paymentSchedule } from "@/lib/pricing";
 
 /** How many inclusions the summary card lists before "+ N more". */
 const SHOWN = 5;
 
 type PackageCardProps = {
-  pkg: Package;
+  /** A brand or creator package. With `payment`, the card shows what's paid when. */
+  pkg: PackageBase & { payment?: readonly PaymentTerm[] };
   /** summary: home page, first few inclusions. full: /pricing, everything. */
   detail?: "summary" | "full";
   /** Under the card's text, pinned to the bottom (e.g. a button). */
@@ -31,6 +33,17 @@ export function PackageCard({ pkg, detail = "summary", children }: PackageCardPr
         </span>
       </p>
       <p className="mt-2 text-sm font-semibold text-ink/70">{pkg.timeline}</p>
+      {pkg.payment && (
+        <p className="mt-1 text-sm text-ink/70">
+          Paid{" "}
+          {formatList(
+            paymentSchedule(pkg.price, pkg.payment).map(
+              (part) => `${formatINR(part.amount)} ${part.when}`,
+            ),
+          )}
+          .
+        </p>
+      )}
       <p className="mt-4 text-ink/75">{pkg.summary}</p>
 
       <ul className="mt-6 flex flex-col gap-2.5 border-t border-ink/10 pt-6 text-[15px]">

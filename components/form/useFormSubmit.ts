@@ -33,8 +33,24 @@ function messageFor(field: Field): string {
   return dataset.invalid ?? dataset.missing ?? "Please check this.";
 }
 
-/** Every invalid field's error, by name (radio groups once), in page order. */
+/**
+ * "Pick at least one" checkbox groups (<Choices multiple required>): with
+ * none ticked, the first box carries the group's error, so it's checked,
+ * ordered and focused like any other field.
+ */
+function syncRequiredGroups(form: HTMLFormElement) {
+  for (const group of Array.from(form.querySelectorAll("[data-required-group]"))) {
+    const boxes = Array.from(group.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'));
+    const none = !boxes.some((box) => box.checked);
+    boxes.forEach((box, i) => {
+      box.setCustomValidity(none && i === 0 ? (box.dataset.missing ?? "Please pick at least one.") : "");
+    });
+  }
+}
+
+/** Every invalid field's error, by name (radio and checkbox groups once), in page order. */
 function validate(form: HTMLFormElement): { errors: FormErrors; first?: Field } {
+  syncRequiredGroups(form);
   const errors: FormErrors = {};
   let first: Field | undefined;
   for (const el of Array.from(form.elements)) {
@@ -71,7 +87,8 @@ export function useFormSubmit() {
   /** Clear a field's error as soon as it's fixed. */
   const onInput = (event: FormEvent<HTMLFormElement>) => {
     const target = event.target;
-    // (A required radio group is valid on every radio once one is picked.)
+    syncRequiredGroups(event.currentTarget);
+    // (A required radio group is valid on every radio once one is picked; so is a checkbox group.)
     if (!(target instanceof Element) || !isField(target) || !errors[target.name]) return;
     if (!target.validity.valid) return;
     setErrors((current) => {

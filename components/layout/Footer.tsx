@@ -45,7 +45,7 @@ export function Footer() {
           <nav aria-label="Footer">
             <Stagger className="flex flex-col items-start gap-4">
               <p className={labelClass}>Pages</p>
-              {[...nav.links, nav.cta].map((link) => (
+              {[...nav.links, nav.cta, ...nav.secondary].map((link) => (
                 <Link key={link.href} href={link.href} className={linkClass}>
                   {link.label}
                 </Link>

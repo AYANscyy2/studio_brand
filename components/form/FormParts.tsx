@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { Reveal } from "@/components/motion";
 import { contact } from "@/content/site";
@@ -21,6 +21,37 @@ export function Honeypot() {
         <input type="text" name={HONEYPOT_NAME} tabIndex={-1} autoComplete="off" />
       </label>
     </div>
+  );
+}
+
+/**
+ * One numbered block of a form ("01 Your brand", …). Its heading is an h2
+ * on a page that is just the form (/concept), an h3 under a section's h2.
+ */
+export function FormGroup({
+  step,
+  title,
+  headingAs: Heading = "h2",
+  children,
+}: {
+  step: number;
+  title: string;
+  headingAs?: "h2" | "h3";
+  children: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <Reveal>
+      <div role="group" aria-labelledby={id} className="flex flex-col gap-6 border-t border-ink/15 pt-6 md:gap-8">
+        <Heading id={id} className="flex items-baseline gap-3 text-2xl tracking-[-0.02em] md:text-3xl">
+          <span aria-hidden="true" className="text-base font-semibold text-ink/70 tabular-nums">
+            {String(step).padStart(2, "0")}
+          </span>
+          {title}
+        </Heading>
+        {children}
+      </div>
+    </Reveal>
   );
 }
 

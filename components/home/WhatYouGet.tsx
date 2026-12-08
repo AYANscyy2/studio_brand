@@ -2,7 +2,8 @@ import { BellRing, CreditCard, LayoutGrid, MessageCircle, ShoppingBag, SwatchBoo
 import { Container } from "@/components/Container";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
-import { Reveal, Stagger } from "@/components/motion";
+import { FeatureCards } from "@/components/FeatureCards";
+import { Reveal } from "@/components/motion";
 import { bundled, features, type Feature } from "@/content/site";
 import { formatList } from "@/lib/format";
 
@@ -35,18 +36,7 @@ export function WhatYouGet() {
           </Reveal>
         </div>
 
-        <Stagger as="ul" variant="card" className="grid gap-4 sm:grid-cols-2 md:gap-5">
-          {features.map((feature) => {
-            const Icon = icons[feature.id];
-            return (
-              <li key={feature.id} className="flex flex-col gap-4 rounded-3xl bg-ink/[0.04] p-6 md:p-8">
-                <Icon aria-hidden="true" strokeWidth={1.5} className="size-7 text-wine" />
-                <h3 className="text-xl md:text-2xl">{feature.title}</h3>
-                <p className="text-ink/75">{feature.body}</p>
-              </li>
-            );
-          })}
-        </Stagger>
+        <FeatureCards items={features.map((feature) => ({ ...feature, icon: icons[feature.id] }))} />
       </Container>
     </Section>
   );

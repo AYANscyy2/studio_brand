@@ -16,6 +16,8 @@
 import {
   bundled,
   carePlan,
+  creatorCredit,
+  creatorPackages,
   designRounds,
   domainRenewal,
   freeConcept,
@@ -35,10 +37,16 @@ export type TermsSection = {
 };
 
 const [launch, store, signature] = packages;
+const [creatorSite, creatorStore] = creatorPackages;
+
+const partsInWords = ["", "one", "two", "three"];
+/** "two parts: 50% to start and 50% before go-live" */
+const paidIn = (terms: readonly { percent: number; when: string }[]) =>
+  `${partsInWords[terms.length] ?? terms.length} parts: ${formatList(terms.map((t) => `${t.percent}% ${t.when}`))}`;
 const [, payDesign] = paymentTerms;
 
 export const terms: { updated: string; sections: TermsSection[] } = {
-  updated: "2026-12-07",
+  updated: "2026-12-08",
   sections: [
     {
       id: "free-concept",
@@ -67,6 +75,21 @@ export const terms: { updated: string; sections: TermsSection[] } = {
         `For example, ${launch.name} at ${formatINR(launch.price)} is paid as ${formatList(
           paymentSchedule(launch.price).map((part) => `${formatINR(part.amount)} ${part.when}`),
         )}. Each part is rounded to whole rupees, and the design payment makes up the difference.`,
+      ],
+    },
+    // TODO(ayan): review.
+    {
+      id: "creator-packages",
+      title: "Creator packages",
+      body: [
+        `${creatorSite.name} is paid in ${paidIn(creatorSite.payment)}. For example, ${formatINR(creatorSite.price)} is paid as ${formatList(
+          paymentSchedule(creatorSite.price, creatorSite.payment).map(
+            (part) => `${formatINR(part.amount)} ${part.when}`,
+          ),
+        )}. ${creatorStore.name} is paid in ${paidIn(creatorStore.payment)}.`,
+        `From when your content arrives, ${creatorSite.name} takes ${creatorSite.timeline} and ${creatorStore.name} ${creatorStore.timeline}. Fixes are free for ${creatorSite.fixes} after launch on both.`,
+        creatorCredit,
+        `The rest of these terms apply to creator packages too. On ${creatorSite.name}, nothing is due on design approval.`,
       ],
     },
     {

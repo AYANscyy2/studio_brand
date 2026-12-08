@@ -1,7 +1,7 @@
 /**
  * d2a Studio: form endpoint (Google Apps Script web app).
  *
- * Receives the /concept and /contact forms from d2astudio.in, adds a row to
+ * Receives the /concept, /creators and /contact forms from d2astudio.in, adds a row to
  * this spreadsheet (one tab per form) and emails the details to the studio.
  * Setup steps are in the README ("Forms").
  *
@@ -21,7 +21,9 @@ const MAX_LENGTH = 2000;
 
 /**
  * Fields per form, in column order. Keep these in step with the `name`s in
- * components/concept/ConceptForm.tsx and components/contact/ContactForm.tsx.
+ * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx and
+ * components/contact/ContactForm.tsx. A field sent more than once (ticked
+ * checkboxes) is saved as one cell, "a, b".
  */
 const FORMS = {
   concept: {
@@ -40,6 +42,21 @@ const FORMS = {
       ["message", "Message"],
     ],
   },
+  creator: {
+    sheet: "Creators",
+    subject: (v) => `New creator concept: @${v.instagram} (${v.followers})`,
+    fields: [
+      ["name", "Name"],
+      ["instagram", "Instagram"],
+      ["followers", "Followers"],
+      ["work", "Does"],
+      ["workOther", "Does (other)"],
+      ["domain", "Domain wanted"],
+      ["whatsapp", "WhatsApp"],
+      ["email", "Email"],
+      ["message", "Message"],
+    ],
+  },
   contact: {
     sheet: "Contact",
     subject: (v) => `New message from ${v.name}`,
@@ -53,6 +70,8 @@ const FORMS = {
 
 function doPost(e) {
   const params = (e && e.parameter) || {};
+  // e.parameter keeps only the first value of a field; e.parameters has them all.
+  const lists = (e && e.parameters) || {};
   const json = params.format === "json";
 
   // A bot filled the hidden field: say thanks, keep nothing.
@@ -63,7 +82,8 @@ function doPost(e) {
 
   const values = {};
   form.fields.forEach(([name]) => {
-    values[name] = clean(params[name]);
+    const list = lists[name];
+    values[name] = clean(Array.isArray(list) && list.length > 1 ? list.join(", ") : params[name]);
   });
   if (values.instagram) values.instagram = values.instagram.replace(/^@+/, "");
 

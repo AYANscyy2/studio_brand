@@ -44,9 +44,9 @@ Use npm only (`package-lock.json`).
 
 ## Forms
 
-The free concept form (`/concept`) and the contact form (`/contact`) post to a
-Google Apps Script web app. It adds a row to a Google Sheet (a "Concept" and a
-"Contact" tab) and emails the details to business@d2astudio.in. Until the
+The free concept forms (`/concept` for brands, `/creators` for creators) and
+the contact form (`/contact`) post to a Google Apps Script web app. It adds a
+row to a Google Sheet (a "Concept", "Creators" and "Contact" tab) and emails the details to business@d2astudio.in. Until the
 endpoint is set, the forms show an error with the WhatsApp and email links.
 
 Set it up once:
@@ -70,7 +70,8 @@ edit the existing deployment → **Version: New version**. That keeps the same
 URL. ("New deployment" would give a new URL.)
 
 If you add or rename a form field, change it in both the form component
-(`components/concept/ConceptForm.tsx` or `components/contact/ContactForm.tsx`)
+(`components/concept/ConceptForm.tsx`, `components/creators/CreatorForm.tsx`
+or `components/contact/ContactForm.tsx`)
 and `FORMS` at the top of the script.
 
 ## Deploy
@@ -94,7 +95,7 @@ First time:
    one click; otherwise follow the records it shows at your registrar. Add a
    redirect from `www` to the bare domain (Rules → Redirect Rules) so there's
    one address.
-7. On the live site: send a test from /concept and /contact (a row should
+7. On the live site: send a test from /concept, /creators and /contact (a row should
    appear in the Sheet and an email at business@d2astudio.in), open
    `/aboutus` and `/projects/x` (should redirect), and check the link preview
    by pasting the URL into WhatsApp.

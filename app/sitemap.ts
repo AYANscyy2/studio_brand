@@ -10,6 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/",
     ...nav.links.map((link) => link.href),
     nav.cta.href,
+    ...nav.secondary.map((link) => link.href),
     ...nav.legal.map((link) => link.href),
     ...clients.map((client) => `/work/${client.slug}`),
   ];

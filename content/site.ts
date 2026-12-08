@@ -47,7 +47,13 @@ export const socials = {
 
 export type NavLink = { label: string; href: string };
 
-export const nav: { links: NavLink[]; cta: NavLink; legal: NavLink[] } = {
+export const nav: {
+  links: NavLink[];
+  cta: NavLink;
+  /** Footer and sitemap only: pages that stay out of the main navbar (brands come first). */
+  secondary: NavLink[];
+  legal: NavLink[];
+} = {
   links: [
     { label: "Work", href: "/work" },
     { label: "Pricing", href: "/pricing" },
@@ -55,12 +61,12 @@ export const nav: { links: NavLink[]; cta: NavLink; legal: NavLink[] } = {
     { label: "Contact", href: "/contact" },
   ],
   cta: { label: "Get a free concept", href: "/concept" },
+  secondary: [{ label: "For creators", href: "/creators" }],
   legal: [{ label: "Terms", href: "/terms" }],
 };
 
 /** Prices are in rupees; format them with formatINR() from lib/format.ts. */
-export type Package = {
-  id: "launch" | "store" | "signature";
+export type PackageBase = {
   name: string;
   /** Short line under the name, as on the rate card ("Start selling"). */
   tagline: string;
@@ -76,6 +82,8 @@ export type Package = {
   includes: string[];
   notIncluded: string[];
 };
+
+export type Package = PackageBase & { id: "launch" | "store" | "signature" };
 
 // From the 2026 rate card (assets/d2a Studio Rate Card).
 export const packages: Package[] = [
@@ -247,11 +255,14 @@ export const pricingNotes = {
 /** Domain renewal from the second year, roughly, paid at cost. */
 export const domainRenewal = 1000;
 
+/** Razorpay's fee per payment, roughly, charged by Razorpay to the client's account. */
+export const razorpayFee = "about 2%";
+
 /** Running costs after launch (rate card page 6). Paid at cost, no markup. */
 export const runningCosts: { item: string; detail?: string; cost: string }[] = [
   { item: "Domain renewal", detail: "from year 2", cost: `about ${formatINR(domainRenewal)} a year` },
   { item: "Hosting and SSL", detail: "on your account", cost: "Usually free" },
-  { item: "Razorpay fee", detail: "per payment", cost: "about 2%" },
+  { item: "Razorpay fee", detail: "per payment", cost: razorpayFee },
   { item: "Shipping", detail: "Shiprocket, Store and Signature", cost: "At actual cost" },
   { item: "Business email", detail: "optional", cost: "At actual cost" },
   { item: "WhatsApp Business API", detail: "only with automation", cost: "At actual cost" },
@@ -360,13 +371,13 @@ export const carePlan = {
  * ₹6,149 for ₹20,498, as on the rate card). Use paymentSchedule() from
  * lib/pricing.ts.
  */
+export type PaymentTerm = { readonly percent: number; readonly when: string };
+
 export const paymentTerms = [
   { percent: 30, when: "to start" },
   { percent: 40, when: "on design approval" },
   { percent: 30, when: "before go-live" },
-] as const;
-
-export type PaymentTerm = (typeof paymentTerms)[number];
+] as const satisfies readonly PaymentTerm[];
 
 export type Feature = {
   id: "products" | "variants" | "bag" | "checkout" | "whatsapp" | "alerts";
@@ -627,5 +638,271 @@ export const faq: FaqItem[] = [
   {
     question: "What is the free concept?",
     answer: `Send us your Instagram handle. If your brand is a fit, we design your homepage with your own products. ${freeConcept.noObligation}`,
+  },
+];
+
+/* ------------------------------------------------------------------------ */
+/* Creators (/creators): the second lane, for creators who need a site.     */
+/* Facts: PROGRESS.md → "Facts → Creators" (Ayan, 2026-12-08).              */
+/* ------------------------------------------------------------------------ */
+
+/** Who the creator packages are for, in one line. */
+export const creatorAudience = "Made for creators with about 30k–300k followers.";
+
+export type CreatorSegment = {
+  id: "sell" | "deals" | "personal";
+  title: string;
+  body: string;
+  examples: string[];
+};
+
+// TODO(ayan): review the wording.
+export const creatorSegments: CreatorSegment[] = [
+  {
+    id: "sell",
+    title: "Creators who sell",
+    body: "You sell courses, presets, coaching or merch, and want the sales on a site of your own.",
+    examples: ["Courses", "Presets", "Coaching", "Merch"],
+  },
+  {
+    id: "deals",
+    title: "Creators doing brand deals",
+    body: "Brands reach out for collabs, and you want one page that answers their questions.",
+    examples: ["Fashion", "Beauty", "Food", "Travel"],
+  },
+  {
+    id: "personal",
+    title: "Personal brands",
+    body: "People follow you for what you know, and you want a home for it that isn’t one app.",
+    examples: ["LinkedIn creators", "Fitness coaches", "Doctors", "Educators"],
+  },
+];
+
+export type CreatorPackage = PackageBase & {
+  id: "creator-site" | "creator-store";
+  /** How this package is paid; amounts via paymentSchedule(price, payment). */
+  payment: readonly PaymentTerm[];
+};
+
+/** Creator Site is paid in two halves; Creator Store like the brand packages. */
+const creatorSitePayment = [
+  { percent: 50, when: "to start" },
+  { percent: 50, when: "before go-live" },
+] as const satisfies readonly PaymentTerm[];
+
+// Prices, timelines and inclusions: the creator rate card (PROGRESS.md → Facts).
+// TODO(ayan): review the taglines and "Made for" lines (written by Claude).
+export const creatorPackages: CreatorPackage[] = [
+  {
+    id: "creator-site",
+    name: "Creator Site",
+    tagline: "Your own page, your own link",
+    price: 11999,
+    priceFrom: false,
+    summary: "Made for creators doing brand deals who want one link to send.",
+    timeline: "7 working days",
+    fixes: "30 days",
+    payment: creatorSitePayment,
+    includes: [
+      "Custom design from our creator template, with the d2a motion",
+      "Home page and media kit page",
+      "Link-in-bio page on your own domain (replaces Linktree)",
+      "Brand enquiry form, saved to a Google Sheet with a WhatsApp alert",
+      "Email signup",
+      "Domain for 1 year, basic SEO and Analytics",
+      "2 rounds of design changes",
+      "30 days of free fixes",
+    ],
+    // What Creator Store adds, as Launch lists what Store adds.
+    notIncluded: [
+      "Selling courses, presets or merch",
+      "Paid 1:1 calls with booking",
+      "Automatic downloads for buyers",
+      "Sale alerts",
+    ],
+  },
+  {
+    id: "creator-store",
+    name: "Creator Store",
+    tagline: "Sell from your own site",
+    price: 17999,
+    priceFrom: false,
+    summary: "Made for creators selling courses, presets, coaching or merch.",
+    timeline: "10–14 working days",
+    fixes: "30 days",
+    payment: paymentTerms,
+    includes: [
+      "Everything in Creator Site, plus",
+      "Up to 25 courses, presets or merch items",
+      "Paid 1:1 calls with booking",
+      "Razorpay checkout on your own account, no platform cut",
+      "Downloads sent to buyers automatically",
+      "Sale alerts by email and WhatsApp",
+    ],
+    notIncluded: [],
+  },
+];
+
+export type CreatorFeature = {
+  id: "media-kit" | "link-in-bio" | "enquiries" | "email-list" | "sell" | "calls";
+  title: string;
+  body: string;
+  /** Only in Creator Store. */
+  storeOnly?: boolean;
+};
+
+/** "What you get" on /creators. Written from the creator package inclusions. */
+// TODO(ayan): review the wording.
+export const creatorFeatures: CreatorFeature[] = [
+  {
+    id: "media-kit",
+    title: "A media kit page",
+    body: "Who you are, who follows you and who you’ve worked with, on one page brands can open.",
+  },
+  {
+    id: "link-in-bio",
+    title: "Link-in-bio on your domain",
+    body: "Every link you share, on one page at your own address, like yourname.in.",
+  },
+  {
+    id: "enquiries",
+    title: "Brand enquiries",
+    body: "Brands fill in a short form. It lands in a Google Sheet and you get a WhatsApp alert.",
+  },
+  {
+    id: "email-list",
+    title: "Your own email list",
+    body: "Followers sign up on your site, and the list is yours to keep.",
+  },
+  {
+    id: "sell",
+    title: "Courses, presets and merch",
+    body: "Customers pay on your site through your own Razorpay account, and downloads go out on their own.",
+    storeOnly: true,
+  },
+  {
+    id: "calls",
+    title: "Paid 1:1 calls",
+    body: "People pick a time and pay when they book. You get an alert by email and WhatsApp.",
+    storeOnly: true,
+  },
+];
+
+/**
+ * "Why your own site": the money argument, in plain words. No competitors,
+ * no quoted fees but Razorpay's own, no numbers we can't back up.
+ */
+// TODO(ayan): review the wording.
+export const creatorWhy: { title: string; body: string }[] = [
+  {
+    title: "Brands ask. You send one link.",
+    body: "Your media kit sits on your own site, with your latest collabs, so every brand gets the same clear answer.",
+  },
+  {
+    title: "Your sales land in your account.",
+    body: `Customers pay through your own Razorpay account. Razorpay keeps ${razorpayFee} a payment, and no platform takes a cut on top.`,
+  },
+  {
+    title: "Your list stays yours.",
+    body: "People who sign up join your email list, not an app’s. If an app changes its rules, you can still reach them.",
+  },
+];
+
+/** The care plan for creators: the same prices, creator-sized updates. */
+export const creatorCarePlan = {
+  ...carePlan,
+  covers: `We update your media kit numbers, add new collabs, and change your links for each launch: up to ${careUpdates} updates a month, 30 minutes each. Plus minor fixes, uptime and domain renewal checks, and priority replies on WhatsApp.`,
+} as const;
+
+/** The line in every creator site's footer. */
+export const creatorCreditLabel = "Site by d2a";
+
+/** Shown under the creator package cards, and in the terms. */
+export const creatorCredit = `Every creator site has a small “${creatorCreditLabel}” credit in the footer.`;
+
+/** The free concept, for creators (/creators form). */
+// TODO(ayan): review the wording.
+export const creatorConcept = {
+  what: "Your homepage and media kit, designed before you pay anything, so you can see your own site first.",
+  whoFor: `${creatorAudience} Smaller than that? Send your handle anyway, and we’ll tell you honestly if it’s a fit.`,
+  noObligation: freeConcept.noObligation,
+} as const;
+
+/** "Followers" options on the creator form. */
+export const followerBands = ["Under 30k", "30k–100k", "100k–300k", "300k+"];
+
+/**
+ * "What do you do?" options on the creator form (pick any). `link` is the
+ * button the form's preview adds to the sketched link-in-bio page.
+ */
+export const creatorWork: { value: string; link: string }[] = [
+  { value: "Brand deals", link: "Work with me" },
+  { value: "Sell courses or presets", link: "Shop" },
+  { value: "Coaching or calls", link: "Book a call" },
+  { value: "Merch", link: "Merch" },
+];
+
+/** The steps on /creators: the brand steps, with the payment per package. */
+export type CreatorProcessStep = {
+  title: string;
+  body: string;
+  /** The payment moment (a PaymentTerm's `when`); each package shows its own share. */
+  when?: string;
+};
+
+const [conceptStep, callStep, quoteStep, contentStep, designStep, liveStep] = processSteps;
+
+// TODO(ayan): review the wording.
+export const creatorProcessSteps: CreatorProcessStep[] = [
+  {
+    title: conceptStep.title,
+    body: "Send us your handle. If you’re a fit, we design your homepage and media kit, free.",
+  },
+  { title: callStep.title, body: callStep.body },
+  { title: quoteStep.title, body: quoteStep.body },
+  {
+    title: contentStep.title,
+    body: "Pay the first part and send your photos, links and collabs, and anything you sell. The delivery clock starts.",
+    when: payStart.when,
+  },
+  {
+    title: designStep.title,
+    body: "Review the design on your phone. On Creator Store, the second part is due once you approve it.",
+    when: payDesign.when,
+  },
+  {
+    title: liveStep.title,
+    body: "Pay the final part. We publish your site and hand over every login.",
+    when: payLaunch.when,
+  },
+];
+
+const [creatorSite, creatorStore] = creatorPackages;
+
+// TODO(ayan): review. Written only from the creator facts in PROGRESS.md.
+export const creatorFaq: FaqItem[] = [
+  {
+    question: "Do I need my own domain?",
+    answer: `No, it’s included. We register one like yourname.in in your name, and the first year is part of the package. Renewal from the second year is about ${formatINR(domainRenewal)} a year, at cost. Already have one? We use it.`,
+  },
+  {
+    question: "What happens to my Linktree?",
+    answer: "You can let it go. Your site has its own link-in-bio page on your own domain, so the link in your bio points to a page you own.",
+  },
+  {
+    question: "Who owns the site?",
+    answer: "You do. The domain, the site, your Razorpay account and every login are in your name. The only thing of ours on it is a small credit in the footer.",
+  },
+  {
+    question: "Can I sell courses later?",
+    answer: `Yes. Start with ${creatorSite.name}, and move up to ${creatorStore.name} when you’re ready to sell. We quote the upgrade in writing before any work starts.`,
+  },
+  {
+    question: "What’s the d2a credit?",
+    answer: `${creatorCredit} It’s a single line, and it’s in our terms, so you know about it before you start.`,
+  },
+  {
+    question: "I have fewer than 30k followers. Is this for me?",
+    answer: "We focus on creators with about 30k to 300k followers. Send your handle anyway: if a site makes sense for you now, we’ll say so, and if it doesn’t yet, we’ll tell you that too.",
   },
 ];

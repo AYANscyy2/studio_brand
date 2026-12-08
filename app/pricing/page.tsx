@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
-import { Stagger } from "@/components/motion";
+import { Reveal, Stagger } from "@/components/motion";
 import { PackageCard } from "@/components/PackageCard";
 import { PageHero } from "@/components/PageHero";
 import { CarePlan } from "@/components/pricing/CarePlan";
@@ -13,7 +14,7 @@ import { PricingTerms } from "@/components/pricing/PricingTerms";
 import { SampleQuote } from "@/components/pricing/SampleQuote";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
-import { bundled, nav, packages, paymentTerms } from "@/content/site";
+import { bundled, creatorPackages, nav, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -24,6 +25,9 @@ export const metadata: Metadata = pageMetadata({
     .join(", ")}. Fixed scope, paid ${paymentTerms.map((t) => t.percent).join("/")}, with ${formatList(bundled)} included.`,
   path: "/pricing",
 });
+
+/** The cheapest creator package, for the line under the cards. */
+const creatorFrom = Math.min(...creatorPackages.map((pkg) => pkg.price));
 
 export default function PricingPage() {
   return (
@@ -68,6 +72,19 @@ export default function PricingPage() {
               </li>
             ))}
           </Stagger>
+
+          {/* The one link to the creators lane: quiet, after the brand packages. */}
+          <Reveal className="mt-8 md:mt-10">
+            <p className="text-ink/75">
+              Creator?{" "}
+              <Link
+                href="/creators"
+                className="font-semibold text-wine underline decoration-wine/40 underline-offset-4 transition-colors duration-300 hover:decoration-wine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+              >
+                Creator packages start at {formatINR(creatorFrom)}.
+              </Link>
+            </p>
+          </Reveal>
         </Container>
       </Section>
 

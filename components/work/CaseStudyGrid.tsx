@@ -9,6 +9,8 @@ import { cn } from "@/lib/utils";
 type CaseStudyGridProps = {
   /** h3 under a section h2 (home), h2 under the page h1 (/work). */
   headingAs?: "h2" | "h3";
+  /** Show only these clients (e.g. ["unplan"] on /creators). Default: all. */
+  slugs?: string[];
   className?: string;
 };
 
@@ -16,13 +18,18 @@ type CaseStudyGridProps = {
  * The case-study cards (home Work section and /work). The lead client gets
  * the wide card. A screenshot shows once Ayan sends them (content/site.ts).
  */
-export function CaseStudyGrid({ headingAs: Heading = "h3", className }: CaseStudyGridProps) {
+export function CaseStudyGrid({ headingAs: Heading = "h3", slugs, className }: CaseStudyGridProps) {
+  const shown = slugs ? clients.filter((client) => slugs.includes(client.slug)) : clients;
+  // A card on its own gets the lead's wide layout rather than half a row.
+  const isWide = (lead: boolean) => lead || shown.length === 1;
+
   return (
     <Stagger as="ul" variant="card" className={cn("grid gap-4 md:gap-5 lg:grid-cols-2", className)}>
-      {clients.map((client, i) => {
+      {shown.map((client, i) => {
         const screenshot = client.screenshots[0];
+        const wide = isWide(client.lead);
         return (
-          <li key={client.slug} className={cn(client.lead && "lg:col-span-2")}>
+          <li key={client.slug} className={cn(wide && "lg:col-span-2")}>
             <Link
               href={`/work/${client.slug}`}
               data-cursor="VIEW WORK"
@@ -33,7 +40,7 @@ export function CaseStudyGrid({ headingAs: Heading = "h3", className }: CaseStud
                   variant="image"
                   className={cn(
                     "relative mb-8 w-full overflow-hidden rounded-2xl",
-                    client.lead ? "aspect-video" : "aspect-4/3",
+                    wide ? "aspect-video" : "aspect-4/3",
                   )}
                 >
                   <Image
@@ -54,7 +61,7 @@ export function CaseStudyGrid({ headingAs: Heading = "h3", className }: CaseStud
               <Heading
                 className={cn(
                   "mt-10 tracking-[-0.03em] transition-colors duration-500 group-hover:text-wine md:mt-16",
-                  client.lead ? "text-4xl md:text-7xl" : "text-4xl md:text-5xl",
+                  wide ? "text-4xl md:text-7xl" : "text-4xl md:text-5xl",
                 )}
               >
                 {client.name}

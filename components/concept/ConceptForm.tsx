@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
-import { FormError, FormSent, Honeypot } from "@/components/form/FormParts";
+import { FormError, FormGroup as Group, FormSent, Honeypot } from "@/components/form/FormParts";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
@@ -28,24 +28,6 @@ function readPreview(form: HTMLFormElement): PreviewValues {
     sells: niche === OTHER ? get("nicheOther") : niche,
     price: get("priceRange"),
   };
-}
-
-/** One numbered block of the form: "1 Your brand", … */
-function Group({ step, title, children }: { step: number; title: string; children: ReactNode }) {
-  const id = useId();
-  return (
-    <Reveal>
-      <div role="group" aria-labelledby={id} className="flex flex-col gap-6 border-t border-ink/15 pt-6 md:gap-8">
-        <h2 id={id} className="flex items-baseline gap-3 text-2xl tracking-[-0.02em] md:text-3xl">
-          <span aria-hidden="true" className="text-base font-semibold text-ink/70 tabular-nums">
-            {String(step).padStart(2, "0")}
-          </span>
-          {title}
-        </h2>
-        {children}
-      </div>
-    </Reveal>
-  );
 }
 
 /**
