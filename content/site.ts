@@ -47,6 +47,12 @@ export const socials = {
 
 export type NavLink = { label: string; href: string };
 
+/** The creators lane (/creators): footer, sitemap and the home hero's creator line. */
+const creatorsPage: NavLink = { label: "For creators", href: "/creators" };
+
+/** The quiet line under the home hero's buttons. */
+export const creatorTeaser = { lead: "Creator?", label: "See creator packages", href: creatorsPage.href } as const;
+
 export const nav: {
   links: NavLink[];
   cta: NavLink;
@@ -61,7 +67,7 @@ export const nav: {
     { label: "Contact", href: "/contact" },
   ],
   cta: { label: "Get a free concept", href: "/concept" },
-  secondary: [{ label: "For creators", href: "/creators" }],
+  secondary: [creatorsPage],
   legal: [{ label: "Terms", href: "/terms" }],
 };
 

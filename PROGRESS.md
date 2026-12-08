@@ -383,6 +383,10 @@ Notes from Phase 7 (for later work):
   no-JS post sends without it. Ticked boxes arrive as repeated fields; the
   Apps Script now joins any repeated field into one cell ("a, b").
 - `nav.secondary` holds pages kept out of the navbar (footer + sitemap only).
+- Home hero: a quiet "Creator? See creator packages →" line under the two
+  buttons (`creatorTeaser` in `content/site.ts`), added after Phase 7 at
+  Ayan's request. It doesn't wrap (`whitespace-nowrap`): at 768 the actions
+  column is a pixel narrower than the line.
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -489,7 +493,10 @@ Notes from Phase 7 (for later work):
 - [ ] Hero video on phones: its captions ("01 YOUR FEED", "02 A REAL BAG",
       "03 PAID VIA UPI") sit about halfway down the phone cut, which on
       360–390px phones is right beside the headline ("store. 01 YOUR FEED").
-      From 430px up, and on tablets and desktop, they don't clash. Options:
+      From 430px up, and on tablets and desktop, they don't clash. Since the
+      creator line went under the hero buttons (2026-12-08), the headline sits
+      about 44px higher on phones, so at 390px "02 A REAL BAG" now sits just
+      under "store.". Options:
       (a) a phone cut (`spark-mobile`) without captions or with them above
       the icon, (b) darken that band on phones in code (captions disappear
       there). (a) keeps the most; tell me which
@@ -665,6 +672,9 @@ Notes from Phase 7 (for later work):
   the follower band (it would read as a stat); the Work section has no
   intro, since the Unplan card already says what it is; the hero's accent
   word keeps its full stop inside the italic ("*income.*", as briefed).
+- 2026-12-08: Ayan: a link to /creators in the home hero is fine. Claude's
+  call: a quiet text line under the two buttons, not a third button, so the
+  wine "Get a free concept" stays the hero's one main action.
 
 ## Session log
 - 2026-12-08 · Full-screen page heroes (Ayan's request; Phase 6 launch still next): `PageHero` now uses the home
@@ -680,6 +690,10 @@ Notes from Phase 7 (for later work):
 
 
 <!-- newest first; 2–3 lines each: date, phase, what changed, anything left -->
+
+- 2026-12-08 · Home hero creator line (Ayan's request; Phase 6 launch still next): "Creator? See creator
+  packages →" under the hero buttons, linking to /creators. Lint + build pass; hero checked at 390/768/1440 with the
+  video and under reduced motion, home at 390/1440 (no overflow, AA contrast, nothing hidden, no console errors).
 
 - 2026-12-08 · Phase 7: new `/creators` (hero, who it's for, what you get, why your own site, 2 packages + creator
   care plan + credit line, steps with per-package payments, Unplan card, creator FAQ, free concept form with a live

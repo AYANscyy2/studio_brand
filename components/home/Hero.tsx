@@ -1,7 +1,9 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { HERO_PRESET, LoopVideo, Reveal, RevealSequence, RevealText } from "@/components/motion";
-import { nav, studio } from "@/content/site";
+import { creatorTeaser, nav, studio } from "@/content/site";
 import { videos } from "@/content/videos";
 
 // Same timeline as the old hero (HERO_PRESET, shared with PageHero): the label
@@ -58,13 +60,30 @@ export function Hero() {
                 {studio.description}
               </RevealText>
 
-              <Reveal {...HERO_PRESET.actions} className="flex flex-wrap gap-3">
-                <Button href={nav.cta.href} tone="ivory">
-                  {nav.cta.label}
-                </Button>
-                <Button href="/work" variant="secondary" tone="ivory">
-                  See our work
-                </Button>
+              <Reveal {...HERO_PRESET.actions} className="flex flex-col items-start gap-5">
+                <div className="flex flex-wrap gap-3">
+                  <Button href={nav.cta.href} tone="ivory">
+                    {nav.cta.label}
+                  </Button>
+                  <Button href="/work" variant="secondary" tone="ivory">
+                    See our work
+                  </Button>
+                </div>
+                {/* The one way into the creators lane from here: a quiet line, not a third button. */}
+                {/* nowrap: at 768 the column is a pixel narrower than the line. */}
+                <p className="text-[15px] whitespace-nowrap text-ivory/75">
+                  {creatorTeaser.lead}{" "}
+                  <Link
+                    href={creatorTeaser.href}
+                    className="group inline-flex items-center gap-1.5 font-semibold text-ivory underline decoration-ivory/40 underline-offset-4 transition-colors duration-300 hover:text-wine-light hover:decoration-wine-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
+                  >
+                    {creatorTeaser.label}
+                    <ArrowRight
+                      aria-hidden="true"
+                      className="size-4 transition-[translate] duration-500 ease-kinetic group-hover:translate-x-0.5"
+                    />
+                  </Link>
+                </p>
               </Reveal>
             </div>
           </div>
