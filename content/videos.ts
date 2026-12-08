@@ -22,6 +22,14 @@ function set(name: string): LoopVideoSet {
 export const videos = {
   /** Home hero: particles form your feed, a bag, ₹, a tick. */
   spark: set("spark"),
+  /** /work hero: an ice-cream cone, a mountain, a shield, then "yours, next". */
+  work: set("work"),
+  /** /pricing hero: the three price tags, then 30 / 40 / 30. */
+  pricing: set("pricing"),
+  /** /about hero: a moon (the dream), an arrow (the action), then the d2a symbol. */
+  about: set("about"),
+  /** /contact hero: WhatsApp, email, Instagram, then a paper plane for the form. */
+  contact: set("contact"),
   /**
    * Home "The problem": a "DM for price" shutter rolls up on a stocked shop.
    * Tall cut only: its box always uses it (the wide cut's shop hugs the edge).

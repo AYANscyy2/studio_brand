@@ -6,6 +6,7 @@ import { Section } from "@/components/Section";
 import { CaseStudyGrid } from "@/components/work/CaseStudyGrid";
 import { clients } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "Work",
@@ -18,6 +19,7 @@ export default function WorkPage() {
     <>
       <PageHero
         id="work-title"
+        video={videos.work}
         eyebrow="Work"
         title={
           <>

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Container } from "@/components/Container";
-import { HERO_PRESET, Reveal, RevealSequence, RevealText } from "@/components/motion";
+import { HERO_PRESET, LoopVideo, Reveal, RevealSequence, RevealText } from "@/components/motion";
+import type { LoopVideoSet } from "@/content/videos";
 
 type PageHeroProps = {
   /** id of the h1, for the section's aria-labelledby. */
@@ -11,6 +12,8 @@ type PageHeroProps = {
   intro?: ReactNode;
   /** Buttons beside the intro. */
   children?: ReactNode;
+  /** Background loop (from `content/videos.ts`); its art sits in the top half. */
+  video?: LoopVideoSet;
 };
 
 /**
@@ -18,9 +21,11 @@ type PageHeroProps = {
  * full-screen layout and timeline as the home hero (`components/home/Hero.tsx`),
  * so every page opens the same way: eyebrow at the top, heading at the
  * bottom, intro and buttons in a row under it. It waits for the loader on a
- * first visit and plays straight away after that.
+ * first visit and plays straight away after that. With a `video`, the loop
+ * fills the band behind the text (tall cut in portrait), and a gradient from
+ * the bottom keeps the heading readable.
  */
-export function PageHero({ id, eyebrow, title, intro, children }: PageHeroProps) {
+export function PageHero({ id, eyebrow, title, intro, children, video }: PageHeroProps) {
   return (
     <section
       aria-labelledby={id}
@@ -75,6 +80,21 @@ export function PageHero({ id, eyebrow, title, intro, children }: PageHeroProps)
           </div>
         </RevealSequence>
       </Container>
+
+      {video && (
+        <LoopVideo
+          video={video}
+          tallQuery="(orientation: portrait)"
+          afterLoader
+          priority
+          className="absolute inset-0"
+          // Portrait tablets are wider than the tall cut, so it scales up and its
+          // art drops behind the heading; lift it (the gap is under solid ink).
+          objectClassName="object-center portrait:object-top md:portrait:-translate-y-[14%]"
+          overlayClassName="bg-linear-to-t from-ink from-20% via-ink/60 via-45% to-transparent to-70% portrait:from-35% portrait:via-55% portrait:to-80%"
+          controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
+        />
+      )}
     </section>
   );
 }

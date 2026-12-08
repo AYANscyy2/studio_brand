@@ -9,6 +9,7 @@ import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
 import { contact, nav, socials } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "Contact",
@@ -21,6 +22,7 @@ export default function ContactPage() {
     <>
       <PageHero
         id="contact-title"
+        video={videos.contact}
         eyebrow="Contact"
         title={
           <>

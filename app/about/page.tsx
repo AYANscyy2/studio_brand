@@ -9,6 +9,7 @@ import { FinalCta } from "@/components/home/FinalCta";
 import { PageHero } from "@/components/PageHero";
 import { about, studio } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
+import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
@@ -21,6 +22,7 @@ export default function AboutPage() {
     <>
       <PageHero
         id="about-title"
+        video={videos.about}
         eyebrow="About"
         title={
           <>

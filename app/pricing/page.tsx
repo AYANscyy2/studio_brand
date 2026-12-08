@@ -17,6 +17,7 @@ import { SectionIntro } from "@/components/SectionIntro";
 import { bundled, creatorPackages, nav, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
+import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
@@ -34,6 +35,7 @@ export default function PricingPage() {
     <>
       <PageHero
         id="pricing-title"
+        video={videos.pricing}
         eyebrow="Pricing"
         title={
           <>

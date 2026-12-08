@@ -490,16 +490,9 @@ Notes from Phase 7 (for later work):
 - [ ] Try the live site on a real iPhone (Safari: the hero, problem and final
       CTA videos use the mp4 fallback) and a real mid-range Android (smooth
       scrolling). Phase 6 could only emulate these
-- [ ] Hero video on phones: its captions ("01 YOUR FEED", "02 A REAL BAG",
-      "03 PAID VIA UPI") sit about halfway down the phone cut, which on
-      360–390px phones is right beside the headline ("store. 01 YOUR FEED").
-      From 430px up, and on tablets and desktop, they don't clash. Since the
-      creator line went under the hero buttons (2026-12-08), the headline sits
-      about 44px higher on phones, so at 390px "02 A REAL BAG" now sits just
-      under "store.". Options:
-      (a) a phone cut (`spark-mobile`) without captions or with them above
-      the icon, (b) darken that band on phones in code (captions disappear
-      there). (a) keeps the most; tell me which
+- [x] Hero video on phones: captions clashed with the headline on 360–390px
+      phones. Fixed with Ayan's new `spark-mobile` cut (captions above the
+      icon), 2026-12-08
 - [ ] For each client: overview, results (if any), 3–5 screenshots with their
       pixel sizes (width × height), permission to show
 - [ ] Review "What we built" in `content/site.ts` (`clients[].built`). It was
@@ -677,6 +670,12 @@ Notes from Phase 7 (for later work):
   wine "Get a free concept" stays the hero's one main action.
 
 ## Session log
+- 2026-12-08 · Page hero videos (Ayan's loops in `assets/d2a-animated video`): work, pricing, about, contact
+  (wide + phone cuts) and a new `spark-mobile` (captions above the icon) → `public/video/` (Ayan's webm +
+  first-frame webp; H.264 mp4 made here, CRF 28, faststart, ~1 Mbps like the others). `PageHero` takes an
+  optional `video` (same `LoopVideo` setup as the home hero, gradient from the bottom; on portrait tablets the
+  tall cut is lifted 14% so its art clears the heading). /concept, /terms, /creators and case studies have
+  none. Lint + build pass; checked playing at 390/768/1440, no overflow, no console errors.
 - 2026-12-08 · Full-screen page heroes (Ayan's request; Phase 6 launch still next): `PageHero` now uses the home
   hero's layout: fills the screen under the nav (`100svh` − nav), eyebrow at the top, heading at the bottom at
   the home size, intro + buttons in one row below. Applies to /work, case studies, /pricing, /concept,
