@@ -13,7 +13,7 @@ export type ScrollFogProps = {
 /**
  * Hero exit: the hero stays put at the top (the navbar hides on scroll
  * down) while the next sections
- * slide up over it, and over the first 70% of the hero's height it sinks into
+ * slide up over it, and over the first 90% of the hero's height it sinks into
  * black fog (shrinks, smoke rises from the bottom). Tied to the
  * scrollbar, so scrolling back brings it out again.
  *

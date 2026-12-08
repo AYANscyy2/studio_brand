@@ -669,7 +669,7 @@ Notes from Phase 7 (for later work):
   call: a quiet text line under the two buttons, not a third button, so the
   wine "Get a free concept" stays the hero's one main action.
 - 2026-12-08: Ayan: hero exit — the hero stays put while the page slides over
-  it and is fully sunk into black fog by 70% of its height (was 50%), scrubbed with the
+  it and is fully sunk into black fog by 90% of its height (was 50%, then 70%), scrubbed with the
   scroll; on phones too, and on every `PageHero`. Claude's call: CSS sticky
   (not a GSAP pin, so it's cheap on phones and fine with the "no pinning on
   mobile" rule's intent), and no blur anywhere (it made scrolling choppy).
@@ -684,6 +684,7 @@ Notes from Phase 7 (for later work):
   an ink veil rise until it's black. Sticky + one-screen spacer + negative margin, so it works without JS and
   unsticks (video pauses) once covered; `.hero-stack ~ *` in globals.css lifts the next sections. Off under
   reduced motion. Lint + build pass; checked / at 390/1440 at 0/30/50% of the hero.
+- 2026-12-08 · Hero exit: fog now runs over 0–90% of the hero (Ayan). Lint + build pass.
 - 2026-12-08 · Hero exit: the fog now runs over 0–70% of the hero's height, not 0–50% (Ayan). Lint + build pass.
 - 2026-12-08 · Hero exit felt choppy: dropped the scroll-tied blur (it re-rendered the hero and its video every
   frame), so the hero exit only moves ready-made layers (transform/opacity, `will-change` on smoke + veil); the
