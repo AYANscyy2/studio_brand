@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { LoopVideoSet } from "@/content/videos";
 import { cn } from "@/lib/utils";
 import { onLoaderDone } from "./loader-events";
+import { stepAttr, type SequenceStep } from "./sequence-context";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
 export type LoopVideoProps = {
@@ -25,6 +26,11 @@ export type LoopVideoProps = {
   afterLoader?: boolean;
   /** Hero: load the poster straight away instead of lazily. */
   priority?: boolean;
+  /**
+   * Inside a <RevealSequence>: the layer and the pause button become steps of
+   * its timeline (heroes: `HERO_PRESET.video`), so they come in after the text.
+   */
+  steps?: { layer?: SequenceStep; control?: SequenceStep };
 };
 
 const noop = () => () => {};
@@ -53,6 +59,7 @@ export function LoopVideo({
   controlClassName,
   afterLoader = false,
   priority = false,
+  steps,
 }: LoopVideoProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -107,7 +114,11 @@ export function LoopVideo({
 
   return (
     <div ref={boxRef} className={cn("relative overflow-hidden", className)}>
-      <div aria-hidden="true" className={cn("absolute inset-0", layerClassName)}>
+      <div
+        aria-hidden="true"
+        className={cn("absolute inset-0", layerClassName)}
+        {...(steps?.layer && stepAttr(steps.layer))}
+      >
         <picture>
           <source media={tallQuery} srcSet={video.tall.poster} />
           <img
@@ -145,23 +156,25 @@ export function LoopVideo({
         {overlayClassName && <div className={cn("absolute inset-0", overlayClassName)} />}
       </div>
 
-      {active && (
-        <button
-          type="button"
-          onClick={() => setVisitorPaused((paused) => !paused)}
-          aria-label={visitorPaused ? "Play the background video" : "Pause the background video"}
-          className={cn(
-            "absolute z-20 flex size-11 items-center justify-center rounded-full border border-ivory/20 bg-ink/60 text-ivory backdrop-blur-sm transition-[background-color,scale] duration-500 ease-kinetic hover:bg-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory",
-            controlClassName ?? "right-4 bottom-4",
-          )}
-        >
-          {visitorPaused ? (
-            <Play aria-hidden="true" className="size-4 translate-x-px" />
-          ) : (
-            <Pause aria-hidden="true" className="size-4" />
-          )}
-        </button>
-      )}
+      {/* Always in the DOM, hidden until the video can play, so a sequence
+          finds it on mount and can time its entrance. */}
+      <button
+        type="button"
+        hidden={!active}
+        onClick={() => setVisitorPaused((paused) => !paused)}
+        aria-label={visitorPaused ? "Play the background video" : "Pause the background video"}
+        className={cn(
+          "absolute z-20 flex size-11 items-center justify-center rounded-full border border-ivory/20 bg-ink/60 text-ivory backdrop-blur-sm transition-[background-color,scale] duration-500 ease-kinetic hover:bg-ink active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory",
+          controlClassName ?? "right-4 bottom-4",
+        )}
+        {...(steps?.control && stepAttr(steps.control))}
+      >
+        {visitorPaused ? (
+          <Play aria-hidden="true" className="size-4 translate-x-px" />
+        ) : (
+          <Pause aria-hidden="true" className="size-4" />
+        )}
+      </button>
     </div>
   );
 }

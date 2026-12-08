@@ -8,7 +8,10 @@
  * "power1.out" explicitly to keep the look identical.
  */
 
+import type { SequenceStep } from "./sequence-context";
+
 /** --ease-kinetic, for framer-motion and CSS (GSAP can't parse cubic-bezier strings). */
+
 export const EASE_KINETIC = [0.7, 0, 0.3, 1] as const;
 
 export const EASE = {
@@ -46,7 +49,7 @@ export const TEXT_PRESETS = {
   },
 } as const;
 
-export type ElementVariant = "fade" | "image";
+export type ElementVariant = "fade" | "image" | "backdrop";
 
 export const ELEMENT_PRESETS = {
   /** Small things fading up: meta rows, eyebrows, indicators. */
@@ -61,6 +64,13 @@ export const ELEMENT_PRESETS = {
     from: { opacity: 0, yPercent: 12, scale: 1.06 },
     duration: 1.4,
     ease: EASE.out,
+    start: "top 85%",
+  },
+  /** Full-bleed backgrounds (hero videos): fade up from ink, settle from a slow zoom. */
+  backdrop: {
+    from: { opacity: 0, scale: 1.08 },
+    duration: 2.4,
+    ease: "power2.out",
     start: "top 85%",
   },
 } as const;
@@ -88,7 +98,9 @@ export const STAGGER_PRESETS = {
 /**
  * Page heroes (home Hero and PageHero), on one <RevealSequence> that waits for
  * the loader: the label fades in, heading words rise, then the intro lines
- * and the buttons overlap in.
+ * and the buttons overlap in. Once the text has landed, the background video
+ * fades up from ink and settles (`video.layer`); its pause button follows
+ * partway through (`video.control`).
  */
 const HERO_FROM = { yPercent: 100, opacity: 0 };
 
@@ -97,6 +109,16 @@ export const HERO_PRESET = {
   heading: { from: HERO_FROM, duration: 1.1, stagger: 0.2, ease: EASE.soft, position: "-=0.45" },
   intro: { from: HERO_FROM, duration: 0.85, stagger: 0.1, ease: EASE.soft, position: "-=0.8" },
   actions: { position: "-=0.5" },
+  video: {
+    layer: {
+      kind: "element",
+      variant: "backdrop",
+      position: "-=0.25",
+      // Smaller zoom on phones: the tall cut already fills the screen.
+      fromMobile: { opacity: 0, scale: 1.04 },
+    },
+    control: { kind: "element", variant: "fade", position: "-=1.4" },
+  } satisfies Record<"layer" | "control", SequenceStep>,
 } as const;
 
 /** Navbar: drops in after the loader, hides on scroll down, returns on scroll up. */

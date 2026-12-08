@@ -23,20 +23,20 @@ type PageHeroProps = {
  * bottom, intro and buttons in a row under it. It waits for the loader on a
  * first visit and plays straight away after that. With a `video`, the loop
  * fills the band behind the text (tall cut in portrait), and a gradient from
- * the bottom keeps the heading readable.
+ * the bottom keeps the heading readable. The whole band is one timeline: the
+ * video fades up from ink and settles once the text has landed.
  */
 export function PageHero({ id, eyebrow, title, intro, children, video }: PageHeroProps) {
   return (
-    <section
+    <RevealSequence
+      as="section"
+      trigger="loader"
+      delay={HERO_PRESET.delay}
       aria-labelledby={id}
       className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
     >
       <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
-        <RevealSequence
-          trigger="loader"
-          delay={HERO_PRESET.delay}
-          className="flex flex-1 flex-col justify-between gap-16"
-        >
+        <div className="flex flex-1 flex-col justify-between gap-16">
           <Reveal
             as="span"
             className="text-xs font-semibold tracking-[0.2em] text-ivory/70 uppercase"
@@ -78,7 +78,7 @@ export function PageHero({ id, eyebrow, title, intro, children, video }: PageHer
               </div>
             )}
           </div>
-        </RevealSequence>
+        </div>
       </Container>
 
       {video && (
@@ -87,6 +87,7 @@ export function PageHero({ id, eyebrow, title, intro, children, video }: PageHer
           tallQuery="(orientation: portrait)"
           afterLoader
           priority
+          steps={HERO_PRESET.video}
           className="absolute inset-0"
           // Portrait tablets are wider than the tall cut, so it scales up and its
           // art drops behind the heading; lift it (the gap is under solid ink).
@@ -95,6 +96,6 @@ export function PageHero({ id, eyebrow, title, intro, children, video }: PageHer
           controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
         />
       )}
-    </section>
+    </RevealSequence>
   );
 }

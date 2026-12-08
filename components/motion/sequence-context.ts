@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { ElementVariant } from "./presets";
 
 /**
  * true inside a <RevealSequence>: children then only mark themselves with
@@ -25,7 +26,7 @@ export type SequenceStep =
     }
   | {
       kind: "element";
-      variant: "fade" | "image";
+      variant: ElementVariant;
       position?: string | number;
       duration?: number;
       ease?: string;

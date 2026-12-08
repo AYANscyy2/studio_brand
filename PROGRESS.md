@@ -670,6 +670,12 @@ Notes from Phase 7 (for later work):
   wine "Get a free concept" stays the hero's one main action.
 
 ## Session log
+- 2026-12-08 · Hero videos now join the hero timeline (home + every `PageHero` with a video): once the text has
+  landed, the video fades up from ink and settles from a slight zoom (new `backdrop` reveal, 2.4s, 1.08 → 1;
+  1.04 and shorter on mobile), and the pause button fades in partway through. `HERO_PRESET.video` holds the
+  steps; `LoopVideo` takes `steps`; the hero `<section>` is now the `RevealSequence`. Reduced motion and no-JS
+  show the poster straight away, as before. Lint + build pass; checked / and /work at 390/1440 (timing
+  sampled, no console errors), a second page in the same session, reduced-motion and no-JS.
 - 2026-12-08 · /creators hero video (Ayan's loop in `assets/d2a-animated video`: audience → own site → brand
   deals → ₹ income; wide + phone cuts). Ayan's webm, mp4 (H.264, faststart, ~0.9 Mbps, no audio) and webp
   poster copied as-is to `public/video/`; `videos.creators` in `content/videos.ts`, passed to `PageHero`.

@@ -9,20 +9,20 @@ import { videos } from "@/content/videos";
 // Same timeline as the old hero (HERO_PRESET, shared with PageHero): the label
 // at the top fades in, heading words rise, then the paragraph lines and the
 // buttons overlap in. Behind it, the spark loop: wide cut on the right in
-// landscape, tall cut above the text in portrait.
+// landscape, tall cut above the text in portrait. It is the timeline's last
+// step: it fades up from ink and settles once the text has landed.
 
 export function Hero() {
   return (
-    <section
+    <RevealSequence
+      as="section"
+      trigger="loader"
+      delay={HERO_PRESET.delay}
       aria-labelledby="hero-title"
       className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
     >
       <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
-        <RevealSequence
-          trigger="loader"
-          delay={HERO_PRESET.delay}
-          className="flex flex-1 flex-col justify-between gap-16"
-        >
+        <div className="flex flex-1 flex-col justify-between gap-16">
           <Reveal
             as="span"
             className="text-xs font-semibold tracking-[0.2em] text-ivory/70 uppercase"
@@ -87,7 +87,7 @@ export function Hero() {
               </Reveal>
             </div>
           </div>
-        </RevealSequence>
+        </div>
       </Container>
 
       <LoopVideo
@@ -95,11 +95,12 @@ export function Hero() {
         tallQuery="(orientation: portrait)"
         afterLoader
         priority
+        steps={HERO_PRESET.video}
         className="absolute inset-0"
         objectClassName="object-right portrait:object-top"
         overlayClassName="bg-linear-to-r from-ink/85 via-ink/35 via-45% to-transparent to-70% portrait:bg-linear-to-t portrait:from-ink portrait:from-35% portrait:via-ink/60 portrait:via-55% portrait:to-transparent portrait:to-80%"
         controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
       />
-    </section>
+    </RevealSequence>
   );
 }
