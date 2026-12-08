@@ -4,6 +4,7 @@ import { Container } from "@/components/Container";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { freeConcept } from "@/content/site";
+import { videos } from "@/content/videos";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -29,6 +30,7 @@ export default function ConceptPage() {
           </>
         }
         intro={freeConcept.what}
+        video={videos.concept}
       />
 
       {/* No FinalCta: this page is the call to action. */}

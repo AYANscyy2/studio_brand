@@ -32,6 +32,8 @@ export const videos = {
   contact: set("contact"),
   /** /creators hero: your audience, your own site, brand deals, then ₹ paid to your account. */
   creators: set("creators"),
+  /** /concept hero: a swirl of light particles gathers into a glowing orb. */
+  concept: set("concept"),
   /**
    * Home "The problem": a "DM for price" shutter rolls up on a stocked shop.
    * Tall cut only: its box always uses it (the wide cut's shop hugs the edge).

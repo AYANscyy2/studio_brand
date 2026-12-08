@@ -675,6 +675,10 @@ Notes from Phase 7 (for later work):
   mobile" rule's intent), and no blur anywhere (it made scrolling choppy).
 
 ## Session log
+- 2026-12-08 · /concept hero video (Ayan's loop: particles swirl into a glowing orb; wide + phone cuts, 16s).
+  webm, mp4 (H.264, from Ayan's `d2a-concept-hero-video.zip`) and webp poster copied as-is to `public/video/`;
+  `videos.concept` in `content/videos.ts`, passed to `PageHero`. Lint + build pass. Not yet checked in a
+  browser at 390/1440 (headless screenshot came out blank).
 - 2026-12-08 · Hero exit (`ScrollFog`, home + every `PageHero`): the hero sticks at the top for one screen while
   the next sections slide over it; over the first 50% it shrinks (0.94) and smoke +
   an ink veil rise until it's black. Sticky + one-screen spacer + negative margin, so it works without JS and
