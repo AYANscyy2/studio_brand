@@ -670,6 +670,10 @@ Notes from Phase 7 (for later work):
   wine "Get a free concept" stays the hero's one main action.
 
 ## Session log
+- 2026-12-08 · /creators hero video (Ayan's loop in `assets/d2a-animated video`: audience → own site → brand
+  deals → ₹ income; wide + phone cuts). Ayan's webm, mp4 (H.264, faststart, ~0.9 Mbps, no audio) and webp
+  poster copied as-is to `public/video/`; `videos.creators` in `content/videos.ts`, passed to `PageHero`.
+  Lint + build pass. Not yet checked in a browser at 390/1440 (headless screenshot was blocked this session).
 - 2026-12-08 · Page hero videos (Ayan's loops in `assets/d2a-animated video`): work, pricing, about, contact
   (wide + phone cuts) and a new `spark-mobile` (captions above the icon) → `public/video/` (Ayan's webm +
   first-frame webp; H.264 mp4 made here, CRF 28, faststart, ~1 Mbps like the others). `PageHero` takes an

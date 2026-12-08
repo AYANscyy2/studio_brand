@@ -30,6 +30,8 @@ export const videos = {
   about: set("about"),
   /** /contact hero: WhatsApp, email, Instagram, then a paper plane for the form. */
   contact: set("contact"),
+  /** /creators hero: your audience, your own site, brand deals, then ₹ paid to your account. */
+  creators: set("creators"),
   /**
    * Home "The problem": a "DM for price" shutter rolls up on a stocked shop.
    * Tall cut only: its box always uses it (the wide cut's shop hugs the edge).

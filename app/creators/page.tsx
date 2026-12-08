@@ -20,6 +20,7 @@ import {
   creatorProcessSteps,
 } from "@/content/site";
 import { formatINR } from "@/lib/format";
+import { videos } from "@/content/videos";
 import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = pageMetadata({
@@ -51,6 +52,7 @@ export default function CreatorsPage() {
     <>
       <PageHero
         id="creators-title"
+        video={videos.creators}
         eyebrow="For creators"
         title={
           <>
