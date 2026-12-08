@@ -672,15 +672,18 @@ Notes from Phase 7 (for later work):
   it and is fully sunk into black fog by 50% of its height, scrubbed with the
   scroll; on phones too, and on every `PageHero`. Claude's call: CSS sticky
   (not a GSAP pin, so it's cheap on phones and fine with the "no pinning on
-  mobile" rule's intent), no blur on phones.
+  mobile" rule's intent), and no blur anywhere (it made scrolling choppy).
 
 ## Session log
 - 2026-12-08 · Hero exit (`ScrollFog`, home + every `PageHero`): the hero sticks at the top for one screen while
-  the next sections slide over it; over the first 50% it shrinks (0.94), blurs (6px, desktop only) and smoke +
+  the next sections slide over it; over the first 50% it shrinks (0.94) and smoke +
   an ink veil rise until it's black. Sticky + one-screen spacer + negative margin, so it works without JS and
   unsticks (video pauses) once covered; `.hero-stack ~ *` in globals.css lifts the next sections. Off under
-  reduced motion. Lint + build pass; checked / at 1440 at 0/25/50/85/130% of the hero. Headless Brave freezes on
-  narrow layouts with or without this change, so 390 wasn't screenshotted: check on a phone.
+  reduced motion. Lint + build pass; checked / at 390/1440 at 0/30/50% of the hero.
+- 2026-12-08 · Hero exit felt choppy: dropped the scroll-tied blur (it re-rendered the hero and its video every
+  frame), so the hero exit only moves ready-made layers (transform/opacity, `will-change` on smoke + veil); the
+  hero video pauses once it's black and resumes on the way back. Scripted wheel scroll through Lenis (headless
+  Brave, 3 runs): 1440 was up to 50% of frames at 30fps, now 60fps with 1 slow frame a run; 390 and /work 60fps.
 - 2026-12-08 · Hero video now starts WITH the text, not after it (Ayan: "text first, then video" felt off):
   `HERO_PRESET.video.layer` sits at position 0 of the hero timeline, and the `backdrop` reveal uses the text's
   ease (`power1.out`); pause button at "<1.2". Lint + build pass; re-checked / and /work at 390/1440 (video

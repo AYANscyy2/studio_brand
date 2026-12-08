@@ -196,6 +196,4 @@ export const SCROLL_FOG_PRESET = {
   end: 0.5,
   scale: 0.94,
   yPercent: -4,
-  /** px, desktop only */
-  blur: 6,
 } as const;
