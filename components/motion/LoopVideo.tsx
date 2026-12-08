@@ -28,7 +28,7 @@ export type LoopVideoProps = {
   priority?: boolean;
   /**
    * Inside a <RevealSequence>: the layer and the pause button become steps of
-   * its timeline (heroes: `HERO_PRESET.video`), so they come in after the text.
+   * its timeline (heroes: `HERO_PRESET.video`), so they come in with the text.
    */
   steps?: { layer?: SequenceStep; control?: SequenceStep };
 };

@@ -9,8 +9,8 @@ import { videos } from "@/content/videos";
 // Same timeline as the old hero (HERO_PRESET, shared with PageHero): the label
 // at the top fades in, heading words rise, then the paragraph lines and the
 // buttons overlap in. Behind it, the spark loop: wide cut on the right in
-// landscape, tall cut above the text in portrait. It is the timeline's last
-// step: it fades up from ink and settles once the text has landed.
+// landscape, tall cut above the text in portrait. It is on the same timeline
+// and starts with the text: it fades up from ink and settles as the words rise.
 
 export function Hero() {
   return (

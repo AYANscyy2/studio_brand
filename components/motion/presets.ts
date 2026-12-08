@@ -70,7 +70,8 @@ export const ELEMENT_PRESETS = {
   backdrop: {
     from: { opacity: 0, scale: 1.08 },
     duration: 2.4,
-    ease: "power2.out",
+    // The hero text's ease, so the video comes in at the same pace as the words.
+    ease: EASE.soft,
     start: "top 85%",
   },
 } as const;
@@ -98,9 +99,9 @@ export const STAGGER_PRESETS = {
 /**
  * Page heroes (home Hero and PageHero), on one <RevealSequence> that waits for
  * the loader: the label fades in, heading words rise, then the intro lines
- * and the buttons overlap in. Once the text has landed, the background video
- * fades up from ink and settles (`video.layer`); its pause button follows
- * partway through (`video.control`).
+ * and the buttons overlap in. The background video starts with the text, at
+ * the top of the timeline: it fades up from ink and settles from a slow zoom
+ * underneath (`video.layer`), and its pause button follows (`video.control`).
  */
 const HERO_FROM = { yPercent: 100, opacity: 0 };
 
@@ -113,11 +114,13 @@ export const HERO_PRESET = {
     layer: {
       kind: "element",
       variant: "backdrop",
-      position: "-=0.25",
+      // 0 = the timeline's start, with the label, though it sits last in the DOM.
+      position: 0,
       // Smaller zoom on phones: the tall cut already fills the screen.
       fromMobile: { opacity: 0, scale: 1.04 },
     },
-    control: { kind: "element", variant: "fade", position: "-=1.4" },
+    // "<1.2" = 1.2s after the layer starts.
+    control: { kind: "element", variant: "fade", position: "<1.2" },
   } satisfies Record<"layer" | "control", SequenceStep>,
 } as const;
 

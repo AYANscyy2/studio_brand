@@ -670,6 +670,10 @@ Notes from Phase 7 (for later work):
   wine "Get a free concept" stays the hero's one main action.
 
 ## Session log
+- 2026-12-08 · Hero video now starts WITH the text, not after it (Ayan: "text first, then video" felt off):
+  `HERO_PRESET.video.layer` sits at position 0 of the hero timeline, and the `backdrop` reveal uses the text's
+  ease (`power1.out`); pause button at "<1.2". Lint + build pass; re-checked / and /work at 390/1440 (video
+  and heading words in motion together, no console errors), reduced-motion and no-JS.
 - 2026-12-08 · Hero videos now join the hero timeline (home + every `PageHero` with a video): once the text has
   landed, the video fades up from ink and settles from a slight zoom (new `backdrop` reveal, 2.4s, 1.08 → 1;
   1.04 and shorter on mobile), and the pause button fades in partway through. `HERO_PRESET.video` holds the

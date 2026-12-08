@@ -24,7 +24,7 @@ type PageHeroProps = {
  * first visit and plays straight away after that. With a `video`, the loop
  * fills the band behind the text (tall cut in portrait), and a gradient from
  * the bottom keeps the heading readable. The whole band is one timeline: the
- * video fades up from ink and settles once the text has landed.
+ * video starts with the text, fading up from ink and settling as the words rise.
  */
 export function PageHero({ id, eyebrow, title, intro, children, video }: PageHeroProps) {
   return (
