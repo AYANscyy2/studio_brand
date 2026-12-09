@@ -36,9 +36,10 @@ export const videos = {
   concept: set("concept"),
   /**
    * Home "The problem": a "DM for price" shutter rolls up on a stocked shop.
-   * Tall cut only: its box always uses it (the wide cut's shop hugs the edge).
+   * One 720×868 cut for every size, cropped around the shop from the wide
+   * source (hero-bg-dukaan), whose shop sits against the right edge.
    */
-  dukaan: { wide: files("dukaan-mobile"), tall: files("dukaan-mobile") },
+  dukaan: { wide: files("dukaan"), tall: files("dukaan") },
   /** Final CTA: a little d2a printer prints order slips. */
   receipt: set("receipt"),
 } satisfies Record<string, LoopVideoSet>;

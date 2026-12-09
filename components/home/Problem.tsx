@@ -39,10 +39,10 @@ export function Problem() {
             </ScrubText>
           </div>
 
-          {/* The "DM for price" shutter rolls up on a stocked shop. Always the
-              tall cut: its shop is centred in the upper half, which fits this
-              box (the wide cut's shop hugs the right edge). Pause button at
-              the top: the WhatsApp button covers bottom-right on phones. */}
+          {/* The "DM for price" shutter rolls up on a stocked shop. One cut
+              at every size, cropped so the shop sits in the middle. Pause
+              button at the top: the WhatsApp button covers bottom-right on
+              phones. */}
           <Reveal variant="image" className="overflow-hidden rounded-[2rem] bg-ink">
             <LoopVideo
               video={videos.dukaan}

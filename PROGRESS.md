@@ -699,6 +699,11 @@ Notes from Phase 7 (for later work):
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-10 · Home "The problem" video: Ayan's new `hero-bg-dukaan` (wide cut only; real product photos on the
+  shelves). Its shop still sits against the right edge, so `public/video/dukaan.{webm,mp4,webp}` (720×868) is cropped
+  around the shop, with the background's edge colour stretched 65px out on each side so it isn't cramped. One cut at
+  every size (`videos.dukaan`); the old `dukaan-mobile.*` (old shelves) is removed. Lint + build pass; checked at
+  390/1440 (plays, shop centred, sides blend).
 - 2026-12-10 · Instagram handle checks (Ayan: options 1, 2 and 4). One set of rules in `lib/forms.ts`
   (`cleanHandle`, `handleProblem`, `isHandle`, `INSTAGRAM_PATTERN`) used by both hero boxes, /concept, the creator
   form and `functions/api/submit.ts`: letters, numbers, `.` and `_`; 30 max; no `.` at the start or end; no `..`.
