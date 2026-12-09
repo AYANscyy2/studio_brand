@@ -3,49 +3,64 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useLenis } from "lenis/react";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { Honeypot } from "@/components/form/FormParts";
 import { onLoaderDone } from "@/components/motion";
 import { FORM_ENDPOINT } from "@/components/form/useFormSubmit";
-import { heroLead } from "@/content/site";
+import { creatorLead, heroLead, type LeadCopy } from "@/content/site";
 import { HONEYPOT_NAME, INSTAGRAM_PATTERN, cleanHandle } from "@/lib/forms";
+
+/** Who the box is for: brands (home → /concept) or creators (/creators). */
+export type LeadLane = "brand" | "creator";
+
+const COPY: Record<LeadLane, LeadCopy> = { brand: heroLead, creator: creatorLead };
+
+/** Where the creator box sends people: the form at the bottom of /creators. */
+const CREATOR_FORM = "creator-concept";
 
 /** The handle already sent this visit, so pressing again isn't a second lead. */
 const SENT_KEY = "d2a:quick-lead";
 
 /** "Bombay.Creamery_" → "bombaycreamery.in" (dots and underscores can't go in a domain). */
-function previewDomain(handle: string) {
+function previewDomain(handle: string, fallback: string) {
   const name = handle.toLowerCase().replace(/[^a-z0-9]/g, "");
-  return `${name || heroLead.placeholder}.in`;
+  return `${name || fallback}.in`;
 }
 
 /**
  * Saves the handle as a "quick" lead (functions/api/submit.ts) without
- * holding up the move to /concept: a beacon still goes out as the page changes.
+ * holding up what comes next: a beacon still goes out as the page changes.
  */
-function sendQuickLead(handle: string) {
+function sendQuickLead(handle: string, lane: LeadLane) {
+  const key = `${lane}:${handle}`;
   try {
-    if (sessionStorage.getItem(SENT_KEY) === handle) return;
-    sessionStorage.setItem(SENT_KEY, handle);
+    if (sessionStorage.getItem(SENT_KEY) === key) return;
+    sessionStorage.setItem(SENT_KEY, key);
   } catch {
     // Storage blocked (private mode): send anyway.
   }
-  const data = new URLSearchParams({ form: "quick", instagram: handle });
+  const data = new URLSearchParams({ form: "quick", instagram: handle, lane });
   if (!navigator.sendBeacon?.(FORM_ENDPOINT, data)) {
     fetch(FORM_ENDPOINT, { method: "POST", body: data, keepalive: true }).catch(() => {});
   }
 }
 
 /**
- * The home hero's one-field form: the brand's Instagram handle. With JS,
- * pressing the button saves the handle and opens /concept with it filled in.
- * Without JS it's a plain GET to /concept (nothing saved; they fill in the
+ * A hero's one-field form: an Instagram handle. With JS, pressing the button
+ * saves the handle, then
+ * - brand (home): opens /concept with it filled in;
+ * - creator (/creators): fills it into the form at the bottom of the page and
+ *   scrolls there.
+ * Without JS it's a plain GET to that form (nothing saved; they fill in the
  * full form there).
  */
-export function HeroLead() {
+export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
+  const copy = COPY[lane];
   const router = useRouter();
+  const lenis = useLenis();
   const formRef = useRef<HTMLFormElement>(null);
   const [handle, setHandle] = useState("");
   const [error, setError] = useState("");
@@ -117,21 +132,50 @@ export function HeroLead() {
     const form = event.currentTarget;
     const input = form.elements.namedItem("instagram") as HTMLInputElement;
     if (!input.validity.valid) {
-      setError(input.validity.valueMissing ? heroLead.missing : heroLead.invalid);
+      setError(input.validity.valueMissing ? copy.missing : copy.invalid);
       input.focus();
       return;
     }
     const value = cleanHandle(input.value);
     const trap = form.elements.namedItem(HONEYPOT_NAME) as HTMLInputElement | null;
     // A bot filled the hidden field: carry on, send nothing.
-    if (!trap?.value) sendQuickLead(value);
-    router.push(`/concept?instagram=${encodeURIComponent(value)}`);
+    if (!trap?.value) sendQuickLead(value, lane);
+    if (lane === "brand") {
+      router.push(`/concept?instagram=${encodeURIComponent(value)}`);
+      return;
+    }
+
+    const section = document.getElementById(CREATOR_FORM);
+    if (!section) return;
+    const field = section.querySelector<HTMLInputElement>('input[name="instagram"]');
+    if (field) {
+      field.value = value;
+      // As if typed: the form's own input handling runs.
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    // Then the first empty field, once there (no jump: the scroll does that).
+    const next = () => {
+      const fields = section.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+        `form input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([name=${HONEYPOT_NAME}]), form textarea`,
+      );
+      Array.from(fields)
+        .find((el) => !el.value)
+        ?.focus({ preventScroll: true });
+    };
+    if (lenis) {
+      // Lenis reads the page's scroll-padding-top, so it clears the navbar.
+      lenis.scrollTo(section, { onComplete: next });
+    } else {
+      // No Lenis = reduced motion (or not started yet): jump.
+      section.scrollIntoView();
+      next();
+    }
   };
 
   return (
     <form
       ref={formRef}
-      action="/concept"
+      action={lane === "brand" ? "/concept" : `#${CREATOR_FORM}`}
       method="get"
       onSubmit={onSubmit}
       aria-labelledby={labelId}
@@ -139,12 +183,12 @@ export function HeroLead() {
     >
       <Honeypot />
       {/* The offer, above the box. Screen-reader only from xl: there the box sits on the
-          right, and this line would run into the video's captions ("02 A real bag"). */}
+          right, and this line would run into the home video's captions ("02 A real bag"). */}
       <p
         id={labelId}
         className="text-xs font-semibold tracking-[0.2em] text-ivory/80 uppercase xl:sr-only"
       >
-        {heroLead.label}
+        {copy.label}
       </p>
 
       {/* Phones: the box, then a full-width button. sm+: the button sits inside one pill. */}
@@ -167,7 +211,7 @@ export function HeroLead() {
           <InstagramIcon className="size-5 shrink-0 text-ivory/70" />
           <div className="flex min-w-0 flex-1 flex-col">
             <label htmlFor={`${id}-input`} className="text-xs leading-4 font-semibold text-ivory/70">
-              {heroLead.fieldLabel}
+              {copy.fieldLabel}
             </label>
             <div className="flex min-w-0 items-center gap-1">
               <span aria-hidden="true" className="text-lg leading-6 text-ivory/60">
@@ -179,7 +223,7 @@ export function HeroLead() {
                 required
                 pattern={INSTAGRAM_PATTERN}
                 maxLength={31}
-                placeholder={heroLead.placeholder}
+                placeholder={copy.placeholder}
                 autoComplete="off"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -195,7 +239,7 @@ export function HeroLead() {
           </div>
         </div>
         <Button type="submit" tone="ivory" className="h-14 w-full px-7 text-base sm:w-auto">
-          {heroLead.button}
+          {copy.button}
         </Button>
       </div>
 
@@ -208,15 +252,15 @@ export function HeroLead() {
       )}
 
       <p id={noteId} className="text-[15px] text-ivory/75">
-        {heroLead.noteBefore}{" "}
-        <span className="font-semibold break-all text-ivory">{previewDomain(handle)}</span>{" "}
-        {heroLead.noteAfter}
+        {copy.noteBefore}{" "}
+        <span className="font-semibold break-all text-ivory">{previewDomain(handle, copy.placeholder)}</span>{" "}
+        {copy.noteAfter}
         <span aria-hidden="true"> · </span>
         <Link
-          href={heroLead.workLink.href}
+          href={copy.workLink.href}
           className="font-semibold whitespace-nowrap text-ivory underline decoration-ivory/40 underline-offset-4 transition-colors duration-300 hover:text-wine-light hover:decoration-wine-light focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ivory"
         >
-          {heroLead.workLink.label}
+          {copy.workLink.label}
         </Link>
       </p>
     </form>

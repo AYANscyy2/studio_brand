@@ -475,25 +475,58 @@ export const freeConcept = {
   noObligation: "Free: no advance, no card. Like it? We build it. If not, you owe nothing.",
 } as const;
 
+/** Words for a hero handle box (components/HeroLead.tsx). */
+export type LeadCopy = {
+  /** Tagline above the box (screen-reader only from xl). */
+  label: string;
+  /** The field's label, inside the box with the Instagram icon. */
+  fieldLabel: string;
+  placeholder: string;
+  button: string;
+  /** Around the live domain preview: "We’ll design yourbrand.in as a homepage…" */
+  noteBefore: string;
+  noteAfter: string;
+  missing: string;
+  invalid: string;
+  /** The link at the end of the note. */
+  workLink: { label: string; href: string };
+};
+
 /**
  * The home hero's handle box. Pressing the button saves the handle (a
  * "quick" lead) and opens /concept with it filled in for the rest.
  * TODO(ayan): review this copy (from Ayan's mockup; "and DM you on Instagram"
  * added so people know what sending their handle does).
  */
-export const heroLead = {
+export const heroLead: LeadCopy = {
   label: "See your brand as a store — free",
-  /** Inside the box, with the Instagram icon: says what to type, even while typing. */
   fieldLabel: "Your Instagram handle",
   placeholder: "yourbrand",
   button: "Get my free concept",
-  /** Around the live domain preview: "We’ll design yourbrand.in as a homepage…" */
   noteBefore: "We’ll design",
   noteAfter: "as a homepage and DM you on Instagram. No advance, no card.",
   missing: "Please add your brand’s Instagram handle.",
   invalid: "Use only letters, numbers, full stops and underscores.",
   workLink: { label: "See our work", href: "/work" },
-} as const;
+};
+
+/**
+ * The same handle box on the /creators hero. Pressing the button saves the
+ * handle (a "quick" lead, lane "creator") and fills it into the creator form
+ * further down the page.
+ * TODO(ayan): review this copy.
+ */
+export const creatorLead: LeadCopy = {
+  label: "See your own site — free",
+  fieldLabel: "Your Instagram handle",
+  placeholder: "yourname",
+  button: "Get my free concept",
+  noteBefore: "We’ll design",
+  noteAfter: "as your homepage and media kit and DM you on Instagram. No advance, no card.",
+  missing: "Please add your Instagram handle.",
+  invalid: "Use only letters, numbers, full stops and underscores.",
+  workLink: { label: "See packages", href: "#creator-packages" },
+};
 
 export type AboutPhoto = { src: string; width: number; height: number; alt: string };
 

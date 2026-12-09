@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { CreatorFeatures } from "@/components/creators/CreatorFeatures";
 import { CreatorForm } from "@/components/creators/CreatorForm";
@@ -7,6 +6,7 @@ import { CreatorPackages } from "@/components/creators/CreatorPackages";
 import { Segments } from "@/components/creators/Segments";
 import { WhyOwnSite } from "@/components/creators/WhyOwnSite";
 import { Faq } from "@/components/home/Faq";
+import { HeroLead } from "@/components/HeroLead";
 import { Process, type ProcessStepView } from "@/components/home/Process";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
@@ -63,14 +63,9 @@ export default function CreatorsPage() {
         }
         // TODO(ayan): review.
         intro="Your own site for brand deals, your own email list, and sales paid straight into your own account."
-      >
-        <Button href="#creator-concept" tone="ivory">
-          Get a free concept
-        </Button>
-        <Button href="#creator-packages" variant="secondary" tone="ivory">
-          See packages
-        </Button>
-      </PageHero>
+        // The creator's handle: saved as a lead, then filled into the form at the bottom.
+        lead={<HeroLead lane="creator" />}
+      />
 
       <Segments />
       <CreatorFeatures />
@@ -98,7 +93,7 @@ export default function CreatorsPage() {
 
       <Faq items={creatorFaq} />
 
-      {/* No FinalCta: the form is this page's call to action. id: the hero's button. */}
+      {/* No FinalCta: the form is this page's call to action. id: the hero's handle box. */}
       <Section id="creator-concept" aria-labelledby="creator-concept-title">
         <Container>
           <SectionIntro

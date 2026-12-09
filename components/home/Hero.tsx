@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/Container";
-import { HeroLead } from "@/components/home/HeroLead";
+import { HeroLead } from "@/components/HeroLead";
 import {
   HERO_PRESET,
   LoopVideo,

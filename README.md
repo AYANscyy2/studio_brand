@@ -59,12 +59,18 @@ time:
   Google Sheet (a "Concept", "Creators", "Contact" and "Quick" tab) and
   emails the details to business@d2astudio.in.
 
-**The home hero's handle box** (`components/home/HeroLead.tsx`) asks only for
-the brand's Instagram handle. Pressing the button saves it as a `quick` entry
-(once per handle per visit) and opens `/concept?instagram=…` with the handle
-filled in, for the rest. So a brand that finishes /concept arrives twice: a
-`quick` entry, then a `concept` one. A `quick` entry alone means they stopped
-after the handle: DM them on Instagram.
+**The handle boxes** at the top of the home page and /creators
+(`components/HeroLead.tsx`) ask only for an Instagram handle. Pressing the
+button saves it as a `quick` entry (once per handle per visit, with `lane`
+`brand` or `creator`) and then:
+
+- home: opens `/concept?instagram=…` with the handle filled in, for the rest;
+- /creators: fills the handle into the form at the bottom of the page and
+  scrolls down to it.
+
+So someone who finishes the full form arrives twice: a `quick` entry, then a
+`concept` or `creator` one. A `quick` entry alone means they stopped after
+the handle: DM them on Instagram.
 
 The visitor sees "sent" if either one kept the entry. If both fail, the form
 shows an error with the WhatsApp and email links. Failures are logged in

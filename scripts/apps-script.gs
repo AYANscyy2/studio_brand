@@ -1,9 +1,9 @@
 /**
  * d2a Studio: form endpoint (Google Apps Script web app).
  *
- * Receives the /concept, /creators and /contact forms and the home page's
- * handle box from d2astudio.in, adds a row to this spreadsheet (one tab per
- * form) and emails the details to the studio.
+ * Receives the /concept, /creators and /contact forms and the handle boxes
+ * at the top of the home page and /creators from d2astudio.in, adds a row to
+ * this spreadsheet (one tab per form) and emails the details to the studio.
  * Setup steps are in the README ("Forms").
  *
  * Entries normally arrive from the site's Cloudflare function
@@ -70,12 +70,17 @@ const FORMS = {
       ["message", "Message"],
     ],
   },
-  // The home page's handle box: just the handle. They're then asked for the
-  // rest on /concept, so the same brand may also arrive as a "concept" entry.
+  // The handle boxes at the top of the home page (lane "brand") and /creators
+  // (lane "creator"): just the handle. They're then asked for the rest, so the
+  // same person may also arrive as a "concept" or "creator" entry.
   quick: {
     sheet: "Quick",
-    subject: (v) => `New handle from the home page: @${v.instagram}`,
-    fields: [["instagram", "Instagram"]],
+    subject: (v) =>
+      `New handle from ${v.lane === "creator" ? "the creators page" : "the home page"}: @${v.instagram}`,
+    fields: [
+      ["instagram", "Instagram"],
+      ["lane", "From"],
+    ],
   },
 };
 

@@ -2,7 +2,7 @@
  * The site's forms and their fields, for the server side
  * (functions/api/submit.ts). Keep in step with the `name`s in
  * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx,
- * components/contact/ContactForm.tsx, components/home/HeroLead.tsx, and
+ * components/contact/ContactForm.tsx, components/HeroLead.tsx, and
  * `FORMS` in scripts/apps-script.gs.
  */
 
@@ -61,9 +61,13 @@ export const FORMS = {
     reply: { required: true },
     message: { required: true },
   },
-  /** The home hero's handle box: saved on the button press, before /concept. */
+  /**
+   * A hero handle box (components/HeroLead.tsx): saved on the button press,
+   * before the full form. lane: "brand" (home → /concept) or "creator" (/creators).
+   */
   quick: {
     instagram: { required: true },
+    lane: {},
   },
 } satisfies Record<string, Record<string, FieldDef>>;
 

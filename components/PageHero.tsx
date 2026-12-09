@@ -19,6 +19,11 @@ type PageHeroProps = {
   intro?: ReactNode;
   /** Buttons beside the intro. */
   children?: ReactNode;
+  /**
+   * A handle box (`<HeroLead>`) in place of the buttons: laid out like the home
+   * hero's, under the intro below xl and on the right from xl.
+   */
+  lead?: ReactNode;
   /** Background loop (from `content/videos.ts`); its art sits in the top half. */
   video?: LoopVideoSet;
 };
@@ -32,6 +37,7 @@ type PageHeroProps = {
  * fills the band behind the text (tall cut in portrait), and a gradient from
  * the bottom keeps the heading readable. The whole band is one timeline: the
  * video starts with the text, fading up from ink and settling as the words rise.
+ * A page that asks for a handle passes `lead` instead of buttons.
  */
 export function PageHero({
   id,
@@ -39,6 +45,7 @@ export function PageHero({
   title,
   intro,
   children,
+  lead,
   video,
 }: PageHeroProps) {
   return (
@@ -65,12 +72,40 @@ export function PageHero({
                 id={id}
                 split="words"
                 {...HERO_PRESET.heading}
-                className="max-w-6xl text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em]"
+                // With a handle box, the home hero's sizes (9.4vw phones, 9vw from lg):
+                // a line shorter, so the box's button makes the first screen.
+                className={
+                  "max-w-6xl leading-[1] font-semibold tracking-[-0.04em] " +
+                  (lead
+                    ? "text-[clamp(2rem,9.4vw,7rem)] md:text-[clamp(2.5rem,10.5vw,7rem)] lg:text-[clamp(2.5rem,9vw,7rem)]"
+                    : "text-[clamp(2.5rem,10.5vw,7rem)]")
+                }
               >
                 {title}
               </RevealText>
 
-              {(intro || children) && (
+              {lead ? (
+                // As the home hero: one column below xl; from xl the intro on the left
+                // and the box on the right, tops aligned (the box is the taller one).
+                <div className="grid gap-8 xl:grid-cols-[32rem_minmax(0,36rem)] xl:items-start xl:justify-between xl:gap-x-16">
+                  {intro && (
+                    <RevealText
+                      as="p"
+                      split="lines"
+                      {...HERO_PRESET.intro}
+                      className="max-w-[34rem] text-lg text-pretty text-ivory/75 md:text-xl"
+                    >
+                      {intro}
+                    </RevealText>
+                  )}
+                  <Reveal
+                    {...HERO_PRESET.actions}
+                    className="w-full max-w-[36rem] min-w-0 xl:col-start-2"
+                  >
+                    {lead}
+                  </Reveal>
+                </div>
+              ) : (intro || children) && (
                 <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
                   {intro && (
                     <RevealText

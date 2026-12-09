@@ -538,11 +538,15 @@ Notes from Phase 7 (for later work):
 - [ ] Review the home hero handle box copy (`heroLead` in `content/site.ts`,
       `TODO(ayan)`): label, button, and the note "We’ll design yourbrand.in
       as a homepage and DM you on Instagram. No advance, no card." ("and DM
-      you on Instagram" was added so people know what sending does)
+      you on Instagram" was added so people know what sending does), and
+      the /creators one (`creatorLead`): "See your own site — free", "We’ll
+      design yourname.in as your homepage and media kit and DM you on
+      Instagram. No advance, no card."
 - [ ] **Forms (MongoDB + Apps Script), README → "Forms":** create the Atlas
       cluster, a site-only database user (insert on `d2a.enquiries`) and
       Network Access `0.0.0.0/0`; deploy the Apps Script (new version, so the
-      creator form and the home page's handle box save too); add `MONGODB_URI` and `APPS_SCRIPT_URL` as
+      creator form and the handle boxes on home and /creators save too: a
+      "Quick" tab with a "From" column); add `MONGODB_URI` and `APPS_SCRIPT_URL` as
       Secrets in Cloudflare Pages; redeploy; send a test from /concept,
       /creators and /contact and check MongoDB, the Sheet and the inbox.
       Until then the forms show the error with WhatsApp and email links.
@@ -695,6 +699,13 @@ Notes from Phase 7 (for later work):
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-09 · /creators hero asks for the creator's Instagram handle (Ayan: same box as home), in place of the two
+  buttons. `HeroLead` moved to `components/HeroLead.tsx` with `lane` ("brand" | "creator") and `creatorLead` copy;
+  `PageHero` has a `lead` slot (home hero layout; the home heading sizes, so the button makes the first screen from
+  360×640 up). On /creators the button saves a `quick` lead with `lane: creator`, fills the handle into the form at
+  the bottom, scrolls there (Lenis) and focuses "Your name"; without JS it's a GET to `#creator-concept`. Every quick
+  lead now carries `lane`; the Apps Script shows it as "From". ESLint ignores `.wrangler/`. Lint + build pass;
+  checked 320–2560px; 66 hero checks pass against Wrangler + MongoDB.
 - 2026-12-09 · Hero handle box on phones. Heading is 9.4vw below md, so "turned into a store." stays on one line
   (it took a third line below ~410px): the box and button now fit the first screen from 360×640 and 375×667 (iPhone
   SE) up; only 320×568 still needs a short scroll. The floating WhatsApp button fades away while the box is showing
