@@ -3,10 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { FormError, FormGroup, FormSent, Honeypot } from "@/components/form/FormParts";
+import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
-import { creatorConcept, creatorWork, followerBands } from "@/content/site";
+import { creatorConcept, creatorWork, followerBands, handleErrors } from "@/content/site";
+import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, cleanHandle } from "@/lib/forms";
 import {
   CreatorPreview,
   EMPTY_CREATOR_PREVIEW,
@@ -38,7 +40,7 @@ function readPreview(form: HTMLFormElement): CreatorPreviewValues {
   const picked = data.getAll("work").map(String);
   return {
     name: get("name"),
-    instagram: get("instagram").replace(/^@+/, ""),
+    instagram: cleanHandle(get("instagram")),
     domain: cleanDomain(get("domain")),
     links: creatorWork.filter((work) => picked.includes(work.value)).map((work) => work.link),
   };
@@ -67,11 +69,9 @@ export function CreatorForm() {
   }
 
   const onInput = (event: FormEvent<HTMLFormElement>) => {
-    // The "@" is already shown before the box; drop a typed or pasted one.
+    // Drops a typed "@", takes the handle out of a pasted link, and checks Instagram's rules.
     const target = event.target;
-    if (target instanceof HTMLInputElement && target.name === "instagram" && target.value.startsWith("@")) {
-      target.value = target.value.replace(/^@+/, "");
-    }
+    if (target instanceof HTMLInputElement && target.name === "instagram") tidyHandleInput(target);
     formProps.onInput(event);
     setPreview(readPreview(event.currentTarget));
   };
@@ -109,12 +109,13 @@ export function CreatorForm() {
               autoCapitalize="none"
               autoCorrect="off"
               spellCheck={false}
-              maxLength={31}
-              pattern="@?[A-Za-z0-9._]{1,30}"
+              maxLength={HANDLE_INPUT_MAX}
+              pattern={INSTAGRAM_PATTERN}
               required
               missing="Please add your Instagram handle."
-              invalid="Use only letters, numbers, full stops and underscores."
+              invalid={handleErrors.chars}
               error={errors.instagram}
+              after={<HandleCheck handle={preview.instagram} className="pt-1" />}
             />
           </div>
           <Choices

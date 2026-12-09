@@ -25,10 +25,14 @@ function isField(el: Element): el is Field {
   );
 }
 
-/** The field's own message for what's wrong with it (data-missing / data-invalid). */
+/**
+ * The field's own message for what's wrong with it: data-missing, a message
+ * set with setCustomValidity (e.g. the handle rules), or data-invalid.
+ */
 function messageFor(field: Field): string {
   const { validity, dataset } = field;
   if (validity.valueMissing) return dataset.missing ?? "Please fill this in.";
+  if (validity.customError && field.validationMessage) return field.validationMessage;
   return dataset.invalid ?? dataset.missing ?? "Please check this.";
 }
 

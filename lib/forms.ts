@@ -12,17 +12,73 @@ export const HONEYPOT_NAME = "website";
 /** Longest value kept from any field (same as MAX_LENGTH in the Apps Script). */
 export const MAX_LENGTH = 2000;
 
-/** An Instagram handle, "@" optional: the `pattern` of the handle fields. */
-export const INSTAGRAM_PATTERN = "@?[A-Za-z0-9._]{1,30}";
+/**
+ * Instagram's own rules for a handle: letters, numbers, full stops and
+ * underscores; 30 characters at most; no full stop at the start or end, and
+ * never two in a row. handleProblem() says which rule a handle breaks (the
+ * message for each is `handleErrors` in content/site.ts).
+ */
+export const HANDLE_MAX = 30;
 
-/** "@bombay.creamery " → "bombay.creamery" */
-export function cleanHandle(value: string): string {
-  return value.trim().replace(/^@+/, "");
+/**
+ * The same rules as the `pattern` of the handle fields, "@" optional, for
+ * when JS hasn't loaded (with JS, handleProblem() gives a clearer message).
+ */
+export const INSTAGRAM_PATTERN = `@?(?!\\.)(?!.*\\.\\.)(?!.*\\.$)[A-Za-z0-9._]{1,${HANDLE_MAX}}`;
+
+/**
+ * `maxLength` of the handle fields: room to paste a whole profile link
+ * (cleanHandle() takes the handle out of it). HANDLE_MAX is checked after.
+ */
+export const HANDLE_INPUT_MAX = 300;
+
+/** Paths on instagram.com that aren't someone's profile. */
+const NOT_PROFILES = new Set(["p", "reel", "reels", "tv", "explore", "accounts", "direct", "stories"]);
+
+/**
+ * The handle in an Instagram profile link, or null if `value` isn't one.
+ * "https://www.instagram.com/bombay.creamery/?igsh=…" → "bombay.creamery";
+ * "instagram.com/stories/bombay.creamery/123" → "bombay.creamery";
+ * "instagram.com/p/Cx1…" (a post) → null.
+ */
+export function handleFromLink(value: string): string | null {
+  const match = value
+    .trim()
+    .match(/^(?:https?:\/\/)?(?:[a-z]+\.)?(?:instagram\.com|instagr\.am)\/+([^?#\s]*)/i);
+  if (!match) return null;
+  const [first, second] = match[1].split("/").filter(Boolean);
+  const handle = first?.toLowerCase() === "stories" ? second : first;
+  if (!handle || NOT_PROFILES.has(handle.toLowerCase())) return null;
+  return handle.replace(/^@+/, "");
 }
 
-/** A cleaned handle that fits INSTAGRAM_PATTERN, e.g. from a link's ?instagram=. */
+/** "@bombay.creamery " or a profile link → "bombay.creamery" */
+export function cleanHandle(value: string): string {
+  return handleFromLink(value) ?? value.trim().replace(/^@+/, "");
+}
+
+export type HandleProblem = "link" | "chars" | "long" | "dotStart" | "dotEnd" | "dots";
+
+/** Which of Instagram's rules a cleaned, non-empty handle breaks; null if none. */
+export function handleProblem(handle: string): HandleProblem | null {
+  // A link cleanHandle() couldn't use, e.g. to a post.
+  if (/^https?:|instagram\.com|instagr\.am/i.test(handle)) return "link";
+  if (!/^[A-Za-z0-9._]*$/.test(handle)) return "chars";
+  if (handle.length > HANDLE_MAX) return "long";
+  if (handle.startsWith(".")) return "dotStart";
+  if (handle.endsWith(".")) return "dotEnd";
+  if (handle.includes("..")) return "dots";
+  return null;
+}
+
+/** A cleaned handle Instagram would allow, e.g. from a link's ?instagram=. */
 export function isHandle(value: string): boolean {
-  return /^[A-Za-z0-9._]{1,30}$/.test(value);
+  return value.length > 0 && handleProblem(value) === null;
+}
+
+/** "bombay.creamery" → its Instagram profile. */
+export function instagramUrl(handle: string): string {
+  return `https://www.instagram.com/${handle}/`;
 }
 
 export type FieldDef = {

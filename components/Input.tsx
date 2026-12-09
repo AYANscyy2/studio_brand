@@ -61,6 +61,8 @@ function describedBy(...ids: (string | false | undefined)[]) {
 type InputProps = FieldProps & {
   /** Fixed text inside the box, before the value (e.g. "@"). */
   prefix?: string;
+  /** Shown under the box, after any error (e.g. <HandleCheck>). */
+  after?: ReactNode;
 } & Omit<ComponentPropsWithoutRef<"input">, "name" | "prefix">;
 
 export function Input({
@@ -71,6 +73,7 @@ export function Input({
   missing,
   invalid,
   prefix,
+  after,
   required,
   optional = !required,
   className,
@@ -127,6 +130,7 @@ export function Input({
         input
       )}
       <FieldError id={errorId}>{error}</FieldError>
+      {after}
     </div>
   );
 }

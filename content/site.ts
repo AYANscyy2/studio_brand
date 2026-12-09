@@ -6,6 +6,7 @@
  */
 
 import { capitalize, formatINR, formatList } from "@/lib/format";
+import type { HandleProblem } from "@/lib/forms";
 import type { CaseStudy } from "@/types/project";
 
 export const studio = {
@@ -475,6 +476,25 @@ export const freeConcept = {
   noObligation: "Free: no advance, no card. Like it? We build it. If not, you owe nothing.",
 } as const;
 
+/**
+ * What's wrong with a typed Instagram handle (lib/forms.ts handleProblem()),
+ * for every handle field: the hero boxes and both concept forms.
+ */
+export const handleErrors: Record<HandleProblem, string> = {
+  link: "Type just your handle, not a link to a post.",
+  chars: "Use only letters, numbers, full stops and underscores.",
+  long: "A handle can be 30 characters at most.",
+  dotStart: "A handle can’t start with a full stop.",
+  dotEnd: "A handle can’t end with a full stop.",
+  dots: "A handle can’t have two full stops in a row.",
+};
+
+/** Under a handle field once the handle is valid: a link to the profile (components/form/HandleCheck.tsx). */
+export const handleCheck = {
+  label: "Check it’s you:",
+  newTab: "(opens in a new tab)",
+} as const;
+
 /** Words for a hero handle box (components/HeroLead.tsx). */
 export type LeadCopy = {
   /** Tagline above the box (screen-reader only from xl). */
@@ -487,7 +507,6 @@ export type LeadCopy = {
   noteBefore: string;
   noteAfter: string;
   missing: string;
-  invalid: string;
   /** The link at the end of the note. */
   workLink: { label: string; href: string };
 };
@@ -506,7 +525,6 @@ export const heroLead: LeadCopy = {
   noteBefore: "We’ll design",
   noteAfter: "as a homepage and DM you on Instagram. No advance, no card.",
   missing: "Please add your brand’s Instagram handle.",
-  invalid: "Use only letters, numbers, full stops and underscores.",
   workLink: { label: "See our work", href: "/work" },
 };
 
@@ -524,7 +542,6 @@ export const creatorLead: LeadCopy = {
   noteBefore: "We’ll design",
   noteAfter: "as your homepage and media kit and DM you on Instagram. No advance, no card.",
   missing: "Please add your Instagram handle.",
-  invalid: "Use only letters, numbers, full stops and underscores.",
   workLink: { label: "See packages", href: "#creator-packages" },
 };
 

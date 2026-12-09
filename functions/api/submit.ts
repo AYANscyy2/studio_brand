@@ -20,7 +20,9 @@ import {
   FORMS,
   HONEYPOT_NAME,
   MAX_LENGTH,
+  cleanHandle,
   isFormName,
+  isHandle,
   type FieldDef,
   type FormName,
 } from "../../lib/forms";
@@ -72,7 +74,7 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
 
   const [saved, forwarded] = await Promise.allSettled([
     save(env, form, entry, waitUntil),
-    forward(env, data),
+    forward(env, data, entry),
   ]);
   // Errors go to the Functions log; never the entry itself (it's personal data).
   if (saved.status === "rejected") console.error("MongoDB save failed:", errorText(saved.reason));
@@ -85,15 +87,19 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
   return reply(json, kept);
 }
 
-/** The form's fields, trimmed and capped; null if a required one is empty. */
+/**
+ * The form's fields, trimmed and capped; null if a required one is empty.
+ * The Instagram handle is cleaned (no "@", out of a pasted link) and must
+ * follow Instagram's rules, as the forms check (lib/forms.ts).
+ */
 function readEntry(form: FormName, data: FormData): Entry | null {
   const fields: Record<string, FieldDef> = FORMS[form];
   const entry: Entry = {};
   for (const [name, def] of Object.entries(fields)) {
     const values = data
       .getAll(name)
-      .map((value) => (name === "instagram" ? text(value).replace(/^@+/, "") : text(value)))
-      .filter(Boolean)
+      .map((value) => (name === "instagram" ? cleanHandle(text(value)) : text(value)))
+      .filter((value) => (name === "instagram" ? isHandle(value) : Boolean(value)))
       .slice(0, def.multiple ? MAX_VALUES : 1);
     if (def.required && values.length === 0) return null;
     if (def.multiple) entry[name] = values;
@@ -130,13 +136,17 @@ async function save(
   }
 }
 
-/** The entry as the browser sent it, for the Apps Script to save and email. false = not set up. */
-async function forward(env: Env, data: FormData): Promise<boolean> {
+/**
+ * The entry as the browser sent it, with the cleaned handle, for the Apps
+ * Script to save and email. false = not set up.
+ */
+async function forward(env: Env, data: FormData, entry: Entry): Promise<boolean> {
   if (!env.APPS_SCRIPT_URL) return false;
   const body = new URLSearchParams();
   for (const [key, value] of data) {
     if (typeof value === "string") body.append(key, value);
   }
+  if (typeof entry.instagram === "string") body.set("instagram", entry.instagram);
   body.set("format", "json");
 
   const res = await fetch(env.APPS_SCRIPT_URL, {

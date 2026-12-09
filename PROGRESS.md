@@ -699,6 +699,17 @@ Notes from Phase 7 (for later work):
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-10 · Instagram handle checks (Ayan: options 1, 2 and 4). One set of rules in `lib/forms.ts`
+  (`cleanHandle`, `handleProblem`, `isHandle`, `INSTAGRAM_PATTERN`) used by both hero boxes, /concept, the creator
+  form and `functions/api/submit.ts`: letters, numbers, `.` and `_`; 30 max; no `.` at the start or end; no `..`.
+  Each broken rule has its own message (`handleErrors` in `content/site.ts`; `LeadCopy.invalid` is gone). A pasted
+  profile link (`instagram.com/x/?igsh=…`, `m.`, `instagr.am`, stories) becomes the handle as it's pasted; a post or
+  reel link gets "Type just your handle". Fields now take 300 characters so a pasted link isn't cut short. Once the
+  handle is valid, "Check it’s you: instagram.com/<handle> ↗" (`components/form/handle.tsx`) opens the profile in a
+  new tab. The server cleans the handle the same way, refuses one that breaks the rules, and forwards the cleaned
+  one to the Apps Script. Not built: the soft "is that your real handle?" warning (3) and checking the account
+  exists (5; would need the Graph API). Lint + build pass; 111 browser checks pass at 320/390/1440 (home, /concept,
+  /creators; quick leads sent with the cleaned handle; invalid handles never sent; no overflow).
 - 2026-12-09 · /creators hero asks for the creator's Instagram handle (Ayan: same box as home), in place of the two
   buttons. `HeroLead` moved to `components/HeroLead.tsx` with `lane` ("brand" | "creator") and `creatorLead` copy;
   `PageHero` has a `lead` slot (home hero layout; the home heading sizes, so the button makes the first screen from

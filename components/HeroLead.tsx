@@ -9,9 +9,16 @@ import { Button } from "@/components/Button";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { Honeypot } from "@/components/form/FormParts";
 import { onLoaderDone } from "@/components/motion";
+import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { FORM_ENDPOINT } from "@/components/form/useFormSubmit";
-import { creatorLead, heroLead, type LeadCopy } from "@/content/site";
-import { HONEYPOT_NAME, INSTAGRAM_PATTERN, cleanHandle } from "@/lib/forms";
+import { creatorLead, handleErrors, heroLead, type LeadCopy } from "@/content/site";
+import {
+  HANDLE_INPUT_MAX,
+  HONEYPOT_NAME,
+  INSTAGRAM_PATTERN,
+  cleanHandle,
+  handleProblem,
+} from "@/lib/forms";
 
 /** Who the box is for: brands (home → /concept) or creators (/creators). */
 export type LeadLane = "brand" | "creator";
@@ -24,9 +31,12 @@ const CREATOR_FORM = "creator-concept";
 /** The handle already sent this visit, so pressing again isn't a second lead. */
 const SENT_KEY = "d2a:quick-lead";
 
-/** "Bombay.Creamery_" → "bombaycreamery.in" (dots and underscores can't go in a domain). */
+/**
+ * "Bombay.Creamery_" → "bombaycreamery.in" (dots and underscores can't go in a domain).
+ * A link with no handle in it (e.g. to a post) shows the placeholder's domain.
+ */
 function previewDomain(handle: string, fallback: string) {
-  const name = handle.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const name = handleProblem(handle) === "link" ? "" : handle.toLowerCase().replace(/[^a-z0-9]/g, "");
   return `${name || fallback}.in`;
 }
 
@@ -121,9 +131,8 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
 
   const onInput = (event: FormEvent<HTMLInputElement>) => {
     const input = event.currentTarget;
-    // The "@" is already shown before the box; drop a typed or pasted one.
-    if (input.value.startsWith("@")) input.value = cleanHandle(input.value);
-    setHandle(input.value.trim());
+    // Drops a typed "@", takes the handle out of a pasted link, and checks Instagram's rules.
+    setHandle(tidyHandleInput(input));
     if (error && input.validity.valid) setError("");
   };
 
@@ -132,7 +141,13 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
     const form = event.currentTarget;
     const input = form.elements.namedItem("instagram") as HTMLInputElement;
     if (!input.validity.valid) {
-      setError(input.validity.valueMissing ? copy.missing : copy.invalid);
+      setError(
+        input.validity.valueMissing
+          ? copy.missing
+          : input.validity.customError
+            ? input.validationMessage
+            : handleErrors.chars,
+      );
       input.focus();
       return;
     }
@@ -222,7 +237,7 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
                 name="instagram"
                 required
                 pattern={INSTAGRAM_PATTERN}
-                maxLength={31}
+                maxLength={HANDLE_INPUT_MAX}
                 placeholder={copy.placeholder}
                 autoComplete="off"
                 autoCapitalize="none"
@@ -243,12 +258,14 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
         </Button>
       </div>
 
-      {error && (
+      {error ? (
         // Not the form red (fails on ink): ivory text with a wine-light icon.
         <p id={errorId} className="flex items-start gap-2 text-sm font-semibold text-ivory">
           <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-wine-light" />
           {error}
         </p>
+      ) : (
+        <HandleCheck handle={handle} tone="ink" />
       )}
 
       <p id={noteId} className="text-[15px] text-ivory/75">
