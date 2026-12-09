@@ -155,13 +155,13 @@ export const MENU_PRESET = {
 export const TIMELINE_PRESET = {
   line: { start: "top 60%", end: "bottom 80%" },
   item: {
-    start: "top 80%",
+    start: "top 90%",
     /** Steps hide again if you scroll back above them, as before. */
     toggleActions: "play none none reverse",
   },
   marker: { from: { scale: 0, opacity: 0 }, duration: 0.6, ease: "back.out(2)" },
   connector: { duration: 0.4, ease: "power2.out", position: "-=0.2" },
-  card: { from: { opacity: 0, y: 40 }, duration: 1.2, ease: EASE.out, position: "-=0.2" },
+  card: { from: { opacity: 0, y: 40 }, duration: 1.2, ease: EASE.out, position: "-=0.4" },
 } as const;
 
 /**
