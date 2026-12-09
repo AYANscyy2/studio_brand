@@ -5,9 +5,12 @@
  * this spreadsheet (one tab per form) and emails the details to the studio.
  * Setup steps are in the README ("Forms").
  *
- * The site posts URL-encoded fields (e.parameter). With JavaScript it adds
- * format=json and reads { ok: true }; without JavaScript the browser opens
- * this script's reply, so it gets a small "thanks" page instead.
+ * Entries normally arrive from the site's Cloudflare function
+ * (functions/api/submit.ts), which also saves them to MongoDB and sends
+ * format=json. The site can also post here directly (NEXT_PUBLIC_FORM_ENDPOINT):
+ * URL-encoded fields (e.parameter); with JavaScript it adds format=json and
+ * reads { ok: true }; without JavaScript the browser opens this script's
+ * reply, so it gets a small "thanks" page instead.
  */
 
 /** Where new enquiries are emailed. */
@@ -21,8 +24,8 @@ const MAX_LENGTH = 2000;
 
 /**
  * Fields per form, in column order. Keep these in step with the `name`s in
- * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx and
- * components/contact/ContactForm.tsx. A field sent more than once (ticked
+ * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx,
+ * components/contact/ContactForm.tsx and lib/forms.ts. A field sent more than once (ticked
  * checkboxes) is saved as one cell, "a, b".
  */
 const FORMS = {

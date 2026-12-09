@@ -30,10 +30,13 @@ proper online stores. Founder: Mohammed Ayan. Domain: d2astudio.in.
 - Target: static export (`output: "export"`, `images.unoptimized: true`) so the
   site can go on Cloudflare Pages. Every dynamic route needs
   `generateStaticParams`. No route handlers or server actions.
-- Forms post with `fetch` to a Google Apps Script web app
-  (`NEXT_PUBLIC_FORM_ENDPOINT`), which appends a row to a Google Sheet and sends
-  an email to business@d2astudio.in. The script lives in
-  `scripts/apps-script.gs`.
+- The only server code is one Cloudflare Pages Function,
+  `functions/api/submit.ts` (outside Next). Forms post to it with `fetch`; it
+  saves the entry to MongoDB (`mongodb` driver, collection `enquiries`) and
+  forwards it to the Google Apps Script web app (`scripts/apps-script.gs`),
+  which appends a Sheet row and emails business@d2astudio.in. Secrets
+  (`MONGODB_URI`, `APPS_SCRIPT_URL`) live in Cloudflare, never in the client;
+  runtime flags in `wrangler.toml`. Field lists: `lib/forms.ts`.
 
 ## Motion (keep it — it's part of the brand)
 

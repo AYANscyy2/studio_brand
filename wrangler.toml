@@ -1,0 +1,11 @@
+# Cloudflare Pages: the static site (out/) plus the form function
+# (functions/api/submit.ts). Secrets (MONGODB_URI, APPS_SCRIPT_URL) are set in
+# the dashboard, not here; locally they go in .dev.vars (git-ignored).
+name = "d2a-studio"
+pages_build_output_dir = "out"
+
+# The MongoDB driver needs node:net and node:tls: nodejs_compat with a date of
+# 2025-03-20 or later. (From 2026-08-04 the flag is on by default; kept so the
+# need is written down.)
+compatibility_date = "2026-12-09"
+compatibility_flags = ["nodejs_compat"]

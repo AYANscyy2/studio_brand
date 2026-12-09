@@ -34,7 +34,9 @@ Use npm only (`package-lock.json`).
 - **`components/Logo.tsx`**: the d2a Studio wordmark (artwork from
   `assets/d2a-logo-kit/`, trimmed copies in `public/brand/`).
 - **`PROGRESS.md`**: the rebuild plan and what's done.
-- **`scripts/apps-script.gs`**: the form endpoint (see "Forms").
+- **`functions/api/submit.ts`**: where the forms post (Cloudflare Pages
+  Function: MongoDB + the Apps Script). **`scripts/apps-script.gs`**: the
+  Sheet and email side. See "Forms".
 - **Favicon, app icons and the social preview image** are plain files in
   `app/` (`favicon.ico`, `icon.svg`, `icon.png`, `apple-icon.png`,
   `opengraph-image.png`). Rebuild them from the logo kit with
@@ -45,11 +47,41 @@ Use npm only (`package-lock.json`).
 ## Forms
 
 The free concept forms (`/concept` for brands, `/creators` for creators) and
-the contact form (`/contact`) post to a Google Apps Script web app. It adds a
-row to a Google Sheet (a "Concept", "Creators" and "Contact" tab) and emails the details to business@d2astudio.in. Until the
-endpoint is set, the forms show an error with the WhatsApp and email links.
+the contact form (`/contact`) post to `/api/submit`, a Cloudflare Pages
+Function (`functions/api/submit.ts`). It checks the entry, then at the same
+time:
 
-Set it up once:
+- saves it to **MongoDB** (database `d2a`, collection `enquiries`, one
+  document per entry with a `form` field: `concept`, `creator` or `contact`), and
+- passes it on to the **Google Apps Script** web app, which adds a row to a
+  Google Sheet (a "Concept", "Creators" and "Contact" tab) and emails the
+  details to business@d2astudio.in.
+
+The visitor sees "sent" if either one kept the entry. If both fail, the form
+shows an error with the WhatsApp and email links. Failures are logged in
+Cloudflare (**Workers & Pages → the project → Functions → Real-time logs**),
+without the visitor's details.
+
+The function only runs on Cloudflare Pages (or locally with Wrangler, below).
+On a host without it, set `NEXT_PUBLIC_FORM_ENDPOINT` to the Apps Script URL
+at build time and the forms post straight to the script (Sheet and email
+only, no MongoDB).
+
+### MongoDB (Atlas), once
+
+1. In MongoDB Atlas, create a cluster (the free M0 is plenty).
+2. **Database Access → Add new database user**: a password user just for the
+   site (e.g. `d2a-site`). Give it only what it needs: a custom role with the
+   `insert` action on `d2a.enquiries`, or at most **Read and write to any
+   database**. Don't use an admin user.
+3. **Network Access → Add IP address → Allow access from anywhere**
+   (`0.0.0.0/0`). Cloudflare's servers have no fixed addresses, so this is
+   needed; the password user from step 2 is what keeps it safe.
+4. **Connect → Drivers** → copy the connection string
+   (`mongodb+srv://d2a-site:<password>@…`) with the password filled in.
+   This is `MONGODB_URI`.
+
+### Apps Script, once
 
 1. Create a Google Sheet (e.g. "d2a enquiries") with the Google account that
    should send the emails.
@@ -59,20 +91,40 @@ Set it up once:
    access: **Anyone**. Deploy, then allow the permissions it asks for (Sheets
    and sending email).
 4. Copy the **Web app URL** (ends in `/exec`). Open it in a browser: it should
-   say "d2a Studio form endpoint is live."
-5. Put the URL in `NEXT_PUBLIC_FORM_ENDPOINT`: in `.env.local` for local work,
-   and in Cloudflare Pages → Settings → Environment variables for the live
-   site. It's baked in at build time, so rebuild / redeploy after changing it.
-6. Send a test from `/concept` and check the Sheet and the inbox.
+   say "d2a Studio form endpoint is live." This is `APPS_SCRIPT_URL`.
 
 Changing the script later: edit it, then **Deploy → Manage deployments →**
 edit the existing deployment → **Version: New version**. That keeps the same
 URL. ("New deployment" would give a new URL.)
 
-If you add or rename a form field, change it in both the form component
+### Secrets
+
+In Cloudflare Pages → the project → **Settings → Variables and Secrets**
+(Production), add as type **Secret**:
+
+- `MONGODB_URI`: the Atlas connection string
+- `APPS_SCRIPT_URL`: the Apps Script `/exec` URL
+- optional `MONGODB_DB`: the database name, if not `d2a`
+
+Then redeploy (**Deployments → Retry deployment**). The runtime flags the
+MongoDB driver needs (`nodejs_compat`) are in `wrangler.toml`.
+
+### Trying it locally
+
+`npm run dev` has no function, so the forms show their error there. To run
+the real thing:
+
+1. Put the secrets in `.dev.vars` (git-ignored), one `NAME=value` per line.
+   Use a test database (`MONGODB_DB=d2a_test`) so test entries stay apart.
+2. `npm run build`, then `npx wrangler pages dev out`, and open the URL it
+   prints.
+
+### Adding or renaming a field
+
+Change it in all three places: the form component
 (`components/concept/ConceptForm.tsx`, `components/creators/CreatorForm.tsx`
-or `components/contact/ContactForm.tsx`)
-and `FORMS` at the top of the script.
+or `components/contact/ContactForm.tsx`), `FORMS` in `lib/forms.ts` (which the
+function checks against), and `FORMS` at the top of the Apps Script.
 
 ## Deploy
 
@@ -87,18 +139,20 @@ First time:
    Git** → pick `studio_brand`.
 3. Framework preset: **None**. Build command: `npm run build`. Build output
    directory: `out`. Node comes from `.node-version` (22).
-4. **Environment variables (Production)**: `NEXT_PUBLIC_FORM_ENDPOINT` = the
-   Apps Script web-app URL (see "Forms"). It's baked in at build time.
+4. **Variables and Secrets (Production)**: add the form secrets
+   `MONGODB_URI` and `APPS_SCRIPT_URL` (see "Forms → Secrets"). Leave
+   `NEXT_PUBLIC_FORM_ENDPOINT` unset: the forms post to the function.
 5. Save and deploy. Open the `*.pages.dev` URL and check it.
 6. **Custom domains → Set up a custom domain** → `d2astudio.in`, then
    `www.d2astudio.in`. If the domain's DNS is already on Cloudflare this is
    one click; otherwise follow the records it shows at your registrar. Add a
    redirect from `www` to the bare domain (Rules → Redirect Rules) so there's
    one address.
-7. On the live site: send a test from /concept, /creators and /contact (a row should
-   appear in the Sheet and an email at business@d2astudio.in), open
+7. On the live site: send a test from /concept, /creators and /contact (each
+   should appear in MongoDB's `enquiries` collection and as a row in the
+   Sheet, with an email at business@d2astudio.in), open
    `/aboutus` and `/projects/x` (should redirect), and check the link preview
    by pasting the URL into WhatsApp.
 
-After that, every push to `main` redeploys. Changing the environment variable
+After that, every push to `main` redeploys. Changing a variable or secret
 needs a new deploy (**Deployments → Retry deployment**).

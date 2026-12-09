@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Cloudflare (wrangler pages dev): local secrets and state
+.dev.vars*
+.wrangler/

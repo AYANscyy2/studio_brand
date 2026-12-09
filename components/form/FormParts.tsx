@@ -4,14 +4,14 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { Reveal } from "@/components/motion";
 import { contact } from "@/content/site";
-import { HONEYPOT_NAME } from "./useFormSubmit";
+import { HONEYPOT_NAME } from "@/lib/forms";
 
 const linkClass =
   "font-semibold text-wine underline decoration-wine/40 underline-offset-4 transition-colors duration-300 hover:decoration-wine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 /**
  * A field people never see and bots fill in. Off-screen rather than
- * display:none, which some bots skip. The Apps Script drops anything with it.
+ * display:none, which some bots skip. The server drops anything with it.
  */
 export function Honeypot() {
   return (
@@ -79,7 +79,7 @@ export function FormSent({ title, children }: { title: string; children: ReactNo
   );
 }
 
-/** Shown above the submit button when sending fails (or no endpoint is set yet). */
+/** Shown above the submit button when sending fails. */
 export function FormError() {
   return (
     <div role="alert" className="flex items-start gap-3 rounded-2xl border border-error p-4 md:p-5">

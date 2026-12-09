@@ -2,16 +2,15 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ScrollTrigger } from "@/components/motion/gsap";
+import { HONEYPOT_NAME } from "@/lib/forms";
 
 /**
- * The Google Apps Script web app both forms post to (scripts/apps-script.gs).
- * Inlined at build time; empty until it's deployed, and then the forms show
- * their error state with the WhatsApp and email fallbacks.
+ * Where the forms post: the Cloudflare Pages Function (functions/api/submit.ts),
+ * which saves to MongoDB and passes the entry on to the Apps Script for the
+ * Sheet and the email. NEXT_PUBLIC_FORM_ENDPOINT (inlined at build time)
+ * overrides it, e.g. with the Apps Script URL on a host without the function.
  */
-export const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT ?? "";
-
-/** The hidden field bots fill in and people never see (see <Honeypot>). */
-export const HONEYPOT_NAME = "website";
+export const FORM_ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT || "/api/submit";
 
 export type FormStatus = "idle" | "sending" | "sent" | "error";
 export type FormErrors = Record<string, string>;
@@ -62,10 +61,10 @@ function validate(form: HTMLFormElement): { errors: FormErrors; first?: Field } 
 }
 
 /**
- * Validation, sending and status for a form that posts to the Apps Script.
+ * Validation, sending and status for a form that posts to FORM_ENDPOINT.
  *
  * The rules are the fields' own HTML attributes. Without JS the browser
- * checks them and posts the form itself (when FORM_ENDPOINT is set); with JS
+ * checks them and posts the form itself; with JS
  * we turn the browser's bubbles off, show our own messages under each field,
  * and send with fetch.
  */
@@ -121,15 +120,11 @@ export function useFormSubmit() {
       return;
     }
 
-    if (!FORM_ENDPOINT) {
-      setStatus("error");
-      return;
-    }
-
     setStatus("sending");
     data.set("format", "json");
     try {
-      // URL-encoded body = a "simple" request: no CORS preflight, which Apps Script can't answer.
+      // URL-encoded body = a "simple" request: no CORS preflight, which Apps Script
+      // can't answer (it matters only when FORM_ENDPOINT is the script itself).
       const res = await fetch(FORM_ENDPOINT, { method: "POST", body: data });
       const json: unknown = await res.json();
       const ok = res.ok && typeof json === "object" && json !== null && "ok" in json && json.ok === true;
@@ -144,7 +139,8 @@ export function useFormSubmit() {
     ref: formRef,
     onSubmit,
     onInput,
-    ...(FORM_ENDPOINT ? { action: FORM_ENDPOINT, method: "post" } : {}),
+    action: FORM_ENDPOINT,
+    method: "post",
     "aria-busy": status === "sending" || undefined,
   };
 

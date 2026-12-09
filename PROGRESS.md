@@ -261,7 +261,7 @@ Notes from Phase 5:
 - [x] Deploy prep: `public/_headers`, `.node-version`, step-by-step deploy
       in README → "Deploy"
 - [ ] **Ayan:** deploy to Cloudflare Pages (`out/`), connect d2astudio.in,
-      set `NEXT_PUBLIC_FORM_ENDPOINT`, send a test form (README → "Deploy",
+      add the form secrets (`MONGODB_URI`, `APPS_SCRIPT_URL`), send a test form (README → "Deploy",
       step 7 is the launch check). Live on **Vercel** since 2026-12-08; the
       launch check found 4 problems (see "Launch fixes" in Needs from Ayan)
 
@@ -472,8 +472,13 @@ Notes from Phase 7 (for later work):
      the primary domain and set `www` to redirect to it (canonicals, sitemap
      and OG URLs all use the bare domain). If `www` still errors, refresh
      its certificate there.
-  2. **Forms can't send:** the build has no `NEXT_PUBLIC_FORM_ENDPOINT`.
-     Add it in Vercel → Environment Variables (Production), then redeploy.
+  2. **Forms can't send:** the live build has no form endpoint. Since
+     2026-12-09 the forms post to a Cloudflare Pages Function
+     (`/api/submit`), which doesn't run on Vercel, so this is fixed by moving
+     to Cloudflare Pages. To get forms working on Vercel meanwhile: set
+     `NEXT_PUBLIC_FORM_ENDPOINT` to the Apps Script URL in Vercel →
+     Environment Variables (Production) and redeploy (Sheet + email only, no
+     MongoDB).
   3. **Old URLs 404 and the security headers are missing:** Vercel ignores
      `public/_redirects` and `public/_headers`. Either move to Cloudflare
      Pages (the plan), or stay on Vercel and Claude adds a `vercel.json`.
@@ -484,7 +489,7 @@ Notes from Phase 7 (for later work):
 
 - [ ] **Launch:** push `main` (`git push`; it's 11 commits ahead of GitHub),
       then follow README → "Deploy": connect Cloudflare Pages, add
-      `NEXT_PUBLIC_FORM_ENDPOINT`, connect d2astudio.in (+ `www` redirect), and
+      the form secrets (`MONGODB_URI`, `APPS_SCRIPT_URL`), connect d2astudio.in (+ `www` redirect), and
       do the launch check in step 7 (test form, old-URL redirects, WhatsApp
       link preview)
 - [ ] Try the live site on a real iPhone (Safari: the hero, problem and final
@@ -530,11 +535,13 @@ Notes from Phase 7 (for later work):
       writing" and "Already have [a domain]? We use it"), the hero intro, the
       form's "Smaller than that? Send your handle anyway" and success
       message, and the new "Creator packages" clause in /terms
-- [ ] Deploy the form script (README → "Forms"), set
-      `NEXT_PUBLIC_FORM_ENDPOINT` (`.env.local` + Cloudflare Pages) and send a
-      test from /concept. Until then both forms show the error with WhatsApp
-      and email links. (Without JS and without the URL, the forms can't send
-      at all.)
+- [ ] **Forms (MongoDB + Apps Script), README → "Forms":** create the Atlas
+      cluster, a site-only database user (insert on `d2a.enquiries`) and
+      Network Access `0.0.0.0/0`; deploy the Apps Script (new version, so the
+      creator form saves too); add `MONGODB_URI` and `APPS_SCRIPT_URL` as
+      Secrets in Cloudflare Pages; redeploy; send a test from /concept,
+      /creators and /contact and check MongoDB, the Sheet and the inbox.
+      Until then the forms show the error with WhatsApp and email links.
 - [ ] Review the Phase 4 copy (all new, written by Claude): `comparison.note`
       and `pricingNotes` in `content/site.ts` ("we agree what Signature
       includes with you", "no markup", "you own your domain, store and
@@ -673,8 +680,21 @@ Notes from Phase 7 (for later work):
   scroll; on phones too, and on every `PageHero`. Claude's call: CSS sticky
   (not a GSAP pin, so it's cheap on phones and fine with the "no pinning on
   mobile" rule's intent), and no blur anywhere (it made scrolling choppy).
+- 2026-12-09: Ayan: save form entries in MongoDB. The forms post to one
+  Cloudflare Pages Function (`functions/api/submit.ts`), which saves to
+  MongoDB Atlas and forwards to the Apps Script (Sheet + email); "sent" if
+  either kept it. Pages stay a static export; this replaces "Forms → Apps
+  Script" (2026-12-06). One connection per entry, as Cloudflare's guide does
+  (no Durable Object: form volume is tiny).
 
 ## Session log
+- 2026-12-09 · Forms → MongoDB. Checked all three forms first: the code worked; the live (Vercel) build has no
+  endpoint, so every form shows the error. Added `functions/api/submit.ts` (Pages Function: checks fields against
+  the new `lib/forms.ts`, saves to MongoDB, forwards to the Apps Script), `wrangler.toml` (`nodejs_compat`),
+  `mongodb` ^7.10.0. Forms post to `/api/submit` by default (`NEXT_PUBLIC_FORM_ENDPOINT` still overrides).
+  Tested on workerd (`wrangler pages dev`) with a local MongoDB and a mock Apps Script: 49 browser checks across
+  /concept, /creators, /contact at 390/1440 pass; either store down → still sent, both down → error box.
+  Not yet tried against real Atlas (`mongodb+srv`) or the real Apps Script. Lint + build pass.
 - 2026-12-08 · Phone lag: hero fog is fade-only under 768px (no scale/smoke), no backdrop-blur on video buttons, marquee pauses off screen, phone video cuts re-encoded 1080×1920 → 720×1280.
 - 2026-12-08 · /concept hero video (Ayan's loop: particles swirl into a glowing orb; wide + phone cuts, 16s).
   webm, mp4 (H.264, from Ayan's `d2a-concept-hero-video.zip`) and webp poster copied as-is to `public/video/`;
