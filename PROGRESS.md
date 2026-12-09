@@ -695,6 +695,9 @@ Notes from Phase 7 (for later work):
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-09 · Hero handle box says what it's for: the Instagram icon and "Your Instagram handle" (`heroLead.fieldLabel`)
+  inside the box, at every width, visible while typing; it's the field's label. "See your brand as a store — free"
+  is now a tagline (still screen-reader only at xl). `InstagramIcon` moved out of ContactTiles to share. 40 hero checks pass.
 - 2026-12-09 · Hero handle box on the right from xl (Ayan: like the old buttons). Grid: paragraph + creator line
   left, box right, bottom-aligned. To keep it clear of the video's captions ("02 A real bag"): the creator line
   moves left at xl, the box's label is screen-reader only at xl (visible below xl), and the video crops from the

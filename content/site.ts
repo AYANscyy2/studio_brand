@@ -483,6 +483,8 @@ export const freeConcept = {
  */
 export const heroLead = {
   label: "See your brand as a store — free",
+  /** Inside the box, with the Instagram icon: says what to type, even while typing. */
+  fieldLabel: "Your Instagram handle",
   placeholder: "yourbrand",
   button: "Get my free concept",
   /** Around the live domain preview: "We’ll design yourbrand.in as a homepage…" */

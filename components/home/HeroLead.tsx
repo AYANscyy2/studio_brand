@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
+import { InstagramIcon } from "@/components/InstagramIcon";
 import { Honeypot } from "@/components/form/FormParts";
 import { FORM_ENDPOINT } from "@/components/form/useFormSubmit";
 import { heroLead } from "@/content/site";
@@ -91,52 +92,61 @@ export function HeroLead() {
       className="flex w-full flex-col gap-4"
     >
       <Honeypot />
-      {/* Screen-reader only from xl: there the box sits on the right, and this line
-          would run into the video's captions ("02 A real bag"), which play just above. */}
-      <label
+      {/* The offer, above the box. Screen-reader only from xl: there the box sits on the
+          right, and this line would run into the video's captions ("02 A real bag"). */}
+      <p
         id={labelId}
-        htmlFor={`${id}-input`}
         className="text-xs font-semibold tracking-[0.2em] text-ivory/80 uppercase xl:sr-only"
       >
         {heroLead.label}
-      </label>
+      </p>
 
       {/* Phones: the box, then a full-width button. sm+: the button sits inside one pill. */}
       <div
         className={
-          "flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:border sm:bg-ivory/[0.04] sm:p-2 sm:pl-6 " +
+          "flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:border sm:bg-ivory/[0.04] sm:p-2 sm:pl-5 " +
           "transition-[border-color,outline-color] duration-300 ease-kinetic sm:has-[input:focus-visible]:outline-2 sm:has-[input:focus-visible]:outline-offset-2 sm:has-[input:focus-visible]:outline-wine-light " +
           (error ? "sm:border-wine-light" : "sm:border-ivory/25 sm:hover:border-ivory/50")
         }
       >
+        {/* What to type, always visible (the placeholder goes once they type): the
+            Instagram icon and "Your Instagram handle" above "@ yourbrand". */}
         <div
           className={
-            "flex h-14 min-w-0 items-center gap-1.5 rounded-full border bg-ivory/[0.04] px-5 sm:flex-1 sm:border-0 sm:bg-transparent sm:px-0 " +
+            "flex h-14 min-w-0 items-center gap-3 rounded-full border bg-ivory/[0.04] px-5 sm:flex-1 sm:border-0 sm:bg-transparent sm:px-0 " +
             "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-wine-light sm:has-[input:focus-visible]:outline-none " +
             (error ? "border-wine-light" : "border-ivory/25")
           }
         >
-          <span aria-hidden="true" className="text-lg text-ivory/60">
-            @
-          </span>
-          <input
-            id={`${id}-input`}
-            name="instagram"
-            required
-            pattern={INSTAGRAM_PATTERN}
-            maxLength={31}
-            placeholder={heroLead.placeholder}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${errorId} ${noteId}` : noteId}
-            onInput={onInput}
-            // 18px text: no zoom on iOS. Placeholder ivory/55 is 5.9:1 on ink.
-            className="h-full min-w-0 flex-1 bg-transparent text-lg text-ivory outline-none placeholder:text-ivory/55"
-          />
+          <InstagramIcon className="size-5 shrink-0 text-ivory/70" />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <label htmlFor={`${id}-input`} className="text-xs leading-4 font-semibold text-ivory/70">
+              {heroLead.fieldLabel}
+            </label>
+            <div className="flex min-w-0 items-center gap-1">
+              <span aria-hidden="true" className="text-lg leading-6 text-ivory/60">
+                @
+              </span>
+              <input
+                id={`${id}-input`}
+                name="instagram"
+                required
+                pattern={INSTAGRAM_PATTERN}
+                maxLength={31}
+                placeholder={heroLead.placeholder}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="go"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${errorId} ${noteId}` : noteId}
+                onInput={onInput}
+                // 18px text: no zoom on iOS. Placeholder ivory/55 is 5.9:1 on ink.
+                className="h-6 min-w-0 flex-1 bg-transparent text-lg leading-6 text-ivory outline-none placeholder:text-ivory/55"
+              />
+            </div>
+          </div>
         </div>
         <Button type="submit" tone="ivory" className="h-14 w-full px-7 text-base sm:w-auto">
           {heroLead.button}
