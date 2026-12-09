@@ -62,25 +62,33 @@ export function Hero() {
                 </span>
               </RevealText>
 
-              {/* One column at every width: on the right, the handle box would sit on the
-                  video and its captions ("02 A real bag"). */}
-              <div className="flex flex-col gap-8">
+              {/* Below xl, one column: paragraph, handle box, creator line. From xl, a grid:
+                  paragraph and creator line on the left, the box on the right, all
+                  bottom-aligned (as the buttons were). The creator line moves left so the
+                  box stays below the video's captions ("02 A real bag"). */}
+              <div className="grid gap-8 xl:grid-cols-[32rem_minmax(0,36rem)] xl:grid-rows-[1fr_auto] xl:items-end xl:justify-between xl:gap-x-16 xl:gap-y-5">
                 <RevealText
                   as="p"
                   split="lines"
                   {...HERO_PRESET.intro}
-                  className="max-w-[34rem] text-lg text-ivory/75 md:text-xl"
+                  className="max-w-[34rem] text-lg text-ivory/75 md:text-xl xl:col-start-1 xl:row-start-1"
                 >
                   {studio.description}
                 </RevealText>
 
                 <Reveal
                   {...HERO_PRESET.actions}
-                  className="flex w-full max-w-[36rem] min-w-0 flex-col items-start gap-5"
+                  className="w-full max-w-[36rem] min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1"
                 >
                   {/* The brand's handle: saved as a lead, then the rest on /concept. */}
                   <HeroLead />
-                  {/* The one way into the creators lane from here: a quiet line, not a third button. */}
+                </Reveal>
+
+                {/* The one way into the creators lane from here: a quiet line, not a third button. */}
+                <Reveal
+                  {...HERO_PRESET.actions}
+                  className="-mt-3 xl:col-start-1 xl:row-start-2 xl:mt-0"
+                >
                   <p className="text-[15px] text-ivory/75">
                     {creatorTeaser.lead}{" "}
                     <Link
@@ -107,7 +115,9 @@ export function Hero() {
           priority
           steps={HERO_PRESET.video}
           className="absolute inset-0"
-          objectClassName="object-right portrait:object-top"
+          // Bottom: on screens wider than 16:9 the crop comes off the top, which keeps
+          // the video's captions up, clear of the handle box (e.g. 1366×768).
+          objectClassName="object-right-bottom portrait:object-top"
           overlayClassName="bg-linear-to-r from-ink/85 via-ink/35 via-45% to-transparent to-70% portrait:bg-linear-to-t portrait:from-ink portrait:from-35% portrait:via-ink/60 portrait:via-55% portrait:to-transparent portrait:to-80%"
           controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
         />

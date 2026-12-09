@@ -91,10 +91,12 @@ export function HeroLead() {
       className="flex w-full flex-col gap-4"
     >
       <Honeypot />
+      {/* Screen-reader only from xl: there the box sits on the right, and this line
+          would run into the video's captions ("02 A real bag"), which play just above. */}
       <label
         id={labelId}
         htmlFor={`${id}-input`}
-        className="text-xs font-semibold tracking-[0.2em] text-ivory/80 uppercase"
+        className="text-xs font-semibold tracking-[0.2em] text-ivory/80 uppercase xl:sr-only"
       >
         {heroLead.label}
       </label>

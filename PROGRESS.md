@@ -695,6 +695,11 @@ Notes from Phase 7 (for later work):
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-09 · Hero handle box on the right from xl (Ayan: like the old buttons). Grid: paragraph + creator line
+  left, box right, bottom-aligned. To keep it clear of the video's captions ("02 A real bag"): the creator line
+  moves left at xl, the box's label is screen-reader only at xl (visible below xl), and the video crops from the
+  top (`object-right-bottom`) on screens wider than 16:9. Checked caption frames at 1280×800, 1366×768,
+  1536×864, 1600×760, 1868×990, 1920×1080: no overlap. 40 hero checks pass; lint + build pass.
 - 2026-12-09 · Home hero handle box (Ayan's mockup): `HeroLead` replaces the two hero buttons. Pressing "Get my
   free concept" saves the handle as a `quick` entry (sendBeacon → `/api/submit`; once per handle per visit) and opens
   `/concept?instagram=…`, which fills the handle in. Live domain preview ("bombay.creamery" → bombaycreamery.in).
