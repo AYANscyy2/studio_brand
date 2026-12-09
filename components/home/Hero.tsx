@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
+import { HeroLead } from "@/components/home/HeroLead";
 import {
   HERO_PRESET,
   LoopVideo,
@@ -10,12 +10,12 @@ import {
   RevealText,
   ScrollFog,
 } from "@/components/motion";
-import { creatorTeaser, nav, studio } from "@/content/site";
+import { creatorTeaser, studio } from "@/content/site";
 import { videos } from "@/content/videos";
 
 // Same timeline as the old hero (HERO_PRESET, shared with PageHero): the label
 // at the top fades in, heading words rise, then the paragraph lines and the
-// buttons overlap in. Behind it, the spark loop: wide cut on the right in
+// handle box (<HeroLead>) overlap in. Behind it, the spark loop: wide cut on the right in
 // landscape, tall cut above the text in portrait. It is on the same timeline
 // and starts with the text: it fades up from ink and settles as the words rise.
 // On scroll, <ScrollFog> holds it in place and sinks it into fog as the page covers it.
@@ -46,7 +46,9 @@ export function Hero() {
                 id="hero-title"
                 split="words"
                 {...HERO_PRESET.heading}
-                className="text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em]"
+                // 9vw from lg, where the side padding grows: at 10.5vw "turned into a
+                // store." broke onto a third line between ~1024 and ~1240px.
+                className="text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em] lg:text-[clamp(2.5rem,9vw,7rem)]"
               >
                 Your Instagram, <br className="hidden md:block" />
                 turned into a{" "}
@@ -60,33 +62,26 @@ export function Hero() {
                 </span>
               </RevealText>
 
-              <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
+              {/* One column at every width: on the right, the handle box would sit on the
+                  video and its captions ("02 A real bag"). */}
+              <div className="flex flex-col gap-8">
                 <RevealText
                   as="p"
                   split="lines"
                   {...HERO_PRESET.intro}
-                  // A fixed flex basis: with "auto", the split lines would set the
-                  // width, the row would shrink it, and the lines would wrap again.
-                  className="max-w-[34rem] text-lg text-ivory/75 md:basis-[34rem] md:text-xl"
+                  className="max-w-[34rem] text-lg text-ivory/75 md:text-xl"
                 >
                   {studio.description}
                 </RevealText>
 
                 <Reveal
                   {...HERO_PRESET.actions}
-                  className="flex flex-col items-start gap-5"
+                  className="flex w-full max-w-[36rem] min-w-0 flex-col items-start gap-5"
                 >
-                  <div className="flex flex-wrap gap-3">
-                    <Button href={nav.cta.href} tone="ivory">
-                      {nav.cta.label}
-                    </Button>
-                    <Button href="/work" variant="secondary" tone="ivory">
-                      See our work
-                    </Button>
-                  </div>
+                  {/* The brand's handle: saved as a lead, then the rest on /concept. */}
+                  <HeroLead />
                   {/* The one way into the creators lane from here: a quiet line, not a third button. */}
-                  {/* nowrap: at 768 the column is a pixel narrower than the line. */}
-                  <p className="text-[15px] whitespace-nowrap text-ivory/75">
+                  <p className="text-[15px] text-ivory/75">
                     {creatorTeaser.lead}{" "}
                     <Link
                       href={creatorTeaser.href}

@@ -1,8 +1,9 @@
 /**
- * The site's three forms and their fields, for the server side
+ * The site's forms and their fields, for the server side
  * (functions/api/submit.ts). Keep in step with the `name`s in
  * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx,
- * components/contact/ContactForm.tsx, and `FORMS` in scripts/apps-script.gs.
+ * components/contact/ContactForm.tsx, components/home/HeroLead.tsx, and
+ * `FORMS` in scripts/apps-script.gs.
  */
 
 /** The hidden field bots fill in and people never see (see <Honeypot>). */
@@ -10,6 +11,19 @@ export const HONEYPOT_NAME = "website";
 
 /** Longest value kept from any field (same as MAX_LENGTH in the Apps Script). */
 export const MAX_LENGTH = 2000;
+
+/** An Instagram handle, "@" optional: the `pattern` of the handle fields. */
+export const INSTAGRAM_PATTERN = "@?[A-Za-z0-9._]{1,30}";
+
+/** "@bombay.creamery " → "bombay.creamery" */
+export function cleanHandle(value: string): string {
+  return value.trim().replace(/^@+/, "");
+}
+
+/** A cleaned handle that fits INSTAGRAM_PATTERN, e.g. from a link's ?instagram=. */
+export function isHandle(value: string): boolean {
+  return /^[A-Za-z0-9._]{1,30}$/.test(value);
+}
 
 export type FieldDef = {
   /** Must have a value, as the form's own `required` says. */
@@ -46,6 +60,10 @@ export const FORMS = {
     name: { required: true },
     reply: { required: true },
     message: { required: true },
+  },
+  /** The home hero's handle box: saved on the button press, before /concept. */
+  quick: {
+    instagram: { required: true },
   },
 } satisfies Record<string, Record<string, FieldDef>>;
 

@@ -1,8 +1,9 @@
 /**
  * d2a Studio: form endpoint (Google Apps Script web app).
  *
- * Receives the /concept, /creators and /contact forms from d2astudio.in, adds a row to
- * this spreadsheet (one tab per form) and emails the details to the studio.
+ * Receives the /concept, /creators and /contact forms and the home page's
+ * handle box from d2astudio.in, adds a row to this spreadsheet (one tab per
+ * form) and emails the details to the studio.
  * Setup steps are in the README ("Forms").
  *
  * Entries normally arrive from the site's Cloudflare function
@@ -25,7 +26,7 @@ const MAX_LENGTH = 2000;
 /**
  * Fields per form, in column order. Keep these in step with the `name`s in
  * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx,
- * components/contact/ContactForm.tsx and lib/forms.ts. A field sent more than once (ticked
+ * components/contact/ContactForm.tsx, components/home/HeroLead.tsx and lib/forms.ts. A field sent more than once (ticked
  * checkboxes) is saved as one cell, "a, b".
  */
 const FORMS = {
@@ -68,6 +69,13 @@ const FORMS = {
       ["reply", "Email or WhatsApp"],
       ["message", "Message"],
     ],
+  },
+  // The home page's handle box: just the handle. They're then asked for the
+  // rest on /concept, so the same brand may also arrive as a "concept" entry.
+  quick: {
+    sheet: "Quick",
+    subject: (v) => `New handle from the home page: @${v.instagram}`,
+    fields: [["instagram", "Instagram"]],
   },
 };
 

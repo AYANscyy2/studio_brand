@@ -46,16 +46,25 @@ Use npm only (`package-lock.json`).
 
 ## Forms
 
-The free concept forms (`/concept` for brands, `/creators` for creators) and
-the contact form (`/contact`) post to `/api/submit`, a Cloudflare Pages
+The free concept forms (`/concept` for brands, `/creators` for creators),
+the contact form (`/contact`) and the home hero's handle box post to
+`/api/submit`, a Cloudflare Pages
 Function (`functions/api/submit.ts`). It checks the entry, then at the same
 time:
 
 - saves it to **MongoDB** (database `d2a`, collection `enquiries`, one
-  document per entry with a `form` field: `concept`, `creator` or `contact`), and
+  document per entry with a `form` field: `concept`, `creator`, `contact` or
+  `quick`), and
 - passes it on to the **Google Apps Script** web app, which adds a row to a
-  Google Sheet (a "Concept", "Creators" and "Contact" tab) and emails the
-  details to business@d2astudio.in.
+  Google Sheet (a "Concept", "Creators", "Contact" and "Quick" tab) and
+  emails the details to business@d2astudio.in.
+
+**The home hero's handle box** (`components/home/HeroLead.tsx`) asks only for
+the brand's Instagram handle. Pressing the button saves it as a `quick` entry
+(once per handle per visit) and opens `/concept?instagram=…` with the handle
+filled in, for the rest. So a brand that finishes /concept arrives twice: a
+`quick` entry, then a `concept` one. A `quick` entry alone means they stopped
+after the handle: DM them on Instagram.
 
 The visitor sees "sent" if either one kept the entry. If both fail, the form
 shows an error with the WhatsApp and email links. Failures are logged in

@@ -535,10 +535,14 @@ Notes from Phase 7 (for later work):
       writing" and "Already have [a domain]? We use it"), the hero intro, the
       form's "Smaller than that? Send your handle anyway" and success
       message, and the new "Creator packages" clause in /terms
+- [ ] Review the home hero handle box copy (`heroLead` in `content/site.ts`,
+      `TODO(ayan)`): label, button, and the note "We’ll design yourbrand.in
+      as a homepage and DM you on Instagram. No advance, no card." ("and DM
+      you on Instagram" was added so people know what sending does)
 - [ ] **Forms (MongoDB + Apps Script), README → "Forms":** create the Atlas
       cluster, a site-only database user (insert on `d2a.enquiries`) and
       Network Access `0.0.0.0/0`; deploy the Apps Script (new version, so the
-      creator form saves too); add `MONGODB_URI` and `APPS_SCRIPT_URL` as
+      creator form and the home page's handle box save too); add `MONGODB_URI` and `APPS_SCRIPT_URL` as
       Secrets in Cloudflare Pages; redeploy; send a test from /concept,
       /creators and /contact and check MongoDB, the Sheet and the inbox.
       Until then the forms show the error with WhatsApp and email links.
@@ -686,8 +690,19 @@ Notes from Phase 7 (for later work):
   either kept it. Pages stay a static export; this replaces "Forms → Apps
   Script" (2026-12-06). One connection per entry, as Cloudflare's guide does
   (no Durable Object: form volume is tiny).
+- 2026-12-09: Ayan: the home hero asks for the brand's Instagram handle
+  (one field) instead of two buttons, to collect leads. Saved only when the
+  button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-09 · Home hero handle box (Ayan's mockup): `HeroLead` replaces the two hero buttons. Pressing "Get my
+  free concept" saves the handle as a `quick` entry (sendBeacon → `/api/submit`; once per handle per visit) and opens
+  `/concept?instagram=…`, which fills the handle in. Live domain preview ("bombay.creamery" → bombaycreamery.in).
+  Without JS: plain GET to /concept. New `quick` form in `lib/forms.ts` + the Apps Script ("Quick" tab); copy in
+  `heroLead` (`content/site.ts`). The box sits under the paragraph at every width: beside it (xl), it collided with
+  the video's captions. Hero heading is 9vw from lg (it broke onto 3 lines at ~1024–1240px). Tested on workerd +
+  local MongoDB: 40 hero checks (360–1920px; button on the first screen at all 9 sizes incl. 1024×768, no
+  sideways scroll) + the 49 form checks pass. Lint + build pass.
 - 2026-12-09 · Forms → MongoDB. Checked all three forms first: the code worked; the live (Vercel) build has no
   endpoint, so every form shows the error. Added `functions/api/submit.ts` (Pages Function: checks fields against
   the new `lib/forms.ts`, saves to MongoDB, forwards to the Apps Script), `wrangler.toml` (`nodejs_compat`),

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { FormError, FormGroup as Group, FormSent, Honeypot } from "@/components/form/FormParts";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { freeConcept, niches, priceRanges } from "@/content/site";
+import { cleanHandle, isHandle } from "@/lib/forms";
 import { ConceptPreview, EMPTY_PREVIEW, type PreviewValues } from "./ConceptPreview";
 
 /** The niche option that opens a "What do you sell?" field. */
@@ -37,6 +38,19 @@ function readPreview(form: HTMLFormElement): PreviewValues {
 export function ConceptForm() {
   const { formProps, status, errors } = useFormSubmit();
   const [preview, setPreview] = useState<PreviewValues>(EMPTY_PREVIEW);
+
+  // From the home page's handle box (/concept?instagram=…): fill the handle in.
+  // Read here, not with useSearchParams, which would need a Suspense boundary
+  // in the static export.
+  useEffect(() => {
+    const handle = cleanHandle(new URLSearchParams(window.location.search).get("instagram") ?? "");
+    if (!isHandle(handle)) return;
+    const input = document.querySelector<HTMLInputElement>('form input[name="instagram"]');
+    if (!input?.form || input.value) return;
+    input.value = handle;
+    // As if typed: the form's onInput updates the preview card.
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  }, []);
 
   if (status === "sent") {
     return (

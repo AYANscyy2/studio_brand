@@ -475,6 +475,24 @@ export const freeConcept = {
   noObligation: "Free: no advance, no card. Like it? We build it. If not, you owe nothing.",
 } as const;
 
+/**
+ * The home hero's handle box. Pressing the button saves the handle (a
+ * "quick" lead) and opens /concept with it filled in for the rest.
+ * TODO(ayan): review this copy (from Ayan's mockup; "and DM you on Instagram"
+ * added so people know what sending their handle does).
+ */
+export const heroLead = {
+  label: "See your brand as a store — free",
+  placeholder: "yourbrand",
+  button: "Get my free concept",
+  /** Around the live domain preview: "We’ll design yourbrand.in as a homepage…" */
+  noteBefore: "We’ll design",
+  noteAfter: "as a homepage and DM you on Instagram. No advance, no card.",
+  missing: "Please add your brand’s Instagram handle.",
+  invalid: "Use only letters, numbers, full stops and underscores.",
+  workLink: { label: "See our work", href: "/work" },
+} as const;
+
 export type AboutPhoto = { src: string; width: number; height: number; alt: string };
 
 /** A video file with its real pixel size (sets the frame, so nothing jumps). */
