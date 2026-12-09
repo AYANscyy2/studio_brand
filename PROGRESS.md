@@ -695,6 +695,11 @@ Notes from Phase 7 (for later work):
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-09 · Hero handle box on phones. Heading is 9.4vw below md, so "turned into a store." stays on one line
+  (it took a third line below ~410px): the box and button now fit the first screen from 360×640 and 375×667 (iPhone
+  SE) up; only 320×568 still needs a short scroll. The floating WhatsApp button fades away while the box is showing
+  (on screen and not yet covered by the sections sliding over the hero; `<html data-hero-lead>`), where it covered
+  the box's button, and returns once it's covered. Checked 320–768px; 40 hero checks + 11 WhatsApp checks pass.
 - 2026-12-09 · Hero handle box says what it's for: the Instagram icon and "Your Instagram handle" (`heroLead.fieldLabel`)
   inside the box, at every width, visible while typing; it's the field's label. "See your brand as a store — free"
   is now a tagline (still screen-reader only at xl). `InstagramIcon` moved out of ContactTiles to share. 40 hero checks pass.

@@ -1,7 +1,11 @@
 import { Reveal } from "@/components/motion";
 import { contact } from "@/content/site";
 
-/** Floating WhatsApp chat button. Mobile only; desktop has it in the footer. */
+/**
+ * Floating WhatsApp chat button. Mobile only; desktop has it in the footer.
+ * Fades away while the home hero's handle box is on screen (<html
+ * data-hero-lead>, set by HeroLead), where it would cover the box's button.
+ */
 export function WhatsAppButton() {
   return (
     <Reveal
@@ -15,7 +19,7 @@ export function WhatsAppButton() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="grid size-14 place-items-center rounded-full bg-wine text-ivory shadow-[0_10px_30px_-8px_rgba(14,14,14,0.45)] transition-[background-color,scale] duration-500 ease-kinetic hover:bg-wine-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink"
+        className="grid size-14 place-items-center rounded-full bg-wine text-ivory shadow-[0_10px_30px_-8px_rgba(14,14,14,0.45)] transition-[background-color,scale,opacity,visibility] duration-500 ease-kinetic hover:bg-wine-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink [:root[data-hero-lead]_&]:invisible [:root[data-hero-lead]_&]:scale-75 [:root[data-hero-lead]_&]:opacity-0"
       >
         <WhatsAppIcon className="size-7" />
       </a>

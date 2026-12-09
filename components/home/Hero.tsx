@@ -46,9 +46,11 @@ export function Hero() {
                 id="hero-title"
                 split="words"
                 {...HERO_PRESET.heading}
-                // 9vw from lg, where the side padding grows: at 10.5vw "turned into a
-                // store." broke onto a third line between ~1024 and ~1240px.
-                className="text-[clamp(2.5rem,10.5vw,7rem)] leading-[1] font-semibold tracking-[-0.04em] lg:text-[clamp(2.5rem,9vw,7rem)]"
+                // Sized so "turned into a store." stays on one line: 9.4vw on phones (at
+                // 10.5vw "store." took a third line below ~410px, pushing the handle box
+                // off short screens), 10.5vw on tablets, 9vw from lg, where the side
+                // padding grows.
+                className="text-[clamp(2rem,9.4vw,7rem)] leading-[1] font-semibold tracking-[-0.04em] md:text-[clamp(2.5rem,10.5vw,7rem)] lg:text-[clamp(2.5rem,9vw,7rem)]"
               >
                 Your Instagram, <br className="hidden md:block" />
                 turned into a{" "}
