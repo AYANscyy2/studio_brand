@@ -5,7 +5,7 @@ import { Reveal, RevealSequence, RevealText } from "@/components/motion";
 
 export default function NotFound() {
   return (
-    <Section spacing="none" className="flex min-h-[calc(100svh-var(--spacing-nav))] items-center py-16">
+    <Section spacing="none" className="flex min-h-first-screen items-center py-16">
       <Container>
         <RevealSequence
           delay={0.2}

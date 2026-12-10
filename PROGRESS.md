@@ -209,7 +209,7 @@ Notes from Phase 4:
       `.glass-surface`, `.ghost-border`, `.ambient-shadow` utilities from
       `globals.css` once /about no longer uses them (it's the last user)
 
-## Phase 6 — QA and launch ← NEXT (QA ✓ 2026-12-07; open only for Ayan's launch tasks)
+## Phase 6 — QA and launch ✓ (QA 2026-12-07; Ayan's launch tasks done 2026-12-10)
 
 Notes from Phase 5:
 - /about = `PageHero` → `NameMeaning` → `Founder` → `BrandVideo` →
@@ -260,7 +260,7 @@ Notes from Phase 5:
       (`pageMetadata()` in `lib/metadata.ts`)
 - [x] Deploy prep: `public/_headers`, `.node-version`, step-by-step deploy
       in README → "Deploy"
-- [ ] **Ayan:** deploy to Cloudflare Pages (`out/`), connect d2astudio.in,
+- [x] **Ayan:** deploy to Cloudflare Pages (`out/`), connect d2astudio.in,
       add the form secrets (`MONGODB_URI`, `APPS_SCRIPT_URL`), send a test form (README → "Deploy",
       step 7 is the launch check). Live on **Vercel** since 2026-12-08; the
       launch check found 4 problems (see "Launch fixes" in Needs from Ayan)
@@ -391,7 +391,7 @@ Notes from Phase 7 (for later work):
 
 ## Phase — Headline loader
 
-Planned. Awaiting phase priority and design-plan approval.
+On hold (Ayan, 2026-12-10: leave the loader for now). Awaiting design-plan approval.
 
 ### Home page, first page of the session
 
@@ -456,14 +456,20 @@ Planned. Awaiting phase priority and design-plan approval.
 
 ---
 
-## Phase — Announcement bar
+## Phase — Announcement bar ✓ (2026-12-10)
 
-Planned. Awaiting phase priority and plan approval.
+Ayan (2026-12-10): on every page except the home page (the hero page), and
+give it some height. Built as planned with those two changes: 44px, not 36px
+(`--spacing-banner: 2.75rem`, text 13px / 14px from `md`), and nothing on `/`.
+An announcement that links to the page you're on is left out. Heroes and the
+404 use `min-h-first-screen` (globals.css): screen − navbar − bar where it shows
+(`--banner-offset`, set by `:root:has([data-announcement-bar])`). `ScrollFog`
+didn't need a change. Timings: `ANNOUNCEMENT_PRESET` in the motion kit.
 
 ### What it is
 
-- A 36px strip (`--spacing-banner: 2.25rem` in `@theme`, so `h-banner` works) above the navbar on every page.
-- Ink background. Each item is a plain line in `ivory/65`, then a bold link label in ivory (Manrope semibold), as on Awwwards. Items are separated by a small four-point sparkle (~10px) in `wine-light`. Text 12px on mobile, 13px from `md`.
+- A 44px strip (`--spacing-banner: 2.75rem` in `@theme`, so `h-banner` works) above the navbar on every page but home.
+- Ink background. Each item is a plain line in `ivory/65`, then a bold link label in ivory (Manrope semibold), as on Awwwards. Items are separated by a small four-point sparkle (~10px) in `wine-light`. Text 13px on mobile, 14px from `md`.
 - It scrolls left endlessly at a steady ~45px per second on every screen width (work the duration out from the track width, don't hard-code seconds).
 - Hovering the bar eases it to a stop (tween `timeScale` to 0 over ~0.6 s) so the links are easy to click; leaving eases it back. Clicking a label goes to its link.
 - It sits in the normal page flow above `<Navbar />`, so it scrolls away with the page and the sticky navbar takes the top. It is not sticky itself.
@@ -494,13 +500,110 @@ Real offers only: no discounts, countdowns or "limited" wording (content rules i
 
 ### Checks
 
-- [ ] 390×844 and 1440×900, home and /pricing: screenshots at page top (bar, navbar and hero all fit on the first screen; nothing overlaps) and after scrolling ~300px (bar gone, sticky navbar at the top). Show Ayan.
-- [ ] The loop is seamless: no jump when it wraps (watch a full cycle, or screenshot just before and after the wrap).
-- [ ] Hover slows it to a stop; leaving resumes; clicking each label goes to the right page.
-- [ ] Mobile menu open at page top: the menu covers the bar.
-- [ ] Keyboard: Tab from the top of the page reaches each announcement link (shown over the bar), then "Skip to content" still works and the navbar links come after.
-- [ ] Reduced motion: still bar, everything else as before.
-- [ ] Lighthouse mobile on home, before and after: CLS stays 0. Note the numbers in the session log.
+- [x] 390×844 and 1440×900, home (no bar), /pricing and /creators: screenshots at page top (bar, navbar and hero all fit on the first screen; nothing overlaps) and after scrolling ~300px (bar gone, sticky navbar at the top). Show Ayan.
+- [x] The loop is seamless: no jump when it wraps (watch a full cycle, or screenshot just before and after the wrap).
+- [x] Hover slows it to a stop; leaving resumes; clicking each label goes to the right page.
+- [x] Mobile menu open at page top: the menu covers the bar.
+- [x] Keyboard: Tab from the top of the page reaches each announcement link (shown over the bar), then "Skip to content" still works and the navbar links come after.
+- [x] Reduced motion: still bar, everything else as before.
+- [x] Lighthouse mobile on /pricing (home has no bar), before and after: CLS stays 0. Note the numbers in the session log.
+- [x] `npm run lint && npm run build` pass.
+
+---
+
+## Phase — Sticky How it works ← NEXT
+
+Planned. Awaiting plan approval. The videos are unzipped in
+`assets/d2a-animated video/d2a-how-it-works-videos/` (checked 2026-12-10: all
+18 files, 1440×1440, 3.6 s, no audio, background `#EEE7DC`); move them to
+`public/video/steps/` and the README to `assets/how-it-works-videos/` when building.
+
+Rebuild the home "How it works" (`components/home/Process.tsx`) as a sticky
+scroll section with one short video per step (reference: ad.boutique's process
+section: sticky card left with big step number, title, animated diagram and a
+dotted progress line; step texts scrolling on the right).
+
+### Videos (to go in `public/video/steps/`)
+
+| Step (`processSteps` order) | Files (`.webm` / `.mp4` / `.webp`) |
+|---|---|
+| 1 Free concept | `step-01-free-concept` |
+| 2 Short call | `step-02-short-call` |
+| 3 Written quote | `step-03-written-quote` |
+| 4 Advance and content | `step-04-advance-content` |
+| 5 Design approval | `step-05-design-approval` |
+| 6 Go live | `step-06-go-live` |
+
+- 1440×1440, 30 fps, 3.6 s, no audio, 35–90 KB each. Play once and hold the
+  last frame (not loops). The `.webp` poster is the settled **final** frame.
+- Background is flat `#EEE7DC`: the card uses exactly that colour,
+  `--color-ivory-deep` in `@theme`.
+- No text in the videos. Top ~25% and bottom ~15% of each frame are empty, so
+  number, title and progress line sit over the video in HTML.
+
+### Content (`content/site.ts`, `content/videos.ts`)
+
+- [ ] Each `ProcessStep` gets an `id` (`"concept" | "call" | "quote" |
+  "advance" | "approval" | "launch"`) and a short `tag`, all `TODO(ayan): review`:
+  Free concept → from `freeConcept.noObligation`; Short call → "We agree a
+  package"; Written quote → "Valid for 7 days" (7 from a shared constant);
+  Advance, Design approval, Go live → built from the step's `payment`.
+- [ ] `content/videos.ts`: `StepVideoFile` type (`webm`, `mp4`, `poster`,
+  `width: 1440`, `height: 1440`) and `stepVideos: Record<ProcessStep["id"], StepVideoFile>`.
+
+### Desktop (from `lg`)
+
+- [ ] `SectionIntro` stays above. Two columns, about 5 : 6 (card : text).
+- [ ] Left: sticky card (`position: sticky`, top = navbar + ~2rem, height
+  `min(78svh, 760px)`, rounded, `ivory-deep`, no border, `aria-hidden`).
+  Six videos stacked, only the active one visible (~300 ms crossfade). Top left
+  "01" (Epilogue light, ~6–7rem) + "/06" (Manrope); top right title (Manrope
+  semibold) + tag (`ink/60`), changing with the kit's swap style. Bottom:
+  progress line, solid ink up to a ~14px wine dot with a soft halo, dotted
+  `ink/35` after; the dot is scrubbed by scroll through the whole list.
+- [ ] Right: `<ol>` of steps, each ~`min-h-[70svh]` (last one shorter):
+  number, `h3` title (Epilogue, large), dot + tag, body, payment pill.
+  Inactive steps ~`ink/35`, active full ink; step 1 starts active.
+- [ ] Active step: one ScrollTrigger per item (`top center` → `bottom
+  center`, `onToggle`); scrolling back reactivates earlier steps.
+- [ ] "Payment in three parts" bar stays as it is.
+
+### Video behaviour
+
+- [ ] `StepVideo` in the motion kit (or a `once` mode on `LoopVideo`).
+  Muted, `playsInline`, `disablePictureInPicture`, no `loop`; `preload="none"`
+  until the section is ~400px from the screen, then `auto` for all six. WebM
+  then MP4. Active step: `currentTime = 0`, `play()`; others pause; holds the
+  last frame; coming back replays. Nothing plays off screen. No pause button
+  (each clip moves under 5 s and doesn't loop; say so in a comment).
+- [ ] Reduced motion, data saver, no JS: final-frame posters only, no
+  playback, no scrubbed dot, steps not dimmed. No JS: card shows step 1's poster.
+
+### Phone and tablet (below `lg`)
+
+- [ ] No sticky card. Each step: its own square `ivory-deep` card ("01 /06"
+  top left, video inside), then title, tag, body, payment pill. Video plays
+  once at ~60% in view; replays only after leaving and coming back. No
+  progress line. Short reveals (mobile timings).
+
+### Also
+
+- [ ] Say whether this component could serve /creators' "How it works" with
+  its per-package payment labels. Don't change /creators in this phase.
+- [ ] `components/about/HowWeWork.tsx` stays as it is.
+
+### Checks
+
+- [ ] 1440×900 and 1280×720: steps 1, 3 and 6 active. Card never under the
+  navbar or over the next section; no visible video edge; number, title, video
+  and dot agree. Show Ayan.
+- [ ] 390×844: steps 1 and 4; the video plays once when the card comes into view. Show Ayan.
+- [ ] Fast scroll top → bottom → top with Lenis: step, video and dot stay in step; no console errors.
+- [ ] Reduced motion: posters only, nothing plays, all text visible.
+- [ ] JS disabled: all six steps readable, step 1 poster in the card.
+- [ ] Network: no step video downloads before the section is near the screen.
+- [ ] Safari/WebKit (MP4 path) if available, else list under "Needs from Ayan".
+- [ ] Lighthouse mobile on home before and after: CLS stays 0; numbers in the session log.
 - [ ] `npm run lint && npm run build` pass.
 
 ---
@@ -582,6 +685,12 @@ Real offers only: no discounts, countdowns or "limited" wording (content rules i
     with student login.
 
 ## Needs from Ayan
+
+- [ ] **Announcement bar wording** (`announcements` in `content/site.ts`,
+      marked `TODO(ayan)`): approve or rewrite the three lines:
+  1. "We design your homepage with your own products before you pay anything" → Get a free concept
+  2. "Online stores from ₹17,999 with Razorpay checkout and WhatsApp ordering" → See pricing (price from the Launch package)
+  3. "Creators with 30k–300k followers get a site of their own too" → For creators
 
 - [ ] **Launch fixes** (live check 2026-12-08; the site went up on Vercel,
       not Cloudflare Pages):
@@ -818,6 +927,19 @@ Real offers only: no discounts, countdowns or "limited" wording (content rules i
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-10 · Announcement bar (Ayan: every page but home, a bit taller). `components/layout/AnnouncementBar.tsx`
+  above the navbar in `app/layout.tsx`: 44px ink strip, three lines from `announcements` (`content/site.ts`), wine-light
+  sparkles, crawls left at 45px/s at every width (duration from the track's width), hover eases it to a stop, pauses
+  off screen. Not on `/`; leaves out the line that links to the page you're on. Screen readers and keyboards get a
+  plain list; a focused link shows over the bar. Reduced motion and no JS: still bar. Heroes and the 404 use the new
+  `min-h-first-screen`, so bar + navbar + hero fill exactly the first screen. The follower range ("30k–300k") is one
+  constant shared with `creatorAudience`. Lint + build pass; 81 browser checks pass (headless Brave, 390×844 and
+  1440×900: layout at top and after scrolling on /pricing, /creators and home; every other page; seamless loop
+  and speed; hover; links; mobile menu over the bar; Tab order; reduced motion; no JS). Lighthouse mobile on
+  /pricing, before → after: performance 93–94 → 95, LCP 2.5–2.7 s → 2.4–2.5 s, CLS 0 → 0, accessibility 100 → 100.
+- 2026-12-10 · Package cards no longer list "Not included" (Ayan: it reads as negative for the brand). Removed the
+  block from `PackageCard` and the `notIncluded` field and its lists from `content/site.ts` (brand and creator
+  packages). The /pricing comparison table still shows "—" for features a package doesn't have. Lint + build pass.
 - 2026-12-10 · Home "The problem" video: Ayan's new `hero-bg-dukaan` (wide cut only; real product photos on the
   shelves). Its shop still sits against the right edge, so `public/video/dukaan.{webm,mp4,webp}` (720×868) is cropped
   around the shop, with the background's edge colour stretched 65px out on each side so it isn't cramped. One cut at

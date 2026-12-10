@@ -54,7 +54,7 @@ export function PageHero({
         as="section"
         delay={HERO_PRESET.delay}
         aria-labelledby={id}
-        className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
+        className="relative isolate flex min-h-first-screen overflow-hidden bg-ink text-ivory"
       >
         <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
           <div className="flex flex-1 flex-col justify-between gap-16">

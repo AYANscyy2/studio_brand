@@ -16,6 +16,8 @@
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
+  /* Announcement bar height (h-banner). It sits above the navbar on every page but home. */
+  --spacing-banner: 2.75rem;
 
   /* Spacing Tokens (Editorial scale) */
   --spacing-12: 4rem;
@@ -32,6 +34,12 @@
     color-scheme: light;
     /* Anchor jumps land below the sticky navbar. */
     scroll-padding-top: var(--spacing-nav);
+    /* The announcement bar's height while it's on the page (not on home), else 0. */
+    --banner-offset: 0px;
+  }
+
+  :root:has([data-announcement-bar]) {
+    --banner-offset: var(--spacing-banner);
   }
 
   /* Set by the mobile menu while it's open (Lenis or not). */
@@ -62,6 +70,12 @@
   h6 {
     @apply font-display font-semibold tracking-tight;
   }
+}
+
+/* Heroes and the 404 fill exactly the first screen at page top: the screen
+   minus the navbar and, where it shows, the announcement bar. */
+@utility min-h-first-screen {
+  min-height: calc(100svh - var(--spacing-nav) - var(--banner-offset));
 }
 
 /* Keep the scrim aligned with the headline as the video plays and the text wraps. */

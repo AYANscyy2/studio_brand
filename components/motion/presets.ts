@@ -132,6 +132,12 @@ export const NAV_PRESET = {
   showAfter: 4,
 } as const;
 
+/** Announcement bar: a steady crawl at the same speed on every screen; hover eases it to a stop. */
+export const ANNOUNCEMENT_PRESET = {
+  pxPerSecond: 45,
+  hover: { duration: 0.6, ease: "power2.out" },
+} as const;
+
 /** Mobile menu: panel drops, link letters rise, then the CTA and contact row. */
 export const MENU_PRESET = {
   open: {

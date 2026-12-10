@@ -4,6 +4,7 @@ import "./globals.css";
 
 import { KineticCursor } from "@/components/KineticCursor";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
@@ -85,6 +86,7 @@ export default function RootLayout({
         </a>
         <KineticCursor />
         <SmoothScroll>
+          <AnnouncementBar />
           <Navbar />
           <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
             {children}

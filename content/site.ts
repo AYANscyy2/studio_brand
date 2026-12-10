@@ -758,8 +758,35 @@ export const faq: FaqItem[] = [
 /* Facts: PROGRESS.md → "Facts → Creators" (Ayan, 2026-12-08).              */
 /* ------------------------------------------------------------------------ */
 
+/** The follower range the creator packages are made for. */
+const creatorFollowers = "30k–300k";
+
 /** Who the creator packages are for, in one line. */
-export const creatorAudience = "Made for creators with about 30k–300k followers.";
+export const creatorAudience = `Made for creators with about ${creatorFollowers} followers.`;
+
+/* ------------------------------------------------------------------------ */
+/* Announcement bar: the ink strip above the navbar on every page but home. */
+/* ------------------------------------------------------------------------ */
+
+/** A plain line, then a bold link. An item that links to the page you're on is left out. */
+export type Announcement = { text: string; link: NavLink };
+
+/** Empty list → no bar. Real offers only: no discounts, countdowns or "limited". */
+// TODO(ayan): approve these three lines.
+export const announcements: Announcement[] = [
+  {
+    text: "We design your homepage with your own products before you pay anything",
+    link: nav.cta,
+  },
+  {
+    text: `Online stores from ${formatINR(launchPkg.price)} with Razorpay checkout and WhatsApp ordering`,
+    link: { label: "See pricing", href: "/pricing" },
+  },
+  {
+    text: `Creators with ${creatorFollowers} followers get a site of their own too`,
+    link: creatorsPage,
+  },
+];
 
 export type CreatorSegment = {
   id: "sell" | "deals" | "personal";

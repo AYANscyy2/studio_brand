@@ -31,4 +31,4 @@ export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion"
 export { SwapText, type SwapTextProps } from "./SwapText";
 export { LoopVideo, type LoopVideoProps } from "./LoopVideo";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
-export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET } from "./presets";
+export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET, ANNOUNCEMENT_PRESET } from "./presets";
