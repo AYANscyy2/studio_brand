@@ -95,30 +95,11 @@ export function ProcessSteps({ steps }: { steps: readonly ProcessStep[] }) {
       <div className="hidden lg:block">
         <div
           aria-hidden="true"
-          className="sticky top-[calc(var(--spacing-nav)+2rem)] h-[min(78svh,760px)] overflow-hidden rounded-[2rem] bg-ivory-deep"
+          className="sticky top-[calc(var(--spacing-nav)+2rem)] flex h-[min(78svh,760px)] flex-col gap-6 overflow-hidden rounded-[2rem] bg-ivory-deep p-7 xl:p-9"
         >
-          {steps.map((step, i) => (
-            <div
-              key={step.id}
-              style={crossfade}
-              className={cn(
-                "absolute inset-0 transition-opacity motion-reduce:transition-none",
-                i === active ? "opacity-100" : "opacity-0",
-              )}
-            >
-              {/* contain: the card is taller than wide; the matching background hides the edge. */}
-              <StepVideo
-                video={stepVideos[step.id]}
-                active={i === active}
-                className="size-full"
-                objectClassName="object-contain"
-              />
-            </div>
-          ))}
-
-          <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-6 p-7 xl:p-9">
+          <div className="flex items-start justify-between gap-6">
             <p className="flex items-baseline gap-2">
-              <SwapText className="font-display text-[clamp(4rem,11svh,7rem)] leading-none font-light tracking-[-0.04em]">
+              <SwapText className="font-display text-[clamp(3.5rem,9svh,6rem)] leading-none font-light tracking-[-0.04em]">
                 {twoDigits(active + 1)}
               </SwapText>
               <span className="text-sm font-semibold text-ink/60">/{twoDigits(total)}</span>
@@ -129,26 +110,45 @@ export function ProcessSteps({ steps }: { steps: readonly ProcessStep[] }) {
             </div>
           </div>
 
+          {/* The videos, between the header and the progress line: one square
+              as big as the space allows (container units), never under the text. */}
+          <div className="relative min-h-0 flex-1 [container-type:size]">
+            {steps.map((step, i) => (
+              <div
+                key={step.id}
+                style={crossfade}
+                className={cn(
+                  "absolute inset-0 flex items-center justify-center transition-opacity motion-reduce:transition-none",
+                  i === active ? "opacity-100" : "opacity-0",
+                )}
+              >
+                <StepVideo
+                  video={stepVideos[step.id]}
+                  active={i === active}
+                  className="size-[min(100cqw,100cqh)] rounded-2xl"
+                />
+              </div>
+            ))}
+          </div>
+
           {/* Progress: solid ink up to the wine dot, dotted after it. Without
               GSAP (no JS, reduced motion) both sit at the active step via
               --step-progress; while scrubbing, GSAP's inline transform wins. */}
-          <div className="absolute inset-x-0 bottom-0 p-7 xl:p-9">
-            <div
-              className="relative h-3.5"
-              style={{ "--step-progress": progress } as CSSProperties}
+          <div
+            className="relative h-3.5 shrink-0"
+            style={{ "--step-progress": progress } as CSSProperties}
+          >
+            <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-2 border-dotted border-ink/35" />
+            <span
+              data-step-fill
+              className="absolute inset-x-0 top-1/2 h-0.5 origin-left -translate-y-1/2 bg-ink [transform:scaleX(var(--step-progress))]"
+            />
+            <span
+              data-step-dot
+              className="absolute inset-0 [transform:translateX(calc(var(--step-progress)*100%))]"
             >
-              <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t-2 border-dotted border-ink/35" />
-              <span
-                data-step-fill
-                className="absolute inset-x-0 top-1/2 h-0.5 origin-left -translate-y-1/2 bg-ink [transform:scaleX(var(--step-progress))]"
-              />
-              <span
-                data-step-dot
-                className="absolute inset-0 [transform:translateX(calc(var(--step-progress)*100%))]"
-              >
-                <span className="absolute top-1/2 left-0 size-3.5 -translate-1/2 rounded-full bg-wine ring-6 ring-wine/20" />
-              </span>
-            </div>
+              <span className="absolute top-1/2 left-0 size-3.5 -translate-1/2 rounded-full bg-wine ring-6 ring-wine/20" />
+            </span>
           </div>
         </div>
       </div>
@@ -168,14 +168,14 @@ export function ProcessSteps({ steps }: { steps: readonly ProcessStep[] }) {
             >
               {/* Phone and tablet: the step's own card. */}
               <Reveal variant="image" className="lg:hidden" aria-hidden="true">
-                <div className="relative aspect-square overflow-hidden rounded-3xl bg-ivory-deep">
-                  <StepVideo video={stepVideos[step.id]} className="absolute inset-0" />
-                  <p className="absolute top-5 left-5 flex items-baseline gap-1.5">
+                <div className="flex flex-col gap-4 rounded-3xl bg-ivory-deep p-5 md:p-6">
+                  <p className="flex items-baseline gap-1.5">
                     <span className="font-display text-5xl leading-none font-light tracking-[-0.04em]">
                       {twoDigits(i + 1)}
                     </span>
                     <span className="text-sm font-semibold text-ink/60">/{twoDigits(total)}</span>
                   </p>
+                  <StepVideo video={stepVideos[step.id]} className="aspect-square rounded-2xl" />
                 </div>
               </Reveal>
 

@@ -947,6 +947,11 @@ dotted progress line; step texts scrolling on the right).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-10 · How it works card padding (Ayan: the video ran under the number and its edge showed). The sticky
+  card is now a padded column: number + title, then the video as the largest square that fits (container units,
+  rounded), then the progress line; nothing overlaps. Phone cards: number row, then a rounded square video, padded.
+  The files' background is exactly #EEE7DC (checked with ffmpeg); a visible edge comes from the browser's video
+  colour conversion on some machines, and now reads as an inset tile. Lint + build + 56 browser checks pass.
 - 2026-12-10 · Sticky How it works (home). Sticky `ivory-deep` card from `lg` (number, title and tag swap with
   `SwapText`; six stacked `StepVideo`s crossfade; progress dot scrubbed across the list), steps scroll on the right
   and the one crossing the middle is active (ScrollTrigger per item, in `gsap.matchMedia` for `lg`). Below `lg`
