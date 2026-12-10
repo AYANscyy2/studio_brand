@@ -3,11 +3,11 @@ import { Container } from "@/components/Container";
 import { CreatorFeatures } from "@/components/creators/CreatorFeatures";
 import { CreatorForm } from "@/components/creators/CreatorForm";
 import { CreatorPackages } from "@/components/creators/CreatorPackages";
+import { CreatorProcess, type ProcessStepView } from "@/components/creators/CreatorProcess";
 import { Segments } from "@/components/creators/Segments";
 import { WhyOwnSite } from "@/components/creators/WhyOwnSite";
 import { Faq } from "@/components/home/Faq";
 import { HeroLead } from "@/components/HeroLead";
-import { Process, type ProcessStepView } from "@/components/home/Process";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
@@ -72,7 +72,7 @@ export default function CreatorsPage() {
       <WhyOwnSite />
       <CreatorPackages />
 
-      <Process
+      <CreatorProcess
         steps={steps}
         plans={creatorPackages.map((pkg) => ({ name: pkg.name, terms: pkg.payment }))}
         intro={`You see your design before the build starts. ${site.name} is paid in two parts, ${store.name} in three.`}

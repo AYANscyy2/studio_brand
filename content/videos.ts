@@ -1,3 +1,5 @@
+import type { ProcessStep } from "./site";
+
 /**
  * Looping background videos (sources: assets/d2a-animated video). Each one
  * has a wide 1920×1080 cut and a tall 1080×1920 phone cut; files are in
@@ -43,3 +45,42 @@ export const videos = {
   /** Final CTA: a little d2a printer prints order slips. */
   receipt: set("receipt"),
 } satisfies Record<string, LoopVideoSet>;
+
+/**
+ * "How it works" step videos (sources: assets/how-it-works-videos). Square,
+ * 3.6 s, played once and held on the last frame; the webp poster is that
+ * final frame. Background flat #EEE7DC (--color-ivory-deep). No text inside:
+ * number, title and progress sit over them in HTML.
+ */
+export type StepVideoFile = {
+  webm: string;
+  mp4: string;
+  poster: string;
+  width: 1440;
+  height: 1440;
+};
+
+function step(name: string): StepVideoFile {
+  return {
+    webm: `/video/steps/${name}.webm`,
+    mp4: `/video/steps/${name}.mp4`,
+    poster: `/video/steps/${name}.webp`,
+    width: 1440,
+    height: 1440,
+  };
+}
+
+export const stepVideos: Record<ProcessStep["id"], StepVideoFile> = {
+  /** Feed grid → d2a → a homepage on a phone. */
+  concept: step("step-01-free-concept"),
+  /** A voice wave between two people, then one package is picked. */
+  call: step("step-02-short-call"),
+  /** The quote writes itself, then a wine seal. */
+  quote: step("step-03-written-quote"),
+  /** First payment part, the sheet fills, the delivery clock starts. */
+  advance: step("step-04-advance-content"),
+  /** Scroll the design on a phone, tap, approved, second part. */
+  approval: step("step-05-design-approval"),
+  /** Last part, switch on, live dot, orders rising, keys handed over. */
+  launch: step("step-06-go-live"),
+};

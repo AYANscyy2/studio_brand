@@ -237,6 +237,9 @@ export const comparison: {
 };
 
 /** The plain facts under the prices on /pricing (rate card page 6). */
+/** How long a written quote stays valid. */
+export const quoteValidDays = 7;
+
 export const pricingNotes = {
   timelineStart:
     "The clock starts once we have all your content: products, photos, prices and logo.",
@@ -244,7 +247,7 @@ export const pricingNotes = {
     "Running costs, like domain renewal from the second year or Razorpay’s fee, are paid by you directly or passed on at actual cost. No markup.",
   ownership: "Your domain, store, Razorpay account and every login are in your name.",
   prices: "Prices are final and in rupees. No GST is added.",
-  quotes: "Every quote is in writing, with a fixed scope, price and delivery time. It’s valid for 7 days.",
+  quotes: `Every quote is in writing, with a fixed scope, price and delivery time. It’s valid for ${quoteValidDays} days.`,
   scope: "Anything that isn’t listed is quoted in writing before work starts.",
 } as const;
 
@@ -417,7 +420,11 @@ export const features: Feature[] = [
 ];
 
 export type ProcessStep = {
+  /** Picks the step's video (stepVideos in content/videos.ts). */
+  id: "concept" | "call" | "quote" | "advance" | "approval" | "launch";
   title: string;
+  /** A few words under the title ("Valid for 7 days"). */
+  tag: string;
   body: string;
   /** The payment due at this step, if any. */
   payment?: PaymentTerm;
@@ -425,32 +432,50 @@ export type ProcessStep = {
 
 const [payStart, payDesign, payLaunch] = paymentTerms;
 
+/** "30% to start" */
+export function paymentLabel(term: PaymentTerm): string {
+  return `${term.percent}% ${term.when}`;
+}
+
 // The six steps from the rate card (page 5, "How we work").
+// TODO(ayan): review the tags.
 export const processSteps: ProcessStep[] = [
   {
+    id: "concept",
     title: "Free concept",
+    tag: "No advance, no card",
     body: "Send us your Instagram handle on WhatsApp or email. If your brand is a fit, we design your homepage, free.",
   },
   {
+    id: "call",
     title: "Short call",
+    tag: "We agree a package",
     body: "We walk you through the concept and agree on a package.",
   },
   {
+    id: "quote",
     title: "Written quote",
-    body: "A fixed scope, price and delivery time, valid for 7 days.",
+    tag: `Valid for ${quoteValidDays} days`,
+    body: `A fixed scope, price and delivery time, valid for ${quoteValidDays} days.`,
   },
   {
+    id: "advance",
     title: "Advance and content",
+    tag: paymentLabel(payStart),
     body: `Pay ${payStart.percent}% and send your products, photos and prices in one sheet. The delivery clock starts.`,
     payment: payStart,
   },
   {
+    id: "approval",
     title: "Design approval",
+    tag: paymentLabel(payDesign),
     body: `Review the design on your phone. Pay ${payDesign.percent}% once you approve it.`,
     payment: payDesign,
   },
   {
+    id: "launch",
     title: "Go live",
+    tag: paymentLabel(payLaunch),
     body: `Pay the final ${payLaunch.percent}%. We publish your store and hand over every login.`,
     payment: payLaunch,
   },

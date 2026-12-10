@@ -184,6 +184,20 @@ export const SWAP_PRESET = {
   ease: EASE.out,
 } as const;
 
+/**
+ * Home "How it works" (<StepVideo> and the sticky card): a step is active
+ * while its text crosses the middle of the screen; the card crossfades to
+ * its video. Videos load ~400px before they reach the screen; on phones each
+ * plays once when 60% of its card is in view.
+ */
+export const STEP_PRESET = {
+  active: { start: "top center", end: "bottom center" },
+  progress: { start: "top center", end: "bottom center" },
+  crossfadeMs: 300,
+  loadMargin: "400px 0px",
+  playThreshold: 0.6,
+} as const;
+
 /** Craft / Philosophy headings: words brighten as you scroll. */
 export const SCRUB_PRESET = {
   fromOpacity: 0.15,

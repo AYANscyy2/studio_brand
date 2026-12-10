@@ -511,12 +511,21 @@ Real offers only: no discounts, countdowns or "limited" wording (content rules i
 
 ---
 
-## Phase — Sticky How it works ← NEXT
+## Phase — Sticky How it works ✓ (2026-12-10)
 
-Planned. Awaiting plan approval. The videos are unzipped in
-`assets/d2a-animated video/d2a-how-it-works-videos/` (checked 2026-12-10: all
-18 files, 1440×1440, 3.6 s, no audio, background `#EEE7DC`); move them to
-`public/video/steps/` and the README to `assets/how-it-works-videos/` when building.
+Built as planned (Ayan approved 2026-12-10; zip deleted). The videos are in
+`public/video/steps/`, their README in `assets/how-it-works-videos/`. Home
+uses `components/home/Process.tsx` (server) + `ProcessSteps.tsx` (client);
+`StepVideo` and `STEP_PRESET` are in the motion kit; the payment bar is
+`components/PaymentPlans.tsx`. /creators keeps the timeline version, moved
+unchanged to `components/creators/CreatorProcess.tsx`. Changes from the
+spec: inactive steps are `ink/45` (titles, numbers) and `ink/55` (body), not
+`ink/35`, for contrast; each step's tag shows once in the list (a pill for
+payment steps, dot + text for the others) instead of a tag plus a pill;
+the card's video is `object-contain` (the card is taller than wide, cover
+would crop the drawings). Added `--color-ivory-deep` to `@theme` (it wasn't
+there) and `quoteValidDays` (also used by `pricingNotes.quotes` and the
+/pricing sample quote).
 
 Rebuild the home "How it works" (`components/home/Process.tsx`) as a sticky
 scroll section with one short video per step (reference: ad.boutique's process
@@ -543,68 +552,72 @@ dotted progress line; step texts scrolling on the right).
 
 ### Content (`content/site.ts`, `content/videos.ts`)
 
-- [ ] Each `ProcessStep` gets an `id` (`"concept" | "call" | "quote" |
+- [x] Each `ProcessStep` gets an `id` (`"concept" | "call" | "quote" |
   "advance" | "approval" | "launch"`) and a short `tag`, all `TODO(ayan): review`:
   Free concept → from `freeConcept.noObligation`; Short call → "We agree a
   package"; Written quote → "Valid for 7 days" (7 from a shared constant);
   Advance, Design approval, Go live → built from the step's `payment`.
-- [ ] `content/videos.ts`: `StepVideoFile` type (`webm`, `mp4`, `poster`,
+- [x] `content/videos.ts`: `StepVideoFile` type (`webm`, `mp4`, `poster`,
   `width: 1440`, `height: 1440`) and `stepVideos: Record<ProcessStep["id"], StepVideoFile>`.
 
 ### Desktop (from `lg`)
 
-- [ ] `SectionIntro` stays above. Two columns, about 5 : 6 (card : text).
-- [ ] Left: sticky card (`position: sticky`, top = navbar + ~2rem, height
+- [x] `SectionIntro` stays above. Two columns, about 5 : 6 (card : text).
+- [x] Left: sticky card (`position: sticky`, top = navbar + ~2rem, height
   `min(78svh, 760px)`, rounded, `ivory-deep`, no border, `aria-hidden`).
   Six videos stacked, only the active one visible (~300 ms crossfade). Top left
   "01" (Epilogue light, ~6–7rem) + "/06" (Manrope); top right title (Manrope
   semibold) + tag (`ink/60`), changing with the kit's swap style. Bottom:
   progress line, solid ink up to a ~14px wine dot with a soft halo, dotted
   `ink/35` after; the dot is scrubbed by scroll through the whole list.
-- [ ] Right: `<ol>` of steps, each ~`min-h-[70svh]` (last one shorter):
+- [x] Right: `<ol>` of steps, each ~`min-h-[70svh]` (last one shorter):
   number, `h3` title (Epilogue, large), dot + tag, body, payment pill.
   Inactive steps ~`ink/35`, active full ink; step 1 starts active.
-- [ ] Active step: one ScrollTrigger per item (`top center` → `bottom
+- [x] Active step: one ScrollTrigger per item (`top center` → `bottom
   center`, `onToggle`); scrolling back reactivates earlier steps.
-- [ ] "Payment in three parts" bar stays as it is.
+- [x] "Payment in three parts" bar stays as it is.
 
 ### Video behaviour
 
-- [ ] `StepVideo` in the motion kit (or a `once` mode on `LoopVideo`).
+- [x] `StepVideo` in the motion kit (or a `once` mode on `LoopVideo`).
   Muted, `playsInline`, `disablePictureInPicture`, no `loop`; `preload="none"`
   until the section is ~400px from the screen, then `auto` for all six. WebM
   then MP4. Active step: `currentTime = 0`, `play()`; others pause; holds the
   last frame; coming back replays. Nothing plays off screen. No pause button
   (each clip moves under 5 s and doesn't loop; say so in a comment).
-- [ ] Reduced motion, data saver, no JS: final-frame posters only, no
+- [x] Reduced motion, data saver, no JS: final-frame posters only, no
   playback, no scrubbed dot, steps not dimmed. No JS: card shows step 1's poster.
 
 ### Phone and tablet (below `lg`)
 
-- [ ] No sticky card. Each step: its own square `ivory-deep` card ("01 /06"
+- [x] No sticky card. Each step: its own square `ivory-deep` card ("01 /06"
   top left, video inside), then title, tag, body, payment pill. Video plays
   once at ~60% in view; replays only after leaving and coming back. No
   progress line. Short reveals (mobile timings).
 
 ### Also
 
-- [ ] Say whether this component could serve /creators' "How it works" with
+- [x] Say whether this component could serve /creators' "How it works" with
   its per-package payment labels. Don't change /creators in this phase.
-- [ ] `components/about/HowWeWork.tsx` stays as it is.
+  Mostly: the steps match one to one and the tags could hold per-package
+  payments. But the step 4–6 videos show a three-part payment bar, and
+  Creator Site is paid in two parts (nothing due on design approval), so
+  step 5 would be wrong for it. Needs creator cuts of steps 4–6 first.
+- [x] `components/about/HowWeWork.tsx` stays as it is.
 
 ### Checks
 
-- [ ] 1440×900 and 1280×720: steps 1, 3 and 6 active. Card never under the
+- [x] 1440×900 and 1280×720: steps 1, 3 and 6 active. Card never under the
   navbar or over the next section; no visible video edge; number, title, video
   and dot agree. Show Ayan.
-- [ ] 390×844: steps 1 and 4; the video plays once when the card comes into view. Show Ayan.
-- [ ] Fast scroll top → bottom → top with Lenis: step, video and dot stay in step; no console errors.
-- [ ] Reduced motion: posters only, nothing plays, all text visible.
-- [ ] JS disabled: all six steps readable, step 1 poster in the card.
-- [ ] Network: no step video downloads before the section is near the screen.
-- [ ] Safari/WebKit (MP4 path) if available, else list under "Needs from Ayan".
-- [ ] Lighthouse mobile on home before and after: CLS stays 0; numbers in the session log.
-- [ ] `npm run lint && npm run build` pass.
+- [x] 390×844: steps 1 and 4; the video plays once when the card comes into view. Show Ayan.
+- [x] Fast scroll top → bottom → top with Lenis: step, video and dot stay in step; no console errors.
+- [x] Reduced motion: posters only, nothing plays, all text visible.
+- [x] JS disabled: all six steps readable, step 1 poster in the card.
+- [x] Network: no step video downloads before the section is near the screen.
+- [ ] Safari/WebKit (MP4 path): no WebKit here; listed under "Needs from Ayan".
+- [x] Lighthouse mobile on home before and after: CLS stays 0; numbers in the session log.
+- [x] `npm run lint && npm run build` pass.
 
 ---
 
@@ -685,6 +698,13 @@ dotted progress line; step texts scrolling on the right).
     with student login.
 
 ## Needs from Ayan
+
+- [ ] **How it works tags** (`processSteps` in `content/site.ts`, marked
+      `TODO(ayan)`): "No advance, no card", "We agree a package", "Valid for
+      7 days", then the payment for steps 4–6 ("30% to start", …).
+- [ ] **How it works on an iPhone** (Safari plays the MP4 cut): home → How
+      it works. Each step's video plays once and stops on its last frame; on
+      a laptop, Safari, the card follows the steps as you scroll.
 
 - [ ] **Announcement bar wording** (`announcements` in `content/site.ts`,
       marked `TODO(ayan)`): approve or rewrite the three lines:
@@ -927,6 +947,17 @@ dotted progress line; step texts scrolling on the right).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-10 · Sticky How it works (home). Sticky `ivory-deep` card from `lg` (number, title and tag swap with
+  `SwapText`; six stacked `StepVideo`s crossfade; progress dot scrubbed across the list), steps scroll on the right
+  and the one crossing the middle is active (ScrollTrigger per item, in `gsap.matchMedia` for `lg`). Below `lg`
+  each step has its own square card whose video plays once at 60% in view. Videos load only within 400px of the
+  screen; posters only under reduced motion, data saver and without JS (then nothing is dimmed and the dot sits at
+  the active step via `--step-progress`). /creators unchanged (timeline version moved to `CreatorProcess`). Lint +
+  build pass; 56 browser checks pass (Chromium, `out/` served locally: 1440×900 and 1280×720 at steps 1, 3, 6 and
+  after a fast wheel scroll down and up; 390×844 at steps 1 and 4; no step video requested at page top; reduced
+  motion; JS off; no console errors), plus looks at 834px and /creators. Lighthouse mobile on home, before → after
+  (two runs each): performance 77–78 → 78, LCP 3.8 s → 3.8 s, CLS 0 → 0, accessibility 97 → 97 (the known
+  `ScrubText` dim start). No WebKit here (Needs from Ayan).
 - 2026-12-10 · Announcement bar (Ayan: every page but home, a bit taller). `components/layout/AnnouncementBar.tsx`
   above the navbar in `app/layout.tsx`: 44px ink strip, three lines from `announcements` (`content/site.ts`), wine-light
   sparkles, crawls left at 45px/s at every width (duration from the track's width), hover eases it to a stop, pauses

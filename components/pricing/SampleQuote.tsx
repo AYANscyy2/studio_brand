@@ -1,4 +1,4 @@
-import { bundled, carePlan, packages, sampleQuote } from "@/content/site";
+import { bundled, carePlan, packages, quoteValidDays, sampleQuote } from "@/content/site";
 import { capitalize, formatINR, formatList } from "@/lib/format";
 import { findExtra, paymentSchedule } from "@/lib/pricing";
 
@@ -50,7 +50,7 @@ export function SampleQuote() {
         </div>
       </dl>
       <p className="mt-3 text-sm text-ink/70">
-        {pkg.timeline} from when all your content arrives. No GST added. Valid for 7 days.
+        {pkg.timeline} from when all your content arrives. No GST added. Valid for {quoteValidDays} days.
       </p>
 
       <h3 className="mt-8 text-sm font-semibold tracking-[0.2em] text-ink/70 uppercase">
