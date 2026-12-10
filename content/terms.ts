@@ -14,6 +14,7 @@
 // TODO(ayan): review all of it, especially "Your domain" and "Other costs".
 
 import {
+  brandPackagePricing,
   bundled,
   carePlan,
   creatorCredit,
@@ -46,7 +47,7 @@ const paidIn = (terms: readonly { percent: number; when: string }[]) =>
 const [, payDesign] = paymentTerms;
 
 export const terms: { updated: string; sections: TermsSection[] } = {
-  updated: "2026-12-08",
+  updated: "2026-12-10",
   sections: [
     {
       id: "free-concept",
@@ -60,7 +61,7 @@ export const terms: { updated: string; sections: TermsSection[] } = {
       id: "scope",
       title: "What’s included",
       body: [
-        "Each package has a fixed price and a fixed list of what’s included, as set out on our pricing page.",
+        brandPackagePricing,
         `${capitalize(formatList(bundled))} are included in every package.`,
         pricingNotes.quotes,
         pricingNotes.scope,

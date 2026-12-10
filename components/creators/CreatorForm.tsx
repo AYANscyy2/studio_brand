@@ -8,7 +8,7 @@ import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { creatorConcept, creatorWork, followerBands, handleErrors } from "@/content/site";
-import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, cleanHandle } from "@/lib/forms";
+import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle } from "@/lib/forms";
 import {
   CreatorPreview,
   EMPTY_CREATOR_PREVIEW,
@@ -49,7 +49,7 @@ function readPreview(form: HTMLFormElement): CreatorPreviewValues {
 /**
  * The free concept request for creators (/creators#creator-concept): the
  * /concept layout, with a sketched creator homepage beside it on large
- * screens and above the button on phones. Field names match
+ * screens and below the button on phones. Field names match
  * FORMS.creator in scripts/apps-script.gs.
  */
 export function CreatorForm() {
@@ -172,11 +172,10 @@ export function CreatorForm() {
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              maxLength={16}
-              pattern="\+?[0-9 \-]{10,16}"
+              pattern={PHONE_PATTERN}
               required
               missing="Please add your WhatsApp number."
-              invalid="Please check the number: 10 digits, with +91 if you like."
+              invalid="Enter 10 to 15 digits, including the country code if you use one."
               error={errors.whatsapp}
             />
             <Input
@@ -196,21 +195,21 @@ export function CreatorForm() {
             error={errors.message}
           />
         </FormGroup>
+
+        <Reveal className="flex flex-col items-start gap-4">
+          {status === "error" && <FormError />}
+          <p className="max-w-xl text-ink/75">{creatorConcept.noObligation}</p>
+          <Button type="submit" disabled={status === "sending"}>
+            {status === "sending" ? "Sending…" : "Request my free concept"}
+          </Button>
+        </Reveal>
       </div>
 
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="lg:col-start-2 lg:row-start-1">
         <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)]">
           <CreatorPreview values={preview} />
         </div>
       </div>
-
-      <Reveal className="flex flex-col items-start gap-6 lg:col-start-1">
-        {status === "error" && <FormError />}
-        <p className="max-w-xl text-ink/75">{creatorConcept.noObligation}</p>
-        <Button type="submit" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Request my free concept"}
-        </Button>
-      </Reveal>
     </form>
   );
 }

@@ -1,0 +1,13 @@
+# Secrets for the form function (functions/api/submit.ts) when running it
+# locally with `npx wrangler pages dev out`. Copy to .dev.vars (git-ignored)
+# and fill in. In production these live in Cloudflare Pages → Settings →
+# Variables and Secrets, never in the repo. Setup: README → "Forms".
+
+# MongoDB Atlas connection string for the site's insert-only user.
+MONGODB_URI=
+
+# Database name. Defaults to "d2a"; use a test database locally.
+MONGODB_DB=d2a_test
+
+# Apps Script web app URL (ends in /exec): Sheet row + email to business@.
+APPS_SCRIPT_URL=

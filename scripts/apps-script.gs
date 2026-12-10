@@ -103,6 +103,11 @@ function doPost(e) {
   });
   if (values.instagram) values.instagram = values.instagram.replace(/^@+/, "");
 
+  // Match lib/forms.ts when the browser submits directly to this endpoint.
+  const phone = /^\+?[0-9](?:[ -]*[0-9]){9,14}$/;
+  if ("whatsapp" in values && !phone.test(values.whatsapp)) return reply(json, false);
+  if ("reply" in values && !isEmail(values.reply) && !phone.test(values.reply)) return reply(json, false);
+
   // Several people sending at once must not overwrite each other's rows.
   const lock = LockService.getScriptLock();
   try {

@@ -102,6 +102,7 @@ function readEntry(form: FormName, data: FormData): Entry | null {
       .filter((value) => (name === "instagram" ? isHandle(value) : Boolean(value)))
       .slice(0, def.multiple ? MAX_VALUES : 1);
     if (def.required && values.length === 0) return null;
+    if (def.pattern && !def.pattern.test(values[0])) return null;
     if (def.multiple) entry[name] = values;
     else if (values.length > 0) entry[name] = values[0];
   }

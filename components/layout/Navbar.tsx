@@ -20,6 +20,7 @@ export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const pathname = usePathname();
+  const conceptHref = isActivePath(pathname, "/creators") ? "#creator-concept" : nav.cta.href;
 
   // The menu belongs to the page it was opened on, so navigating closes it
   // without an effect.
@@ -106,7 +107,7 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <Button href={nav.cta.href} size="sm" className="hidden lg:inline-flex">
+            <Button href={conceptHref} size="sm" className="hidden lg:inline-flex">
               {nav.cta.label}
             </Button>
             <button
@@ -126,6 +127,7 @@ export function Navbar() {
 
       <MobileMenu
         id={MENU_ID}
+        conceptHref={conceptHref}
         isOpen={isMenuOpen}
         onClose={closeMenu}
         returnFocusRef={menuButtonRef}

@@ -389,7 +389,126 @@ Notes from Phase 7 (for later work):
   column is a pixel narrower than the line.
 ---
 
+## Phase — Headline loader
+
+Planned. Awaiting phase priority and design-plan approval.
+
+### Home page, first page of the session
+
+| Time | What happens |
+| --- | --- |
+| 0 s | **Navbar already in place** (no drop-in, no empty ivory strip). Hero is ink. |
+| 0 – 0.35 s | Heading "Your Instagram, turned into a ___" rises in (same word-rise as today, shorter). The slot shows `catalogue.` |
+| from 0.1 s | Wine line (see "Wine line" below) grows until ~1.85 s, then fades out over ~0.3 s |
+| ~0.65 s | `catalogue.` → `lookbook.` |
+| ~1.1 s | `lookbook.` → `checkout.` |
+| ~1.5 – 1.8 s | `checkout.` → `store.` (the real final word) |
+| ~1.9 s | `markLoaderDone()` → everything that waits on the loader plays as it does today: label, intro lines, buttons (`HERO_PRESET`), WhatsApp button, Spark video starts |
+
+- Each word change: the column of words slides up one line inside a line mask (`overflow: hidden`, height ≈ 1.12em), ~0.22 s with `EASE_KINETIC` (`cubic-bezier(0.7, 0, 0.3, 1)`), then a short hold.
+- The three passing words are dimmed ivory (about `ivory/30`) in the heading font (Epilogue). Only the last word is the real one: `store` in Fraunces light italic, `wine-light`, followed by an ivory full stop. It's the page's one Fraunces word, exactly as today.
+- Put the passing words in `content/site.ts` (for example `studio.loaderWords = ["catalogue", "lookbook", "checkout"]`), not hard-coded in the component.
+
+### Every other page, first page of the session (/pricing, /concept, /work, /about, /contact, /creators, case studies, /terms)
+
+- Nothing waits: the navbar is in place and the `PageHero` reveal plays straight away, exactly as on a repeat visit.
+- At the same time, the wine line draws along the bottom edge of the hero over ~1 s (from ~0.05 s to ~1.05 s), then fades out over ~0.3 s.
+- No word cycle, no other change. Page content below the hero (for example the /pricing packages) is never held back.
+
+### Wine line (shared by both)
+
+- One small motion-kit piece (for example `components/motion/HeroLine.tsx`) used by `Hero` and `PageHero`, with a duration prop.
+- 3px tall, full width of the hero, `wine` (#A84D74), pinned to the hero's bottom edge, `transform-origin: left`, `scaleX 0 → 1`, linear, then fade out. Decorative: `aria-hidden`, no layout space taken.
+- Only on the first page of the session, never under `prefers-reduced-motion`, never without JS.
+
+### Rules
+
+- **Once per session, first page only.** The head script runs as today (motion allowed, `sessionStorage` key not set yet) and marks the first page: on home (`/`, and `/index.html` for the static export) it sets `data-loader` (the cycle, which other things wait for); on any other path it sets a separate non-blocking attribute (for example `data-first-visit`) that only the wine line reads. Set the `sessionStorage` key when the page's intro starts. Every later page in the session gets neither: home shows "store." straight away with the normal reveal, inner pages show no line.
+- **Navbar never waits.** It must be visible from the first frame on every page, including the home cycle. Remove the navbar's dependence on `onLoaderDone()` (and its load-time drop-in if it would leave the bar empty). Keep the hide-on-scroll-down / show-on-scroll-up behaviour.
+- **No layout shift.** The heading's layout is always the final one, with "store." in place. Keep the real "store." in the DOM the whole time and hide it with `opacity: 0` only. Lay the cycling words over its position, `aria-hidden`, absolutely positioned and starting where "store." starts. Longer words may run to the right of "store." while they pass. In the canvas mock, `catalogue.` almost reaches the right edge at 1440px: check at 390px and 1440px that it stays inside the screen; if not, tell me and suggest a shorter word (for example swap it for `lookbook.` and add another). At the end, show the real "store." and remove the overlay in the same frame, with no jump.
+- **Accessibility.** The `h1`'s accessible text is always "Your Instagram, turned into a store." Screen readers never hear the passing words.
+- **Fonts.** Start the cycle after `document.fonts.ready`, with a ~600 ms timeout so it never waits longer. Make sure Epilogue and Fraunces (300 italic) are preloaded (next/font should already do this; check).
+- **Reduced motion:** static heading with "store.", no line, everything visible. The head script already skips this case.
+- **Never hide content with CSS keyed on `data-loader` or `data-first-visit`.** Hidden states are set by GSAP only, so without JS, or if the bundle fails, the page is fully visible.
+- **Keep `onLoaderDone()` working.** Everything that uses `trigger="loader"` or `afterLoader` (Hero `RevealSequence`, `PageHero`, `WhatsAppButton`, `LoopVideo`) must keep working.
+  - On home, the heading component calls `markLoaderDone()` when "store." lands.
+  - On every other page `data-loader` is never set, so `onLoaderDone()` fires at once (as it already does when the loader isn't showing).
+  - Keep the late-start rule: if JS starts after ~4 s, skip the cycle and the line, show "store." and call `markLoaderDone()` at once.
+  - Add a failsafe: if `data-loader` is set and nobody has called `markLoaderDone()` within ~3.5 s (for example the hero failed to mount), call it, so the buttons can never stay hidden.
+- **The home heading itself must not wait for the loader.** Today it's a `RevealText` inside the hero's `RevealSequence`, which waits for `onLoaderDone()`. On the loader path the heading plays first, and the rest of the sequence (label, intro, buttons) plays after. Find the cleanest way to do that with the motion kit; don't fork the kit.
+- **The same on phone and desktop**, at the same speed. The motion kit's shorter mobile durations don't apply to the cycle or the line.
+
+### Existing state
+
+- The overlay, layout mount, loader CSS and navbar drop-in were removed before this phase. Restore the event helper for the headline intro.
+
+### Checks
+
+- [ ] Fresh session, home first: record at 390×844 and 1440×900 (Playwright screenshots at 0, 0.7, 1.2, 1.9 and 2.6 s, or a short video). The navbar is visible in the 0 s frame. Show me.
+- [ ] Fresh session, /pricing first: screenshots at 0, 0.5, 1.0 and 1.5 s at both sizes. The navbar, heading and packages are never held back; the wine line draws and fades. Show me.
+- [ ] Same tab, open a second page (home or inner): no cycle, no line, normal reveal.
+- [ ] Fresh session, /concept first: the form is usable at once; the line is the only extra.
+- [ ] `prefers-reduced-motion: reduce`: static heading, no wine line, everything visible on home and an inner page.
+- [ ] JS disabled: everything visible, with "store." in the home heading and no line.
+- [ ] Screen reader (VoiceOver or the accessibility tree): the h1 reads "Your Instagram, turned into a store."
+- [ ] Lighthouse on mobile, home and /pricing, before and after: CLS stays 0 and LCP doesn't get worse (it should improve now that no overlay covers the page). Note the numbers in the session log.
+- [ ] `npm run lint && npm run build` pass.
+
+---
+
+## Phase — Announcement bar
+
+Planned. Awaiting phase priority and plan approval.
+
+### What it is
+
+- A 36px strip (`--spacing-banner: 2.25rem` in `@theme`, so `h-banner` works) above the navbar on every page.
+- Ink background. Each item is a plain line in `ivory/65`, then a bold link label in ivory (Manrope semibold), as on Awwwards. Items are separated by a small four-point sparkle (~10px) in `wine-light`. Text 12px on mobile, 13px from `md`.
+- It scrolls left endlessly at a steady ~45px per second on every screen width (work the duration out from the track width, don't hard-code seconds).
+- Hovering the bar eases it to a stop (tween `timeScale` to 0 over ~0.6 s) so the links are easy to click; leaving eases it back. Clicking a label goes to its link.
+- It sits in the normal page flow above `<Navbar />`, so it scrolls away with the page and the sticky navbar takes the top. It is not sticky itself.
+
+### Content (in `content/site.ts`, not in the component)
+
+Add `export type Announcement = { text: string; link: NavLink }` and `export const announcements: Announcement[]`. Empty list → no bar. Start with:
+
+1. "We design your homepage with your own products before you pay anything" → `nav.cta` (Get a free concept, /concept)
+2. `Online stores from ${formatINR(packages[0].price)} with Razorpay checkout and WhatsApp ordering` → "See pricing", /pricing
+3. "Creators with 30k–300k followers get a site of their own too" → the creators page link (For creators, /creators)
+
+Real offers only: no discounts, countdowns or "limited" wording (content rules in CLAUDE.md). List these three lines under "Needs from Ayan" for Ayan to approve.
+
+### Build
+
+- New `components/layout/AnnouncementBar.tsx` (`"use client"`), placed in `app/layout.tsx` right before `<Navbar />`.
+- Reuse the motion kit: same pattern as `Marquee.tsx` (two identical halves, `xPercent 0 → -50`, `repeat: -1`, `ease: "none"`), `useGSAP` with a scope ref and `contextSafe` for the hover handlers, a `ScrollTrigger` that pauses the tween while the bar is off screen. Repeat the list enough that one half is always wider than a 1920px screen. Don't fork `Marquee`; a separate small component is fine since the look is different.
+- Stacking: the bar is `relative`, above the navbar (z-50) so the navbar never covers it, and below the mobile menu (z-60), the loader and the cursor. Check the navbar's load-time animation (if it still drops in from `yPercent: -100`, it should slide out from under the bar, not over it).
+- Hero heights: the home hero, `PageHero` and the 404 use `min-h-[calc(100svh-var(--spacing-nav))]`. Subtract `--spacing-banner` too, so the first screen still fits exactly at page top. Leave `ScrollFog`'s spacer and negative margin as they are unless the plan shows they need to change; tell Ayan if they do.
+
+### Accessibility
+
+- The moving track is `aria-hidden`, and its links get `tabIndex={-1}`.
+- Wrap the bar in `<aside aria-label="Announcements">` with a plain `<ul>` of the same links for screen readers and keyboard users: `sr-only`, and on `focus-visible` the focused link shows over the bar (absolute, full size, ink background, centred ivory text, visible ivory outline).
+- `prefers-reduced-motion: reduce` → no animation; the bar stays still, starting at the first item.
+- Without JS the bar is visible and still (no hidden states in CSS).
+
+### Checks
+
+- [ ] 390×844 and 1440×900, home and /pricing: screenshots at page top (bar, navbar and hero all fit on the first screen; nothing overlaps) and after scrolling ~300px (bar gone, sticky navbar at the top). Show Ayan.
+- [ ] The loop is seamless: no jump when it wraps (watch a full cycle, or screenshot just before and after the wrap).
+- [ ] Hover slows it to a stop; leaving resumes; clicking each label goes to the right page.
+- [ ] Mobile menu open at page top: the menu covers the bar.
+- [ ] Keyboard: Tab from the top of the page reaches each announcement link (shown over the bar), then "Skip to content" still works and the navbar links come after.
+- [ ] Reduced motion: still bar, everything else as before.
+- [ ] Lighthouse mobile on home, before and after: CLS stays 0. Note the numbers in the session log.
+- [ ] `npm run lint && npm run build` pass.
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
+
+- First-visit design: the old full-screen timer delayed access to the page. On home, the headline will introduce the studio with a short word cycle while the navbar stays visible. On other entry pages, including the Instagram bio destination `/concept`, a thin wine line will draw along the hero as the page becomes usable. Play the signature on the first page of the session only.
+
 
 - Studio: d2a Studio — "dream to action". Solo founder: Mohammed Ayan.
 - Domain: d2astudio.in · Email: business@d2astudio.in

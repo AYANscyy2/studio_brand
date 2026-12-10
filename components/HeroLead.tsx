@@ -8,7 +8,6 @@ import { CircleAlert } from "lucide-react";
 import { Button } from "@/components/Button";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { Honeypot } from "@/components/form/FormParts";
-import { onLoaderDone } from "@/components/motion";
 import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { FORM_ENDPOINT } from "@/components/form/useFormSubmit";
 import { creatorLead, handleErrors, heroLead, type LeadCopy } from "@/content/site";
@@ -117,12 +116,10 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
     };
 
     update();
-    const offLoader = onLoaderDone(schedule);
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      offLoader();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       delete root.dataset.heroLead;
@@ -156,7 +153,7 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
     // A bot filled the hidden field: carry on, send nothing.
     if (!trap?.value) sendQuickLead(value, lane);
     if (lane === "brand") {
-      router.push(`/concept?instagram=${encodeURIComponent(value)}`);
+      router.push(`/concept?instagram=${encodeURIComponent(value)}#concept-request`);
       return;
     }
 
@@ -190,7 +187,7 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
   return (
     <form
       ref={formRef}
-      action={lane === "brand" ? "/concept" : `#${CREATOR_FORM}`}
+      action={lane === "brand" ? "/concept#concept-request" : `#${CREATOR_FORM}`}
       method="get"
       onSubmit={onSubmit}
       aria-labelledby={labelId}

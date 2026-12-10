@@ -29,7 +29,7 @@ Use npm only (`package-lock.json`).
 - **`app/globals.css`**: brand tokens (Ink `#0E0E0E`, Ivory `#F7F3EC`,
   Wine `#A84D74`) and fonts.
 - **`components/motion/`**: the motion kit (text reveals, fades, staggers,
-  marquee, loader). New sections use these so the site moves consistently.
+  marquee, hero video). New sections use these so the site moves consistently.
   Timings are in `components/motion/presets.ts`.
 - **`components/Logo.tsx`**: the d2a Studio wordmark (artwork from
   `assets/d2a-logo-kit/`, trimmed copies in `public/brand/`).
@@ -129,8 +129,9 @@ MongoDB driver needs (`nodejs_compat`) are in `wrangler.toml`.
 `npm run dev` has no function, so the forms show their error there. To run
 the real thing:
 
-1. Put the secrets in `.dev.vars` (git-ignored), one `NAME=value` per line.
-   Use a test database (`MONGODB_DB=d2a_test`) so test entries stay apart.
+1. Copy `.dev.vars.example` to `.dev.vars` (git-ignored) and fill in the
+   secrets. It already points at a test database (`MONGODB_DB=d2a_test`) so
+   test entries stay apart.
 2. `npm run build`, then `npx wrangler pages dev out`, and open the URL it
    prints.
 

@@ -14,7 +14,7 @@ import { PricingTerms } from "@/components/pricing/PricingTerms";
 import { SampleQuote } from "@/components/pricing/SampleQuote";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
-import { bundled, creatorPackages, nav, packages, paymentTerms } from "@/content/site";
+import { brandPackagePricing, bundled, creatorPackages, nav, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 import { videos } from "@/content/videos";
@@ -47,7 +47,7 @@ export default function PricingPage() {
             </span>
           </>
         }
-        intro={`Three packages, each with a fixed price and a fixed scope. Every one includes ${formatList(bundled)}.`}
+        intro={`${brandPackagePricing} Every package includes ${formatList(bundled)}.`}
       />
 
       <Section aria-labelledby="packages-title">

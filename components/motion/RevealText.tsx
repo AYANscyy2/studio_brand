@@ -3,7 +3,6 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { gsap, SplitText, useGSAP } from "./gsap";
 import { isMobileViewport, prefersReducedMotion } from "./env";
-import { onLoaderDone } from "./loader-events";
 import { onceTrigger, textMode, textSplitVars, textTargets, textVars } from "./reveal-core";
 import { stepAttr, useInSequence } from "./sequence-context";
 import type { TextSplit } from "./presets";
@@ -16,8 +15,6 @@ export type RevealTextProps = {
   className?: string;
   /** words: heading words rise through line masks. lines: paragraph lines rise. */
   split?: TextSplit;
-  /** scroll: when it enters the viewport. loader: as soon as the loader is gone. */
-  trigger?: "scroll" | "loader";
   /** ScrollTrigger start, e.g. "top 85%". Defaults to the preset. */
   start?: string;
   duration?: number;
@@ -39,7 +36,6 @@ export function RevealText({
   children,
   className,
   split = "words",
-  trigger = "scroll",
   start,
   duration,
   stagger,
@@ -60,7 +56,6 @@ export function RevealText({
 
       const mobile = isMobileViewport();
       const mode = textMode(split, mobile);
-      let unsubscribe: (() => void) | undefined;
 
       // autoSplit re-splits after fonts load / on resize and keeps the
       // returned animation's progress, so lines always match the layout.
@@ -71,21 +66,12 @@ export function RevealText({
           const targets = textTargets(self, mode);
           const v = textVars(split, mobile, { duration, stagger, ease, delay, from });
 
-          if (trigger === "scroll") {
-            return gsap.fromTo(targets, v.from, {
-              ...v.to,
-              scrollTrigger: onceTrigger(el, start ?? v.start),
-            });
-          }
-
-          const tween = gsap.fromTo(targets, v.from, { ...v.to, paused: true });
-          unsubscribe?.();
-          unsubscribe = onLoaderDone(() => tween.play());
-          return tween;
+          return gsap.fromTo(targets, v.from, {
+            ...v.to,
+            scrollTrigger: onceTrigger(el, start ?? v.start),
+          });
         },
       });
-
-      return () => unsubscribe?.();
     },
     { scope: ref },
   );

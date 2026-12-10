@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, useGSAP } from "./gsap";
-import { isMobileViewport, prefersReducedMotion } from "./env";
+import { isMobileViewport } from "./env";
+import { useReducedMotion } from "./useMediaQuery";
 import { SCROLL_FOG_PRESET } from "./presets";
 
 export type ScrollFogProps = {
@@ -17,23 +18,45 @@ export type ScrollFogProps = {
  * black fog (shrinks, smoke rises from the bottom). Tied to the
  * scrollbar, so scrolling back brings it out again.
  *
- * Layout (CSS only, so it works without JS): the hero is sticky inside a
+ * When the hero fits the viewport, it is sticky inside a
  * wrapper with a one-screen spacer under it, and the wrapper's negative
  * bottom margin pulls the next sections back up to the hero's bottom edge.
  * The hero unsticks after one screen, scrolls away, and its video pauses.
  * The `.hero-stack ~ *` rule in globals.css lifts those sections above it.
- * Under reduced motion: no sticky, no spacer, no fog.
+ * Taller heroes, reduced motion and the server-rendered page scroll normally.
  */
 export function ScrollFog({ children }: ScrollFogProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
+
+  const [fits, setFits] = useState(false);
+  const reducedMotion = useReducedMotion();
+  const pin = fits && !reducedMotion;
+
+  useEffect(() => {
+    const band = stickyRef.current?.firstElementChild;
+    if (!(band instanceof HTMLElement)) return;
+    const measure = () => {
+      // The band's min-height is the available screen below the navbar.
+      const available = parseFloat(getComputedStyle(band).minHeight);
+      setFits(band.offsetHeight <= Math.ceil(available));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(band);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   useGSAP(
     () => {
       const root = rootRef.current;
       const sticky = stickyRef.current;
       const band = sticky?.firstElementChild as HTMLElement | null;
-      if (!root || !sticky || !band || prefersReducedMotion()) return;
+      if (!root || !sticky || !band || !pin) return;
 
       const p = SCROLL_FOG_PRESET;
       const pausedHere = new Set<HTMLVideoElement>();
@@ -100,17 +123,17 @@ export function ScrollFog({ children }: ScrollFogProps) {
           0,
         );
     },
-    { scope: rootRef },
+    { scope: rootRef, dependencies: [pin], revertOnUpdate: true },
   );
 
   return (
     <div
       ref={rootRef}
-      className="hero-stack motion-safe:-mb-[calc(100svh-var(--spacing-nav))]"
+      className={pin ? "hero-stack -mb-[calc(100svh-var(--spacing-nav))]" : undefined}
     >
       <div
         ref={stickyRef}
-        className="relative z-0 overflow-hidden bg-ink motion-safe:sticky motion-safe:top-0"
+        className={`${pin ? "sticky top-0" : "relative"} z-0 overflow-hidden bg-ink`}
       >
         {children}
 
@@ -133,10 +156,7 @@ export function ScrollFog({ children }: ScrollFogProps) {
       </div>
 
       {/* How long the hero stays put: one screen (its minimum height). */}
-      <div
-        aria-hidden="true"
-        className="h-[calc(100svh-var(--spacing-nav))] motion-reduce:hidden"
-      />
+      {pin && <div aria-hidden="true" className="h-[calc(100svh-var(--spacing-nav))]" />}
     </div>
   );
 }

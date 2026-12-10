@@ -12,6 +12,10 @@ export const HONEYPOT_NAME = "website";
 /** Longest value kept from any field (same as MAX_LENGTH in the Apps Script). */
 export const MAX_LENGTH = 2000;
 
+/** Separators are allowed between digits. The country code counts towards the 15-digit limit. */
+export const PHONE_PATTERN = String.raw`\+?[0-9](?:[ \-]*[0-9]){9,14}`;
+export const REPLY_PATTERN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+|${PHONE_PATTERN}`;
+
 /**
  * Instagram's own rules for a handle: letters, numbers, full stops and
  * underscores; 30 characters at most; no full stop at the start or end, and
@@ -86,7 +90,11 @@ export type FieldDef = {
   required?: boolean;
   /** Ticked checkboxes: sent once per box, kept as a list. */
   multiple?: boolean;
+  pattern?: RegExp;
 };
+
+const phone = new RegExp(`^(?:${PHONE_PATTERN})$`);
+const reply = new RegExp(`^(?:${REPLY_PATTERN})$`);
 
 export const FORMS = {
   concept: {
@@ -97,7 +105,7 @@ export const FORMS = {
     niche: { required: true },
     nicheOther: {},
     priceRange: { required: true },
-    whatsapp: { required: true },
+    whatsapp: { required: true, pattern: phone },
     email: {},
     message: {},
   },
@@ -108,13 +116,13 @@ export const FORMS = {
     work: { required: true, multiple: true },
     workOther: {},
     domain: {},
-    whatsapp: { required: true },
+    whatsapp: { required: true, pattern: phone },
     email: {},
     message: {},
   },
   contact: {
     name: { required: true },
-    reply: { required: true },
+    reply: { required: true, pattern: reply },
     message: { required: true },
   },
   /**

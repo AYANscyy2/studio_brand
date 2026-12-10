@@ -5,9 +5,7 @@ import { FormError, FormSent, Honeypot } from "@/components/form/FormParts";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
-
-/** An email address, or a phone number of 10+ digits (spaces, dashes and + allowed). */
-const EMAIL_OR_PHONE = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+|\\+?[0-9 \\-]{10,16}";
+import { REPLY_PATTERN } from "@/lib/forms";
 
 /** Short message form on /contact. Posts to the same Apps Script as /concept. */
 export function ContactForm() {
@@ -43,10 +41,10 @@ export function ContactForm() {
           autoCapitalize="none"
           spellCheck={false}
           maxLength={200}
-          pattern={EMAIL_OR_PHONE}
+          pattern={REPLY_PATTERN}
           required
           missing="Please add an email or WhatsApp number."
-          invalid="Please check it: an email address, or a 10-digit number."
+          invalid="Enter an email address or a WhatsApp number with 10 to 15 digits."
           error={errors.reply}
         />
       </Reveal>

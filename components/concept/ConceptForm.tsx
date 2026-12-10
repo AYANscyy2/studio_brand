@@ -8,7 +8,7 @@ import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { freeConcept, handleErrors, niches, priceRanges } from "@/content/site";
-import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, cleanHandle, isHandle } from "@/lib/forms";
+import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle, isHandle } from "@/lib/forms";
 import { ConceptPreview, EMPTY_PREVIEW, type PreviewValues } from "./ConceptPreview";
 
 /** The niche option that opens a "What do you sell?" field. */
@@ -34,7 +34,7 @@ function readPreview(form: HTMLFormElement): PreviewValues {
 
 /**
  * The free concept request: three groups of fields, with a live preview card
- * beside them on large screens and above the button on phones.
+ * beside them on large screens and below the button on phones.
  */
 export function ConceptForm() {
   const { formProps, status, errors } = useFormSubmit();
@@ -175,11 +175,10 @@ export function ConceptForm() {
               type="tel"
               inputMode="tel"
               autoComplete="tel"
-              maxLength={16}
-              pattern="\+?[0-9 \-]{10,16}"
+              pattern={PHONE_PATTERN}
               required
               missing="Please add your WhatsApp number."
-              invalid="Please check the number: 10 digits, with +91 if you like."
+              invalid="Enter 10 to 15 digits, including the country code if you use one."
               error={errors.whatsapp}
             />
             <Input
@@ -199,21 +198,21 @@ export function ConceptForm() {
             error={errors.message}
           />
         </Group>
+
+        <Reveal className="flex flex-col items-start gap-4">
+          {status === "error" && <FormError />}
+          <p className="max-w-xl text-ink/75">{freeConcept.noObligation}</p>
+          <Button type="submit" disabled={status === "sending"}>
+            {status === "sending" ? "Sending…" : "Request my free concept"}
+          </Button>
+        </Reveal>
       </div>
 
-      <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="lg:col-start-2 lg:row-start-1">
         <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)]">
           <ConceptPreview values={preview} />
         </div>
       </div>
-
-      <Reveal className="flex flex-col items-start gap-6 lg:col-start-1">
-        {status === "error" && <FormError />}
-        <p className="max-w-xl text-ink/75">{freeConcept.noObligation}</p>
-        <Button type="submit" disabled={status === "sending"}>
-          {status === "sending" ? "Sending…" : "Request my free concept"}
-        </Button>
-      </Reveal>
     </form>
   );
 }

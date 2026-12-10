@@ -6,7 +6,7 @@ type LogoProps = {
   variant?: "horizontal" | "stacked";
   /** ink on ivory backgrounds, ivory on ink sections. */
   tone?: "ink" | "ivory";
-  /** Preload the file: only for a logo that shows on first paint (navbar, loader). */
+  /** Preload the file: only for a logo that shows on first paint (navbar). */
   preload?: boolean;
   className?: string;
 };

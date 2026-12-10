@@ -64,6 +64,23 @@
   }
 }
 
+/* Keep the scrim aligned with the headline as the video plays and the text wraps. */
+@media (width < 48rem) {
+  .home-hero-title {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .home-hero-title::before {
+    content: "";
+    position: absolute;
+    inset: -0.8em -100vw;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent, rgb(14 14 14 / 84%) 24% 76%, transparent);
+  }
+}
+
 /* Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {

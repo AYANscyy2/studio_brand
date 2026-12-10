@@ -168,6 +168,9 @@ export const packages: Package[] = [
   },
 ];
 
+const [launchPkg, storePkg, signaturePkg] = packages;
+export const brandPackagePricing = `${launchPkg.name} and ${storePkg.name} have fixed prices. ${signaturePkg.name} starts at ${formatINR(signaturePkg.price)}.`;
+
 /** Bundled in every package. */
 export const bundled = ["Domain", "Basic SEO", "Analytics"];
 
@@ -515,16 +518,14 @@ export type LeadCopy = {
 /**
  * The home hero's handle box. Pressing the button saves the handle (a
  * "quick" lead) and opens /concept with it filled in for the rest.
- * TODO(ayan): review this copy (from Ayan's mockup; "and DM you on Instagram"
- * added so people know what sending their handle does).
  */
 export const heroLead: LeadCopy = {
   label: "See your brand as a store — free",
   fieldLabel: "Your Instagram handle",
   placeholder: "yourbrand",
-  button: "Get my free concept",
-  noteBefore: "We’ll design",
-  noteAfter: "as a homepage and DM you on Instagram. No advance, no card.",
+  button: "Start my free concept request",
+  noteBefore: "Send your handle to start a request for",
+  noteAfter: "and tell us about your products in the next step. We’ll review your request and reply on WhatsApp.",
   missing: "Please add your brand’s Instagram handle.",
   workLink: { label: "See our work", href: "/work" },
 };
@@ -539,9 +540,9 @@ export const creatorLead: LeadCopy = {
   label: "See your own site — free",
   fieldLabel: "Your Instagram handle",
   placeholder: "yourname",
-  button: "Get my free concept",
-  noteBefore: "We’ll design",
-  noteAfter: "as your homepage and media kit and DM you on Instagram. No advance, no card.",
+  button: "Start my free concept request",
+  noteBefore: "Send your handle to start a request for",
+  noteAfter: "and tell us about your work in the next step. We’ll review your request and reply on WhatsApp.",
   missing: "Please add your Instagram handle.",
   workLink: { label: "See packages", href: "#creator-packages" },
 };
@@ -607,8 +608,8 @@ export const about: {
       body: `If your brand is a fit, we design your homepage with your own products before you pay anything. ${freeConcept.noObligation}`,
     },
     {
-      title: "A fixed price and a fixed scope",
-      body: `Every package has a set price and a set list of what’s included. You pay ${aboutPayStart.percent}% ${aboutPayStart.when}, ${aboutPayDesign.percent}% ${aboutPayDesign.when} and ${aboutPayLaunch.percent}% ${aboutPayLaunch.when}.`,
+      title: "A written quote before you start",
+      body: `${brandPackagePricing} You pay ${aboutPayStart.percent}% ${aboutPayStart.when}, ${aboutPayDesign.percent}% ${aboutPayDesign.when} and ${aboutPayLaunch.percent}% ${aboutPayLaunch.when}.`,
     },
     {
       title: "Made for phones first",
@@ -658,39 +659,73 @@ export const clients: CaseStudy[] = [
     overview: [],
     built: ["A site for partner and distributor enquiries"],
     results: [],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/work/bombay-creamery/partnership.webp",
+        alt: "Bombay Creamery’s ice cream range and the “Become a partner” enquiry button.",
+        width: 2720,
+        height: 1700,
+        mobileCard: {
+          src: "/work/bombay-creamery/partnership-mobile.webp",
+          width: 780,
+          height: 900,
+        },
+      },
+    ],
   },
   {
     slug: "unplan",
     name: "Unplan",
-    url: "https://gounplan.com",
+    url: "https://www.gounplan.com",
     kind: "Group travel platform",
     summary: "Creator-led group travel platform with trip search, a host dashboard and chat.",
     lead: false,
     overview: [],
     built: ["Trip search", "Host dashboard", "Chat"],
     results: [],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/work/unplan/homepage.webp",
+        alt: "Unplan’s travel homepage with its Host a Trip and Join a Trip actions.",
+        width: 2720,
+        height: 1700,
+        mobileCard: {
+          src: "/work/unplan/homepage-mobile.webp",
+          width: 780,
+          height: 1560,
+        },
+      },
+    ],
   },
   {
     slug: "zharnyx",
     name: "Zharnyx",
-    url: "https://zharnyx.com",
+    url: "https://www.zharnyx.com",
     kind: "Cybersecurity academy",
     summary: "Cybersecurity academy. A large multi-page site with student login.",
     lead: false,
     overview: [],
     built: ["A large multi-page site", "Student login"],
     results: [],
-    screenshots: [],
+    screenshots: [
+      {
+        src: "/work/zharnyx/homepage.webp",
+        alt: "Zharnyx’s cybersecurity academy homepage with its program blueprint and enrolment options.",
+        width: 2720,
+        height: 1700,
+        mobileCard: {
+          src: "/work/zharnyx/homepage-mobile.webp",
+          width: 780,
+          height: 1560,
+        },
+      },
+    ],
   },
 ];
 
 export type FaqItem = { question: string; answer: string };
 
 // Every answer restates the 2026 rate card.
-const [launchPkg, storePkg, signaturePkg] = packages;
-
 export const faq: FaqItem[] = [
   {
     question: "How does payment work?",

@@ -12,6 +12,8 @@ export type Screenshot = {
   alt: string;
   width: number;
   height: number;
+  /** A tighter crop for narrow project cards. */
+  mobileCard?: { src: string; width: number; height: number };
 };
 
 export type CaseStudy = {

@@ -4,7 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 
 /**
  * Live media-query match. Returns `serverValue` during SSR and hydration,
- * then the real value. Use it to decide what to *render* (cursor, loader).
+ * then the real value. Use it to decide what to *render* (cursor, video).
  * Inside animations, use the plain checks in ./env instead.
  */
 export function useMediaQuery(query: string, serverValue = false): boolean {

@@ -16,6 +16,7 @@ import { MenuIcon } from "./MenuIcon";
 
 type MobileMenuProps = {
   id: string;
+  conceptHref: string;
   isOpen: boolean;
   onClose: () => void;
   /** The hamburger, which gets focus back when the menu closes. */
@@ -31,7 +32,7 @@ const DESKTOP_QUERY = "(min-width: 64rem)";
  * the CTA and contact row. Modal: focus is trapped, Escape closes, focus goes
  * back to the hamburger.
  */
-export function MobileMenu({ id, isOpen, onClose, returnFocusRef }: MobileMenuProps) {
+export function MobileMenu({ id, conceptHref, isOpen, onClose, returnFocusRef }: MobileMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -236,7 +237,7 @@ export function MobileMenu({ id, isOpen, onClose, returnFocusRef }: MobileMenuPr
           </ul>
 
           <div data-menu-rest>
-            <Button href={nav.cta.href} tone="ivory" onClick={onClose}>
+            <Button href={conceptHref} tone="ivory" onClick={onClose}>
               {nav.cta.label}
             </Button>
           </div>

@@ -4,7 +4,7 @@ import { PackageCard } from "@/components/PackageCard";
 import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
 import { Reveal, Stagger } from "@/components/motion";
-import { bundled, carePlan, packages } from "@/content/site";
+import { brandPackagePricing, bundled, carePlan, packages } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 
 /** Summary of the three packages; the full comparison is on /pricing. */
@@ -15,8 +15,8 @@ export function Packages() {
         <SectionIntro
           id="packages-title"
           eyebrow="Packages"
-          title="Fixed price. Fixed scope."
-          intro={`Choose the package that fits your catalogue. Every package includes ${formatList(bundled)}.`}
+          title="Choose your store package."
+          intro={`${brandPackagePricing} Every package includes ${formatList(bundled)}.`}
         />
 
         <Stagger as="ul" variant="card" className="mt-12 grid gap-4 md:mt-16 md:gap-5 lg:grid-cols-3">
