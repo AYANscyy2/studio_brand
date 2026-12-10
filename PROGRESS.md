@@ -563,7 +563,8 @@ dotted progress line; step texts scrolling on the right).
 ### Desktop (from `lg`)
 
 - [x] `SectionIntro` stays above. Two columns, about 5 : 6 (card : text).
-- [x] Left: sticky card (`position: sticky`, top = navbar + ~2rem, height
+- [x] Left: sticky card (`position: sticky`, top = navbar + ~2rem; built
+  square, video edge to edge, 1 : 1 columns, see Session log; was height
   `min(78svh, 760px)`, rounded, `ivory-deep`, no border, `aria-hidden`).
   Six videos stacked, only the active one visible (~300 ms crossfade). Top left
   "01" (Epilogue light, ~6–7rem) + "/06" (Manrope); top right title (Manrope
@@ -947,6 +948,12 @@ dotted progress line; step texts scrolling on the right).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-10 · How it works card, bigger with the details inside (Ayan). The sticky card is now square, like the
+  videos, and the video fills it edge to edge (no inner box, so no edge can show however a browser renders its
+  colour). Number, title, tag and progress sit inside it, in the frames' empty top and bottom; sizes in container
+  units follow the card. Columns 1 : 1: the card is 540px at 1440×900 (the video was 419px), 460px at 1280×720,
+  620px at 1920×1080, and never taller than the screen below the navbar. Phone cards: square, video edge to edge,
+  number inside. Lint + build + 56 browser checks pass.
 - 2026-12-10 · How it works card padding (Ayan: the video ran under the number and its edge showed). The sticky
   card is now a padded column: number + title, then the video as the largest square that fits (container units,
   rounded), then the progress line; nothing overlaps. Phone cards: number row, then a rounded square video, padded.
