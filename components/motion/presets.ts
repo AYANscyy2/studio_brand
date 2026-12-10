@@ -97,8 +97,7 @@ export const STAGGER_PRESETS = {
 } as const;
 
 /**
- * Page heroes (home Hero and PageHero), on one <RevealSequence> that waits for
- * the loader: the label fades in, heading words rise, then the intro lines
+ * Page heroes (home Hero and PageHero), on one <RevealSequence>: the label fades in, heading words rise, then the intro lines
  * and the buttons overlap in. The background video starts with the text, at
  * the top of the timeline: it fades up from ink and settles from a slow zoom
  * underneath (`video.layer`), and its pause button follows (`video.control`).
@@ -124,9 +123,8 @@ export const HERO_PRESET = {
   } satisfies Record<"layer" | "control", SequenceStep>,
 } as const;
 
-/** Navbar: drops in after the loader, hides on scroll down, returns on scroll up. */
+/** Navbar: hides on scroll down, returns on scroll up. */
 export const NAV_PRESET = {
-  enter: { from: { yPercent: -100 }, delay: 0.2, duration: 1.0, ease: EASE.soft },
   hide: { duration: 0.55, ease: "power3.inOut" },
   show: { duration: 0.65, ease: EASE.soft },
   /** px of scroll in one step before the nav hides / returns */

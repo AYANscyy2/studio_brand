@@ -14,7 +14,7 @@ export type RevealProps = {
   className?: string;
   /** fade: small fade-up. image: rise + settle from a slight zoom. */
   variant?: ElementVariant;
-  trigger?: "scroll" | "loader";
+  trigger?: "scroll" | "mount" | "loader";
   start?: string;
   duration?: number;
   ease?: string;
@@ -54,13 +54,12 @@ export function Reveal({
 
       const v = elementVars(variant, isMobileViewport(), { duration, ease, delay, from, fromMobile });
 
-      if (trigger === "scroll") {
-        gsap.fromTo(el, v.from, { ...v.to, scrollTrigger: onceTrigger(el, start ?? v.start) });
-        return;
-      }
-
-      const tween = gsap.fromTo(el, v.from, { ...v.to, paused: true });
-      return onLoaderDone(() => tween.play());
+      const tween = gsap.fromTo(el, v.from, {
+        ...v.to,
+        paused: trigger === "loader",
+        scrollTrigger: trigger === "scroll" ? onceTrigger(el, start ?? v.start) : undefined,
+      });
+      if (trigger === "loader") return onLoaderDone(() => tween.play());
     },
     { scope: ref },
   );

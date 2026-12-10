@@ -12,6 +12,7 @@ import type { CaseStudy } from "@/types/project";
 export const studio = {
   name: "d2a Studio",
   meaning: "dream to action",
+  loaderWords: { desktop: ["catalogue", "lookbook", "checkout"], mobile: ["edit", "site", "shop"] },
   founder: "Mohammed Ayan",
   domain: "d2astudio.in",
   url: "https://d2astudio.in",

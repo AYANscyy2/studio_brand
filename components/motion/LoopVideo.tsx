@@ -3,8 +3,8 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { LoopVideoSet } from "@/content/videos";
-import { cn } from "@/lib/utils";
 import { onLoaderDone } from "./loader-events";
+import { cn } from "@/lib/utils";
 import { stepAttr, type SequenceStep } from "./sequence-context";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 
@@ -22,10 +22,9 @@ export type LoopVideoProps = {
   overlayClassName?: string;
   /** Where the pause button sits inside the box. */
   controlClassName?: string;
-  /** Hero: wait for the loader to finish before playing. */
-  afterLoader?: boolean;
   /** Hero: load the poster straight away instead of lazily. */
   priority?: boolean;
+  afterLoader?: boolean;
   /**
    * Inside a <RevealSequence>: the layer and the pause button become steps of
    * its timeline (heroes: `HERO_PRESET.video`), so they come in with the text.
@@ -57,8 +56,8 @@ export function LoopVideo({
   layerClassName,
   overlayClassName,
   controlClassName,
-  afterLoader = false,
   priority = false,
+  afterLoader = false,
   steps,
 }: LoopVideoProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -70,11 +69,15 @@ export function LoopVideo({
 
   const [near, setNear] = useState(false);
   const [inView, setInView] = useState(false);
-  const [loaderDone, setLoaderDone] = useState(!afterLoader);
   const [visitorPaused, setVisitorPaused] = useState(false);
   const [shown, setShown] = useState(false);
 
-  const active = near && !reducedMotion && !saveData;
+  const [ready, setReady] = useState(!afterLoader);
+  useEffect(() => {
+    if (afterLoader) return onLoaderDone(() => setReady(true));
+  }, [afterLoader]);
+
+  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData;
   const file = tall ? video.tall : video.wide;
 
   useEffect(() => {
@@ -99,21 +102,22 @@ export function LoopVideo({
     };
   }, []);
 
-  useEffect(() => {
-    if (!afterLoader) return;
-    return onLoaderDone(() => setLoaderDone(true));
-  }, [afterLoader]);
-
   // `tall` is here because switching cuts mounts a new <video>.
   useEffect(() => {
     const el = videoRef.current;
     if (!el) return;
-    if (inView && loaderDone && !visitorPaused) el.play().catch(() => {});
+    if (inView && !visitorPaused) el.play().catch(() => {});
     else el.pause();
-  }, [active, tall, inView, loaderDone, visitorPaused]);
+  }, [active, tall, inView, visitorPaused]);
 
   return (
     <div ref={boxRef} className={cn("relative overflow-hidden", className)}>
+      {priority && (
+        <>
+          <link rel="preload" as="image" href={video.tall.poster} media={tallQuery} fetchPriority="high" />
+          <link rel="preload" as="image" href={video.wide.poster} media={`not all and ${tallQuery}`} fetchPriority="high" />
+        </>
+      )}
       <div
         aria-hidden="true"
         className={cn("absolute inset-0", layerClassName)}
@@ -125,6 +129,7 @@ export function LoopVideo({
             src={video.wide.poster}
             alt=""
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
             decoding="async"
             className={cn("absolute inset-0 size-full object-cover", objectClassName)}
           />

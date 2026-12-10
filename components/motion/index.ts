@@ -12,13 +12,13 @@
  *   <Timeline>                  steps on a line that draws as you scroll
  *   <Accordion>                 questions that open one at a time (<details>)
  *   <SwapText>                  live text that fades up when it changes
- *   <Loader>                    first-visit loader (in app/layout.tsx)
  *   <LoopVideo>                 muted background loop: poster first, plays on screen, pause button
  *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
  * shorter and split by lines on mobile. Timings live in ./presets.
  * For one-off GSAP code, import { gsap, useGSAP, … } from "@/components/motion/gsap".
  */
+export { onLoaderDone, markLoaderDone } from "./loader-events";
 export { RevealText, type RevealTextProps } from "./RevealText";
 export { Reveal, type RevealProps } from "./Reveal";
 export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";
@@ -29,8 +29,6 @@ export { Marquee, type MarqueeProps } from "./Marquee";
 export { Timeline, type TimelineProps, type TimelineItem } from "./Timeline";
 export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion";
 export { SwapText, type SwapTextProps } from "./SwapText";
-export { Loader } from "./Loader";
 export { LoopVideo, type LoopVideoProps } from "./LoopVideo";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
-export { onLoaderDone } from "./loader-events";
 export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET } from "./presets";

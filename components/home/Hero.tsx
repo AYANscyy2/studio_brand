@@ -1,3 +1,5 @@
+import { HeadlineLoader } from "./HeadlineLoader";
+import { HeroLine } from "@/components/motion/HeroLine";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/Container";
@@ -41,28 +43,7 @@ export function Hero() {
             </Reveal>
 
             <div className="flex flex-col gap-8 md:gap-12">
-              <RevealText
-                as="h1"
-                id="hero-title"
-                split="words"
-                {...HERO_PRESET.heading}
-                // Sized so "turned into a store." stays on one line: 9.4vw on phones (at
-                // 10.5vw "store." took a third line below ~410px, pushing the handle box
-                // off short screens), 10.5vw on tablets, 9vw from lg, where the side
-                // padding grows.
-                className="text-[clamp(2rem,9.4vw,7rem)] leading-[1] font-semibold tracking-[-0.04em] md:text-[clamp(2.5rem,10.5vw,7rem)] lg:text-[clamp(2.5rem,9vw,7rem)]"
-              >
-                Your Instagram, <br className="hidden md:block" />
-                turned into a{" "}
-                {/* nowrap keeps the full stop with its word once SplitText splits them. */}
-                <span className="whitespace-nowrap">
-                  {/* The page's one Fraunces accent word. wine-light: 6.2:1 on ink. */}
-                  <span className="font-serif font-light text-wine-light italic">
-                    store
-                  </span>
-                  .
-                </span>
-              </RevealText>
+              <HeadlineLoader />
 
               {/* Below xl, one column: paragraph, handle box, creator line. From xl, a grid:
                   paragraph and creator line on the left, the box on the right, all
@@ -78,10 +59,7 @@ export function Hero() {
                   {studio.description}
                 </RevealText>
 
-                <Reveal
-                  {...HERO_PRESET.actions}
-                  className="w-full max-w-[36rem] min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1"
-                >
+                <Reveal {...HERO_PRESET.actions} className="w-full max-w-[36rem] min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
                   {/* The brand's handle: saved as a lead, then the rest on /concept. */}
                   <HeroLead />
                 </Reveal>
@@ -110,10 +88,11 @@ export function Hero() {
           </div>
         </Container>
 
+        <HeroLine home />
         <LoopVideo
+          afterLoader
           video={videos.spark}
           tallQuery="(orientation: portrait)"
-          afterLoader
           priority
           steps={HERO_PRESET.video}
           className="absolute inset-0"

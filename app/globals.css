@@ -64,25 +64,6 @@
   }
 }
 
-/* Loader: only shown when the inline head script in app/layout.tsx sets
-   html[data-loader] (first visit of the session, motion allowed). Without
-   JavaScript the attribute is never set, so the page is never covered. */
-.d2a-loader {
-  display: none;
-}
-
-html[data-loader] .d2a-loader {
-  display: flex;
-  /* Failsafe: if the JS never arrives, get out of the way after 5s. */
-  animation: d2a-loader-failsafe 0s linear 5s forwards;
-}
-
-@keyframes d2a-loader-failsafe {
-  to {
-    visibility: hidden;
-  }
-}
-
 /* Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {

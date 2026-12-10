@@ -24,8 +24,8 @@ export function NameMeaning() {
             >
               <dt
                 className={cn(
-                  "font-serif text-[clamp(5rem,22vw,13rem)] leading-[0.9] tracking-[-0.01em]",
-                  letter === "2" ? "font-light text-wine italic" : "font-normal",
+                  "text-[clamp(5rem,22vw,13rem)] leading-[0.9] tracking-[-0.01em]",
+                  letter === "2" ? "font-serif font-light text-wine italic" : "font-(family-name:--font-fraunces-upright) font-normal",
                 )}
               >
                 {letter}

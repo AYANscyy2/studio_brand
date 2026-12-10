@@ -8,7 +8,6 @@ export default function NotFound() {
     <Section spacing="none" className="flex min-h-[calc(100svh-var(--spacing-nav))] items-center py-16">
       <Container>
         <RevealSequence
-          trigger="loader"
           delay={0.2}
           className="grid items-end gap-8 lg:grid-cols-[auto_1fr] lg:gap-20"
         >
@@ -17,9 +16,9 @@ export default function NotFound() {
             aria-hidden="true"
             from={{ opacity: 0, yPercent: 15 }}
             duration={1.1}
-            className="font-serif text-[clamp(7rem,38vw,18rem)] leading-[0.8] font-normal tracking-[-0.04em] select-none"
+            className="font-(family-name:--font-fraunces-upright) text-[clamp(7rem,38vw,18rem)] leading-[0.8] font-normal tracking-[-0.04em] select-none"
           >
-            4<span className="font-light text-wine italic">0</span>4
+            4<span className="font-serif font-light text-wine italic">0</span>4
           </Reveal>
 
           <div className="flex max-w-xl flex-col items-start gap-6 lg:pb-4">

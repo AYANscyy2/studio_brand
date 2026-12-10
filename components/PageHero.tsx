@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HeroLine } from "@/components/motion/HeroLine";
 import { Container } from "@/components/Container";
 import {
   HERO_PRESET,
@@ -32,8 +33,7 @@ type PageHeroProps = {
  * The ink band that opens an inner page (/work, a case study, …). Same
  * full-screen layout and timeline as the home hero (`components/home/Hero.tsx`),
  * so every page opens the same way: eyebrow at the top, heading at the
- * bottom, intro and buttons in a row under it. It waits for the loader on a
- * first visit and plays straight away after that. With a `video`, the loop
+ * bottom, intro and buttons in a row under it. With a `video`, the loop
  * fills the band behind the text (tall cut in portrait), and a gradient from
  * the bottom keeps the heading readable. The whole band is one timeline: the
  * video starts with the text, fading up from ink and settling as the words rise.
@@ -52,7 +52,6 @@ export function PageHero({
     <ScrollFog>
       <RevealSequence
         as="section"
-        trigger="loader"
         delay={HERO_PRESET.delay}
         aria-labelledby={id}
         className="relative isolate flex min-h-[calc(100svh-var(--spacing-nav))] overflow-hidden bg-ink text-ivory"
@@ -98,12 +97,9 @@ export function PageHero({
                       {intro}
                     </RevealText>
                   )}
-                  <Reveal
-                    {...HERO_PRESET.actions}
-                    className="w-full max-w-[36rem] min-w-0 xl:col-start-2"
-                  >
+                  <div className="w-full max-w-[36rem] min-w-0 xl:col-start-2">
                     {lead}
-                  </Reveal>
+                  </div>
                 </div>
               ) : (intro || children) && (
                 <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between md:gap-12">
@@ -134,11 +130,11 @@ export function PageHero({
           </div>
         </Container>
 
+        <HeroLine />
         {video && (
           <LoopVideo
             video={video}
             tallQuery="(orientation: portrait)"
-            afterLoader
             priority
             steps={HERO_PRESET.video}
             className="absolute inset-0"

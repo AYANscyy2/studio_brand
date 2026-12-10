@@ -7,7 +7,6 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
-import { Loader } from "@/components/motion";
 import { loaderHeadScript } from "@/components/motion/loader-events";
 import { studio } from "@/content/site";
 import { openGraphBase, twitterBase } from "@/lib/metadata";
@@ -16,7 +15,16 @@ const fraunces = Fraunces({
   variable: "--font-fraunces",
   subsets: ["latin"],
   weight: ["300", "400"],
-  style: ["normal", "italic"],
+  style: "italic",
+});
+
+// Upright Fraunces is used for the About monogram and the 404 illustration.
+const frauncesUpright = Fraunces({
+  variable: "--font-fraunces-upright",
+  subsets: ["latin"],
+  weight: "400",
+  style: "normal",
+  preload: false,
 });
 
 const epilogue = Epilogue({
@@ -62,9 +70,8 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      // The head script may add data-loader before React hydrates.
       suppressHydrationWarning
-      className={`${fraunces.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
+      className={`${fraunces.variable} ${frauncesUpright.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
@@ -76,7 +83,6 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Loader />
         <KineticCursor />
         <SmoothScroll>
           <Navbar />

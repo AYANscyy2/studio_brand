@@ -1,48 +1,44 @@
-/**
- * Replaces the old `window` "loaderComplete" event.
- *
- * The loader only runs on the first visit of a session, so anything waiting
- * for it (hero reveal, navbar slide-in) must also run when there's no loader.
- * onLoaderDone() calls back straight away if the loader isn't showing or has
- * already finished, otherwise it waits for markLoaderDone().
- */
+/** Only the first home visit holds the hero sequence. Other routes reveal immediately. */
+const doneEvent = "d2a:headline-done";
+const seenKey = "d2a-loader-seen";
 
-export const LOADER_ATTR = "data-loader";
-export const LOADER_SEEN_KEY = "d2a-loader-seen";
-
-let done = false;
-const listeners = new Set<() => void>();
-
-function loaderShowing(): boolean {
-  return (
-    typeof document !== "undefined" &&
-    document.documentElement.hasAttribute(LOADER_ATTR)
-  );
+export function homeIntroPending() {
+  return document.documentElement.dataset.loader === location.pathname;
 }
 
-/** Run cb once the loader is gone. Returns an unsubscribe function. */
-export function onLoaderDone(cb: () => void): () => void {
-  if (done || !loaderShowing()) {
-    cb();
+export function markLoaderDone() {
+  if (!document.documentElement.hasAttribute("data-loader")) return;
+  delete document.documentElement.dataset.loader;
+  window.dispatchEvent(new Event(doneEvent));
+}
+
+export function onLoaderDone(callback: () => void) {
+  if (!homeIntroPending()) {
+    callback();
     return () => {};
   }
-  listeners.add(cb);
-  return () => {
-    listeners.delete(cb);
-  };
+  window.addEventListener(doneEvent, callback, { once: true });
+  return () => window.removeEventListener(doneEvent, callback);
 }
 
-/** Called by <Loader> as its exit animation finishes. */
-export function markLoaderDone(): void {
-  if (done) return;
-  done = true;
-  listeners.forEach((cb) => cb());
-  listeners.clear();
-}
-
-/**
- * Inline script for <head>: runs before first paint and decides whether the
- * loader shows (first visit this session, motion allowed). If JavaScript is
- * off, this never runs and the page is never covered.
- */
-export const loaderHeadScript = `try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&!sessionStorage.getItem("${LOADER_SEEN_KEY}")){document.documentElement.setAttribute("${LOADER_ATTR}","")}}catch(e){}`;
+// Keep the deadline independent of hydration: even a missing heading cannot hold the page.
+export const loaderHeadScript = `(() => {
+  try {
+    if (sessionStorage.getItem("${seenKey}")) return;
+    sessionStorage.setItem("${seenKey}", "1");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || performance.now() > 4000) return;
+    const root = document.documentElement;
+    const path = location.pathname;
+    if (path === "/" || path === "/index.html") {
+      root.dataset.loader = path;
+      setTimeout(() => {
+        if (!root.hasAttribute("data-loader")) return;
+        delete root.dataset.loader;
+        window.dispatchEvent(new Event("${doneEvent}"));
+      }, 3500);
+    } else {
+      root.dataset.firstVisit = path;
+      setTimeout(() => delete root.dataset.firstVisit, 4000);
+    }
+  } catch {}
+})();`;
