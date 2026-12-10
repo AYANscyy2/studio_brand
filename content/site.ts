@@ -599,7 +599,7 @@ export const about: {
   founder: {
     name: studio.founder,
     role: "Founder",
-    intro: `d2a Studio is a one-person studio. You deal with ${studio.founder} directly, from the free concept to launch.`,
+    intro: `d2a Studio is a small team of designers and developers, led by ${studio.founder}. One point of contact stays with you from the free concept to launch.`,
   },
   // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
   story: [],
@@ -610,8 +610,8 @@ export const about: {
   // TODO(ayan): review the wording; every point restates the Facts.
   principles: [
     {
-      title: "You talk to the person doing the work",
-      body: `From your first message to launch, you deal with ${studio.founder}. No account managers, no hand-offs.`,
+      title: "One point of contact, start to finish",
+      body: "From your first message to launch, you talk to the same person on our team. No being passed around, no repeating yourself.",
     },
     {
       title: "You see it before you pay",

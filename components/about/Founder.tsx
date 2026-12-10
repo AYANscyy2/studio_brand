@@ -38,7 +38,7 @@ export function Founder() {
           <SectionIntro
             id="founder-title"
             eyebrow="Who we are"
-            title="Who you’ll work with."
+            title="The team behind d2a."
             intro={founder.intro}
           />
 

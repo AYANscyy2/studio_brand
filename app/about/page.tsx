@@ -13,7 +13,7 @@ import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: `${studio.name} (“${studio.meaning}”) is ${studio.founder}’s one-person web studio. ${studio.description}`,
+  description: `${studio.name} (“${studio.meaning}”) is a web design and development studio founded by ${studio.founder}. ${studio.description}`,
   path: "/about",
 });
 

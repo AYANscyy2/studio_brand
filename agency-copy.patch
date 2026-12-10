@@ -1,0 +1,65 @@
+--- a/content/site.ts
++++ b/content/site.ts
+@@ -500,7 +500,7 @@
+   founder: {
+     name: studio.founder,
+     role: "Founder",
+-    intro: `d2a Studio is a one-person studio. You deal with ${studio.founder} directly, from the free concept to launch.`,
++    intro: `d2a Studio is a small team of designers and developers, led by ${studio.founder}. One point of contact stays with you from the free concept to launch.`,
+   },
+   // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
+   story: [],
+@@ -511,8 +511,8 @@
+   // TODO(ayan): review the wording; every point restates the Facts.
+   principles: [
+     {
+-      title: "You talk to the person doing the work",
+-      body: `From your first message to launch, you deal with ${studio.founder}. No account managers, no hand-offs.`,
++      title: "One point of contact, start to finish",
++      body: "From your first message to launch, you talk to the same person on our team. No being passed around, no repeating yourself.",
+     },
+     {
+       title: "You see it before you pay",
+--- a/app/about/page.tsx
++++ b/app/about/page.tsx
+@@ -12,7 +12,7 @@
+ 
+ export const metadata: Metadata = pageMetadata({
+   title: "About",
+-  description: `${studio.name} (“${studio.meaning}”) is ${studio.founder}’s one-person web studio. ${studio.description}`,
++  description: `${studio.name} (“${studio.meaning}”) is a web design and development studio founded by ${studio.founder}. ${studio.description}`,
+   path: "/about",
+ });
+ 
+--- a/components/about/Founder.tsx
++++ b/components/about/Founder.tsx
+@@ -38,7 +38,7 @@
+           <SectionIntro
+             id="founder-title"
+             eyebrow="Who we are"
+-            title="Who you’ll work with."
++            title="The team behind d2a."
+             intro={founder.intro}
+           />
+ 
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -2,7 +2,7 @@
+ 
+ # d2a Studio — site rebuild
+ 
+-Marketing site for d2a Studio ("dream to action"), a solo web studio that turns
++Marketing site for d2a Studio ("dream to action"), a web studio that turns
+ Instagram-first brands (fashion, jewellery, skincare, bakery/food, cafés) into
+ proper online stores. Founder: Mohammed Ayan. Domain: d2astudio.in.
+ 
+--- a/README.md
++++ b/README.md
+@@ -1,6 +1,6 @@
+ # d2a Studio — website
+ 
+-Marketing site for d2a Studio ("dream to action"), a solo web studio that turns
++Marketing site for d2a Studio ("dream to action"), a web studio that turns
+ Instagram-first brands into proper online stores. Live at
+ [d2astudio.in](https://d2astudio.in).
+ 
