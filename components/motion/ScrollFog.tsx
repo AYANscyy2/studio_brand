@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { gsap, useGSAP } from "./gsap";
+import { gsap, ScrollTrigger, useGSAP } from "./gsap";
 import { isMobileViewport } from "./env";
 import { useReducedMotion } from "./useMediaQuery";
 import { SCROLL_FOG_PRESET } from "./presets";
@@ -18,29 +18,30 @@ export type ScrollFogProps = {
  * black fog (shrinks, smoke rises from the bottom). Tied to the
  * scrollbar, so scrolling back brings it out again.
  *
- * When the hero fits the viewport, it is sticky inside a
- * wrapper with a one-screen spacer under it, and the wrapper's negative
- * bottom margin pulls the next sections back up to the hero's bottom edge.
- * The hero unsticks after one screen, scrolls away, and its video pauses.
+ * The hero is sticky inside a wrapper with a spacer under it, and the
+ * wrapper's negative bottom margin pulls the next sections back up to the
+ * hero's bottom edge. A hero taller than the screen gets a negative `top`, so
+ * it scrolls until its bottom (the handle box) is in view and only then
+ * sticks. The spacer is the hero's on-screen height (at most one screen); the
+ * hero unsticks after it, scrolls away, and its video pauses.
  * The `.hero-stack ~ *` rule in globals.css lifts those sections above it.
- * Taller heroes, reduced motion and the server-rendered page scroll normally.
+ * Reduced motion and the server-rendered page scroll normally.
  */
 export function ScrollFog({ children }: ScrollFogProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
+  const spacerRef = useRef<HTMLDivElement>(null);
 
-  const [fits, setFits] = useState(false);
+  // The hero's height in px; 0 until measured (server render: no pin).
+  const [height, setHeight] = useState(0);
   const reducedMotion = useReducedMotion();
-  const pin = fits && !reducedMotion;
+  const pin = height > 0 && !reducedMotion;
 
   useEffect(() => {
     const band = stickyRef.current?.firstElementChild;
     if (!(band instanceof HTMLElement)) return;
-    const measure = () => {
-      // The band's min-height is the available screen below the navbar.
-      const available = parseFloat(getComputedStyle(band).minHeight);
-      setFits(band.offsetHeight <= Math.ceil(available));
-    };
+    // offsetHeight ignores the fog's scale, so this is the layout height.
+    const measure = () => setHeight(band.offsetHeight);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(band);
@@ -51,12 +52,18 @@ export function ScrollFog({ children }: ScrollFogProps) {
     };
   }, []);
 
+  // The sticky top and the spacer follow the height: re-measure the triggers.
+  useEffect(() => {
+    if (pin) ScrollTrigger.refresh();
+  }, [pin, height]);
+
   useGSAP(
     () => {
       const root = rootRef.current;
       const sticky = stickyRef.current;
+      const spacer = spacerRef.current;
       const band = sticky?.firstElementChild as HTMLElement | null;
-      if (!root || !sticky || !band || !pin) return;
+      if (!root || !sticky || !spacer || !band || !pin) return;
 
       const p = SCROLL_FOG_PRESET;
       const pausedHere = new Set<HTMLVideoElement>();
@@ -66,9 +73,12 @@ export function ScrollFog({ children }: ScrollFogProps) {
         defaults: { ease: "none" },
         scrollTrigger: {
           trigger: root,
-          // From the very top of the page (the wrapper sits under the navbar).
-          start: () => `top ${root.offsetTop}px`,
-          end: () => `+=${sticky.offsetHeight * p.end}`,
+          // From the moment the hero sticks: the very top of the page (the
+          // wrapper sits under the navbar), or, for a hero taller than the
+          // screen, once its bottom edge has scrolled into view.
+          start: () =>
+            `top ${root.offsetTop + Math.min(0, parseFloat(getComputedStyle(sticky).top) || 0)}px`,
+          end: () => `+=${spacer.offsetHeight * p.end}`,
           scrub: true,
           invalidateOnRefresh: true,
           // Once it's black, stop decoding the video; resume on the way back
@@ -129,11 +139,14 @@ export function ScrollFog({ children }: ScrollFogProps) {
   return (
     <div
       ref={rootRef}
-      className={pin ? "hero-stack -mb-[calc(100svh-var(--spacing-nav))]" : undefined}
+      className={pin ? "hero-stack" : undefined}
+      style={pin ? { marginBottom: `calc(-1 * min(${height}px, 100svh))` } : undefined}
     >
       <div
         ref={stickyRef}
-        className={`${pin ? "sticky top-0" : "relative"} z-0 overflow-hidden bg-ink`}
+        className={`${pin ? "sticky" : "relative"} z-0 overflow-hidden bg-ink`}
+        // Taller than the screen: stick once the hero's bottom meets the screen's.
+        style={pin ? { top: `min(0px, calc(100svh - ${height}px))` } : undefined}
       >
         {children}
 
@@ -155,8 +168,14 @@ export function ScrollFog({ children }: ScrollFogProps) {
         </div>
       </div>
 
-      {/* How long the hero stays put: one screen (its minimum height). */}
-      {pin && <div aria-hidden="true" className="h-[calc(100svh-var(--spacing-nav))]" />}
+      {/* How long the hero stays put: its on-screen height (at most one screen). */}
+      {pin && (
+        <div
+          ref={spacerRef}
+          aria-hidden="true"
+          style={{ height: `min(${height}px, 100svh)` }}
+        />
+      )}
     </div>
   );
 }

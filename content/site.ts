@@ -88,7 +88,6 @@ export type PackageBase = {
   /** Free fixes after launch. */
   fixes: string;
   includes: string[];
-  notIncluded: string[];
 };
 
 export type Package = PackageBase & { id: "launch" | "store" | "signature" };
@@ -113,13 +112,6 @@ export const packages: Package[] = [
       "2 rounds of design changes",
       "30 days of free fixes",
     ],
-    notIncluded: [
-      "Stock tracking",
-      "Customer accounts",
-      "Cash on delivery and shipping rules",
-      "Shiprocket courier tracking",
-      "Order panel, coupons and GST invoices",
-    ],
   },
   {
     id: "store",
@@ -138,12 +130,6 @@ export const packages: Package[] = [
       "Shiprocket courier tracking",
       "Order panel, coupons and GST invoices",
       "60 days of free fixes",
-    ],
-    notIncluded: [
-      "Fully custom design",
-      "Lookbook and brand story pages",
-      "Custom features and integrations",
-      "Speed and SEO tuning",
     ],
   },
   {
@@ -164,7 +150,6 @@ export const packages: Package[] = [
       "Speed and SEO tuning",
       "90 days of priority support",
     ],
-    notIncluded: [],
   },
 ];
 
@@ -852,13 +837,6 @@ export const creatorPackages: CreatorPackage[] = [
       "2 rounds of design changes",
       "30 days of free fixes",
     ],
-    // What Creator Store adds, as Launch lists what Store adds.
-    notIncluded: [
-      "Selling courses, presets or merch",
-      "Paid 1:1 calls with booking",
-      "Automatic downloads for buyers",
-      "Sale alerts",
-    ],
   },
   {
     id: "creator-store",
@@ -878,7 +856,6 @@ export const creatorPackages: CreatorPackage[] = [
       "Downloads sent to buyers automatically",
       "Sale alerts by email and WhatsApp",
     ],
-    notIncluded: [],
   },
 ];
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Check, Minus } from "lucide-react";
+import { Check } from "lucide-react";
 import type { PackageBase, PaymentTerm } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { paymentSchedule } from "@/lib/pricing";
@@ -63,21 +63,6 @@ export function PackageCard({ pkg, detail = "summary", children }: PackageCardPr
         {more > 0 && <li className="pl-7 text-ink/70">+ {more} more</li>}
       </ul>
 
-      {full && pkg.notIncluded.length > 0 && (
-        <div className="mt-6 border-t border-ink/10 pt-6 text-[15px]">
-          <h4 className="text-sm font-semibold tracking-[0.2em] text-ink/70 uppercase">
-            Not included
-          </h4>
-          <ul className="mt-3 flex flex-col gap-2.5 text-ink/70">
-            {pkg.notIncluded.map((item) => (
-              <li key={item} className="flex gap-3">
-                <Minus aria-hidden="true" className="mt-1 size-4 shrink-0" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
 
       {children && <div className="mt-auto pt-8">{children}</div>}
     </div>
