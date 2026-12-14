@@ -35,7 +35,8 @@ Use npm only (`package-lock.json`).
   `assets/d2a-logo-kit/`, trimmed copies in `public/brand/`).
 - **`PROGRESS.md`**: the rebuild plan and what's done.
 - **`functions/api/submit.ts`**: where the forms post (Cloudflare Pages
-  Function: MongoDB + the Apps Script). **`scripts/apps-script.gs`**: the
+  Function: MongoDB + the Apps Script; `npm run build` bundles it into
+  `out/_worker.js`, see "Forms"). **`scripts/apps-script.gs`**: the
   Sheet and email side. See "Forms".
 - **Favicon, app icons and the social preview image** are plain files in
   `app/` (`favicon.ico`, `icon.svg`, `icon.png`, `apple-icon.png`,
@@ -132,8 +133,19 @@ the real thing:
 1. Copy `.dev.vars.example` to `.dev.vars` (git-ignored) and fill in the
    secrets. It already points at a test database (`MONGODB_DB=d2a_test`) so
    test entries stay apart.
-2. `npm run build`, then `npx wrangler pages dev out`, and open the URL it
-   prints.
+2. `npm run build`, then `npx wrangler pages dev out --bundle`, and open the
+   URL it prints. (`--bundle` because `wrangler.toml` sets `no_bundle`: see
+   below.)
+
+**Why the function is bundled in `npm run build`:** Cloudflare Pages compiles
+a `functions/` folder with its own Wrangler 3, which breaks the MongoDB
+driver (`bson`: "Cannot read properties of undefined (reading
+'resetState')"). So `scripts/build-worker.mjs` bundles
+`functions/api/submit.ts` with this project's Wrangler 4 into
+`out/_worker.js` (plus `out/_routes.json`, so it only runs on `/api/*`), and
+`no_bundle = true` makes Pages upload it as it is. On the Pages build machine
+the script then removes the cloned `functions/` folder so Pages doesn't
+compile it again. Edit the function in `functions/api/submit.ts` as before.
 
 ### Adding or renaming a field
 

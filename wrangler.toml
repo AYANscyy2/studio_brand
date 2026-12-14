@@ -9,3 +9,8 @@ pages_build_output_dir = "out"
 # need is written down.)
 compatibility_date = "2026-12-09"
 compatibility_flags = ["nodejs_compat"]
+
+# The form function is bundled by `npm run build` (scripts/build-worker.mjs)
+# into out/_worker.js with this project's Wrangler 4. Pages must upload it as
+# it is: its own Wrangler 3 would re-bundle it and break the MongoDB driver.
+no_bundle = true

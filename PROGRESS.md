@@ -700,10 +700,12 @@ dotted progress line; step texts scrolling on the right).
 
 ## Needs from Ayan
 
+- [ ] **Rotate the MongoDB password** (it was committed to the public repo
+      in `.env.example`, 2026-12-15): Atlas → Database Access → edit the
+      site user → new password; use the new string everywhere.
 - [ ] **Forms on Cloudflare Pages** (project `studio-brand`, 2026-12-15):
-      add the `MONGODB_URI` secret (Settings → Variables and Secrets →
-      Production; `APPS_SCRIPT_URL` is in), push, check the build's function
-      step passes, test a form on `studio-brand.pages.dev` (MongoDB + Sheet +
+      push; add the new `MONGODB_URI` secret (Settings → Variables and Secrets →
+      Production; `APPS_SCRIPT_URL` is in), retry the deploy, test a form on `studio-brand.pages.dev` (MongoDB + Sheet +
       email), then move `d2astudio.in` + `www` from Vercel to Pages (keep the
       mail DNS records) and delete `NEXT_PUBLIC_FORM_ENDPOINT` / the Vercel
       project.
@@ -957,10 +959,15 @@ dotted progress line; step texts scrolling on the right).
 
 ## Session log
 - 2026-12-15 · Forms setup on Cloudflare Pages. Apps Script deployed; its URL is a Pages secret and in `.dev.vars`.
-  The first Pages build failed to publish `/api/submit`: Cloudflare's built-in Wrangler 3 bundles `bson` 7 wrong
-  (`Cannot read properties of undefined (reading 'resetState')`, reproduced locally with wrangler@3; fine with 4).
-  Added `wrangler@^4` as a dev dependency (Ayan's OK) so the build uses it. Lint, build and the function (local
-  `wrangler pages dev`) pass. Meanwhile the Vercel site posts straight to the Apps Script (Sheet + email only).
+  Pages builds failed to publish `/api/submit`: Pages compiles `functions/` with its own Wrangler 3 (ignores the
+  project's), whose bundler breaks `bson` 7 (`Cannot read properties of undefined (reading 'resetState')`).
+  Fix: `npm run build` now runs `scripts/build-worker.mjs`, which bundles the function with the project's Wrangler 4
+  (`wrangler@^4` dev dependency) into `out/_worker.js` + `_routes.json` (`/api/submit` only); `no_bundle = true` in
+  `wrangler.toml`; on Pages (`CF_PAGES`) the cloned `functions/` is removed after bundling. Local dev is now
+  `wrangler pages dev out --bundle`. Checked: Wrangler 3 preview deploy (`worker-test` branch) publishes; the function
+  answers, pages 200, `/aboutus` 301, headers present. Found the MongoDB password committed in `.env.example`
+  (3d58455, public): blanked; Ayan to rotate it.
+
 - 2026-12-10 · How it works card, bigger with the details inside (Ayan). The sticky card is now square, like the
   videos, and the video fills it edge to edge (no inner box, so no edge can show however a browser renders its
   colour). Number, title, tag and progress sit inside it, in the frames' empty top and bottom; sizes in container

@@ -1,5 +1,5 @@
 # Secrets for the form function (functions/api/submit.ts) when running it
-# locally with `npx wrangler pages dev out`. Copy to .dev.vars (git-ignored)
+# locally with `npx wrangler pages dev out --bundle`. Copy to .dev.vars (git-ignored)
 # and fill in. In production these live in Cloudflare Pages → Settings →
 # Variables and Secrets, never in the repo. Setup: README → "Forms".
 
