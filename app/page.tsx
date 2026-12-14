@@ -28,10 +28,10 @@ export default function Home() {
       <Marquee items={niches} />
       <ClientStrip />
       <Problem />
-      <WhatYouGet />
-      <Work />
-      <Packages />
       <Process />
+      <Packages />
+      <Work />
+      <WhatYouGet />
       <FreeConcept />
       <Faq />
       <FinalCta />

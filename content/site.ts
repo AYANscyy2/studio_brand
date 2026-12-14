@@ -14,6 +14,7 @@ export const studio = {
   meaning: "dream to action",
   loaderWords: { desktop: ["catalogue", "lookbook", "checkout"], mobile: ["edit", "site", "shop"] },
   founder: "Mohammed Ayan",
+  cofounder: "Shreeya Mahapatra",
   domain: "d2astudio.in",
   url: "https://d2astudio.in",
   audience:
@@ -101,8 +102,8 @@ export const packages: Package[] = [
     price: 17999,
     priceFrom: false,
     summary: "Made for brands taking orders in DMs who want a real checkout.",
-    timeline: "10–14 working days",
-    fixes: "30 days",
+    timeline: "1–2 weeks",
+    fixes: "15 days",
     includes: [
       "Up to 25 products with size and colour variants",
       "Bag and Razorpay checkout on your own account",
@@ -110,7 +111,7 @@ export const packages: Package[] = [
       "Order on WhatsApp from any product",
       "Domain for 1 year, basic SEO and Analytics",
       "2 rounds of design changes",
-      "30 days of free fixes",
+      "15 days of free fixes",
     ],
   },
   {
@@ -120,8 +121,8 @@ export const packages: Package[] = [
     price: 34999,
     priceFrom: false,
     summary: "Made for brands shipping daily that need stock, COD and tracking.",
-    timeline: "3–4 weeks",
-    fixes: "60 days",
+    timeline: "2–3 weeks",
+    fixes: "30 days",
     includes: [
       "Everything in Launch, plus",
       "Up to 150 products with stock tracking",
@@ -129,7 +130,7 @@ export const packages: Package[] = [
       "Cash on delivery and shipping rules",
       "Shiprocket courier tracking",
       "Order panel, coupons and GST invoices",
-      "60 days of free fixes",
+      "30 days of free fixes",
     ],
   },
   {
@@ -139,8 +140,8 @@ export const packages: Package[] = [
     price: 54999,
     priceFrom: true,
     summary: "Made for established labels where the website is the brand.",
-    timeline: "5–8 weeks",
-    fixes: "90 days, priority",
+    timeline: "3–4 weeks",
+    fixes: "60 days, priority",
     includes: [
       "Everything in Store, plus",
       "Fully custom design for your brand",
@@ -148,7 +149,7 @@ export const packages: Package[] = [
       "Unlimited products",
       "Custom features and integrations",
       "Speed and SEO tuning",
-      "90 days of priority support",
+      "60 days of priority support",
     ],
   },
 ];
@@ -582,7 +583,7 @@ export const about: {
   /** d2a, letter by letter (the "2" is set in wine italic, as in the wordmark). */
   name: { letter: string; word: string }[];
   nameLine: string;
-  founder: { name: string; role: string; intro: string };
+  team: { intro: string; people: { name: string; role: string }[] };
   story: string[];
   photo: AboutPhoto | null;
   video: AboutVideo | null;
@@ -596,10 +597,12 @@ export const about: {
   // TODO(ayan): review.
   nameLine:
     "You bring the dream: the brand you’ve built on Instagram. We bring the action: a store that takes orders.",
-  founder: {
-    name: studio.founder,
-    role: "Founder",
-    intro: `d2a Studio is a small team of designers and developers, led by ${studio.founder}. One point of contact stays with you from the free concept to launch.`,
+  team: {
+    intro: `d2a Studio is a small team of designers and developers, led by co-founders ${studio.founder} and ${studio.cofounder}. One point of contact stays with you from the free concept to launch.`,
+    people: [
+      { name: studio.founder, role: "Founder" },
+      { name: studio.cofounder, role: "Co-founder" },
+    ],
   },
   // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
   story: [],
@@ -778,7 +781,7 @@ export const creatorAudience = `Made for creators with about ${creatorFollowers}
 /* Announcement bar: the ink strip above the navbar on every page but home. */
 /* ------------------------------------------------------------------------ */
 
-/** A plain line, then a bold link. An item that links to the page you're on is left out. */
+/** A plain line, then a bold link. The sequence is shared across pages. */
 export type Announcement = { text: string; link: NavLink };
 
 /** Empty list → no bar. Real offers only: no discounts, countdowns or "limited". */

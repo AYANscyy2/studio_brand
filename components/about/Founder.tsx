@@ -7,11 +7,11 @@ import { about } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 /**
- * Who you'll work with. The photo and the story only show once Ayan sends
+ * The team behind d2a. The photo and the story only show once Ayan sends
  * them (about.photo, about.story in content/site.ts).
  */
 export function Founder() {
-  const { founder, photo, story } = about;
+  const { team, photo, story } = about;
 
   return (
     <Section aria-labelledby="founder-title" className="pt-0 md:pt-0">
@@ -39,13 +39,17 @@ export function Founder() {
             id="founder-title"
             eyebrow="Who we are"
             title="The team behind d2a."
-            intro={founder.intro}
+            intro={team.intro}
           />
 
-          <Reveal className="border-t border-ink/15 pt-5">
-            <p className="font-display text-2xl font-semibold tracking-tight">{founder.name}</p>
-            <p className="mt-1 text-ink/70">{founder.role}</p>
-          </Reveal>
+          <div className="grid gap-8 sm:grid-cols-2">
+            {team.people.map((person) => (
+              <Reveal key={person.name} className="border-t border-ink/15 pt-5">
+                <p className="font-display text-2xl font-semibold tracking-tight">{person.name}</p>
+                <p className="mt-1 text-ink/70">{person.role}</p>
+              </Reveal>
+            ))}
+          </div>
 
           {story.length > 0 && (
             <div className="flex max-w-2xl flex-col gap-4">

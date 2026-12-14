@@ -2,24 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, type ReactNode } from "react";
 import { ANNOUNCEMENT_PRESET } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
-import { gsap, ScrollTrigger, useGSAP } from "@/components/motion/gsap";
+import { gsap, useGSAP } from "@/components/motion/gsap";
 import { announcements, type Announcement } from "@/content/site";
-import { cn, isActivePath } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 /**
  * The ink strip above the navbar, on every page but home. It sits in the page
  * flow (not sticky), so it scrolls away and the sticky navbar takes the top.
- * An announcement that links to the page you're on is left out.
  */
 export function AnnouncementBar() {
-  const pathname = usePathname();
-  if (pathname === "/") return null;
-  const items = announcements.filter((item) => !isActivePath(pathname, item.link.href));
-  if (items.length === 0) return null;
-  return <Bar items={items} />;
+  if (announcements.length === 0) return null;
+  return (
+    <AnnouncementVisibility>
+      <Bar items={announcements} />
+    </AnnouncementVisibility>
+  );
+}
+
+/** Home hides the strip but keeps the same track and animation for the next page. */
+function AnnouncementVisibility({ children }: { children: ReactNode }) {
+  const hidden = usePathname() === "/";
+  return (
+    <div hidden={hidden} data-announcement-bar={hidden ? undefined : ""}>
+      {children}
+    </div>
+  );
 }
 
 /** Enough copies of the list that one half of the track is always wider than a 1920px screen. */
@@ -38,24 +48,23 @@ function Bar({ items }: { items: Announcement[] }) {
       const track = trackRef.current;
       if (!bar || !track || !contextSafe || prefersReducedMotion()) return;
 
-      const duration = () => track.scrollWidth / 2 / ANNOUNCEMENT_PRESET.pxPerSecond;
       const tween = gsap.fromTo(
         track,
         { xPercent: 0 },
-        { xPercent: -50, duration: duration(), ease: "none", repeat: -1 },
+        { xPercent: -50, ease: "none", repeat: -1, paused: true },
       );
 
-      // Fonts and resizes change the width: keep the speed.
-      const observer = new ResizeObserver(() => tween.duration(duration()));
+      // A hidden track has no width. Keep its previous duration and position on Home.
+      const observer = new ResizeObserver(() => {
+        const width = track.scrollWidth;
+        if (width > 0) tween.duration(width / 2 / ANNOUNCEMENT_PRESET.pxPerSecond);
+      });
       observer.observe(track);
 
-      // Only run while on screen.
-      ScrollTrigger.create({
-        trigger: bar,
-        start: "top bottom",
-        end: "bottom top",
-        onToggle: (self) => (self.isActive ? tween.play() : tween.pause()),
+      const visibility = new IntersectionObserver(([entry]) => {
+        tween.paused(!entry.isIntersecting);
       });
+      visibility.observe(bar);
 
       // Hovering eases it to a stop so the links are easy to click (mouse only).
       const easeTo = (timeScale: number) =>
@@ -70,6 +79,7 @@ function Bar({ items }: { items: Announcement[] }) {
 
       return () => {
         observer.disconnect();
+        visibility.disconnect();
         bar.removeEventListener("pointerenter", slowDown);
         bar.removeEventListener("pointerleave", speedUp);
       };
@@ -103,7 +113,6 @@ function Bar({ items }: { items: Announcement[] }) {
   return (
     <aside
       ref={barRef}
-      data-announcement-bar=""
       aria-label="Announcements"
       className="relative z-51 flex h-banner items-center overflow-hidden bg-ink text-[0.8125rem] leading-none text-ivory md:text-sm"
     >

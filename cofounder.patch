@@ -1,0 +1,97 @@
+--- a/content/site.ts
++++ b/content/site.ts
+@@ -12,6 +12,7 @@
+   name: "d2a Studio",
+   meaning: "dream to action",
+   founder: "Mohammed Ayan",
++  cofounder: "Shreeya Mahapatra",
+   domain: "d2astudio.in",
+   url: "https://d2astudio.in",
+   audience:
+@@ -483,7 +484,7 @@
+   /** d2a, letter by letter (the "2" is set in wine italic, as in the wordmark). */
+   name: { letter: string; word: string }[];
+   nameLine: string;
+-  founder: { name: string; role: string; intro: string };
++  team: { intro: string; people: { name: string; role: string }[] };
+   story: string[];
+   photo: AboutPhoto | null;
+   video: AboutVideo | null;
+@@ -497,10 +498,12 @@
+   // TODO(ayan): review.
+   nameLine:
+     "You bring the dream: the brand you’ve built on Instagram. We bring the action: a store that takes orders.",
+-  founder: {
+-    name: studio.founder,
+-    role: "Founder",
+-    intro: `d2a Studio is a small team of designers and developers, led by ${studio.founder}. One point of contact stays with you from the free concept to launch.`,
++  team: {
++    intro: `d2a Studio is a small team of designers and developers, led by co-founders ${studio.founder} and ${studio.cofounder}. One point of contact stays with you from the free concept to launch.`,
++    people: [
++      { name: studio.founder, role: "Founder" },
++      { name: studio.cofounder, role: "Co-founder" },
++    ],
+   },
+   // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
+   story: [],
+--- a/app/about/page.tsx
++++ b/app/about/page.tsx
+@@ -12,7 +12,7 @@
+ 
+ export const metadata: Metadata = pageMetadata({
+   title: "About",
+-  description: `${studio.name} (“${studio.meaning}”) is a web design and development studio founded by ${studio.founder}. ${studio.description}`,
++  description: `${studio.name} (“${studio.meaning}”) is a web design and development studio founded by ${studio.founder} and ${studio.cofounder}. ${studio.description}`,
+   path: "/about",
+ });
+ 
+--- a/app/layout.tsx
++++ b/app/layout.tsx
+@@ -35,7 +35,7 @@
+     template: `%s · ${studio.name}`,
+   },
+   description: studio.description,
+-  authors: [{ name: studio.founder }],
++  authors: [{ name: studio.founder }, { name: studio.cofounder }],
+   creator: studio.name,
+   metadataBase: new URL(studio.url),
+   // Defaults (the 404 uses them). Pages set their own: pageMetadata() in
+--- a/components/about/Founder.tsx
++++ b/components/about/Founder.tsx
+@@ -7,11 +7,11 @@
+ import { cn } from "@/lib/utils";
+ 
+ /**
+- * Who you'll work with. The photo and the story only show once Ayan sends
++ * The team behind d2a. The photo and the story only show once Ayan sends
+  * them (about.photo, about.story in content/site.ts).
+  */
+ export function Founder() {
+-  const { founder, photo, story } = about;
++  const { team, photo, story } = about;
+ 
+   return (
+     <Section aria-labelledby="founder-title" className="pt-0 md:pt-0">
+@@ -39,13 +39,17 @@
+             id="founder-title"
+             eyebrow="Who we are"
+             title="The team behind d2a."
+-            intro={founder.intro}
++            intro={team.intro}
+           />
+ 
+-          <Reveal className="border-t border-ink/15 pt-5">
+-            <p className="font-display text-2xl font-semibold tracking-tight">{founder.name}</p>
+-            <p className="mt-1 text-ink/70">{founder.role}</p>
+-          </Reveal>
++          <div className="grid gap-8 sm:grid-cols-2">
++            {team.people.map((person) => (
++              <Reveal key={person.name} className="border-t border-ink/15 pt-5">
++                <p className="font-display text-2xl font-semibold tracking-tight">{person.name}</p>
++                <p className="mt-1 text-ink/70">{person.role}</p>
++              </Reveal>
++            ))}
++          </div>
+ 
+           {story.length > 0 && (
+             <div className="flex max-w-2xl flex-col gap-4">

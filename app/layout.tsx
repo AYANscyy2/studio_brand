@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     template: `%s · ${studio.name}`,
   },
   description: studio.description,
-  authors: [{ name: studio.founder }],
+  authors: [{ name: studio.founder }, { name: studio.cofounder }],
   creator: studio.name,
   metadataBase: new URL(studio.url),
   // Defaults (the 404 uses them). Pages set their own: pageMetadata() in

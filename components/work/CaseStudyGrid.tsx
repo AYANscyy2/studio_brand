@@ -15,38 +15,19 @@ type CaseStudyGridProps = {
   className?: string;
 };
 
-/**
- * The case-study bento (home Work section and /work). On desktop the lead
- * client takes a tall tile on the left and the others stack beside it.
- * Phones get one column. Screenshots and their mobile crops come from
- * content/site.ts.
- */
 export function CaseStudyGrid({ headingAs, slugs, className }: CaseStudyGridProps) {
   const shown = slugs ? clients.filter((client) => slugs.includes(client.slug)) : clients;
-  const lead = shown.length > 1 ? shown.find((client) => client.lead) : undefined;
-  const rest = shown.filter((client) => client !== lead);
 
   return (
-    <Stagger
-      as="ul"
-      variant="card"
-      className={cn("grid gap-4 md:gap-5", lead && "lg:grid-cols-12", className)}
-    >
-      {lead && (
-        <li className="lg:col-span-7 lg:row-span-2">
-          <Tile client={lead} index={shown.indexOf(lead)} size="lead" headingAs={headingAs} />
-        </li>
-      )}
-      {rest.map((client) => (
-        <li key={client.slug} className={cn(lead && "lg:col-span-5")}>
-          <Tile
-            client={client}
-            index={shown.indexOf(client)}
-            size={lead ? "small" : "solo"}
-            headingAs={headingAs}
-          />
-        </li>
-      ))}
+    <Stagger as="ul" variant="card" className={cn("grid gap-5 md:grid-cols-2 md:gap-6", className)}>
+      {shown.map((client, index) => {
+        const wide = client.lead || shown.length === 1;
+        return (
+          <li key={client.slug} className={cn("min-w-0", wide && "md:col-span-2")}>
+            <Tile client={client} index={index} wide={wide} headingAs={headingAs} />
+          </li>
+        );
+      })}
     </Stagger>
   );
 }
@@ -54,37 +35,26 @@ export function CaseStudyGrid({ headingAs, slugs, className }: CaseStudyGridProp
 type TileProps = {
   client: CaseStudy;
   index: number;
-  /** lead: the tall tile. small: stacked beside it. solo: a card on its own row. */
-  size: "lead" | "small" | "solo";
+  wide: boolean;
   headingAs?: "h2" | "h3";
 };
 
-function Tile({ client, index, size, headingAs: Heading = "h3" }: TileProps) {
+function Tile({ client, index, wide, headingAs: Heading = "h3" }: TileProps) {
   const screenshot = client.screenshots[0];
-  const big = size !== "small";
 
   return (
     <Link
       href={`/work/${client.slug}`}
       data-cursor="VIEW WORK"
       className={cn(
-        "group flex h-full flex-col rounded-3xl bg-ink/[0.04] p-5 transition-colors duration-500 ease-kinetic hover:bg-ink/[0.07] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
-        big ? "md:p-8" : "md:p-6",
+        "group flex h-full flex-col rounded-3xl gap-5 bg-ink/[0.04] p-4 sm:gap-6 sm:p-6 transition-colors duration-500 ease-kinetic hover:bg-ink/[0.07] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
+        wide && screenshot && "md:grid md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:items-center lg:gap-10",
       )}
     >
-      <div className="flex items-center justify-between gap-4 text-sm font-semibold text-ink/70">
-        <span>{String(index + 1).padStart(2, "0")}</span>
-        <span>{client.kind}</span>
-      </div>
-
       {screenshot && (
         <Reveal
           variant="image"
-          className={cn(
-            "relative mt-5 w-full overflow-hidden rounded-2xl bg-ink/10",
-            "aspect-[4/5] sm:aspect-[16/10]",
-            size === "lead" && "lg:aspect-auto lg:min-h-[24rem] lg:flex-1",
-          )}
+          className="relative aspect-square w-full overflow-hidden rounded-2xl bg-ink/10 sm:aspect-[16/10]"
         >
           <div className="absolute inset-0 transition-[scale] duration-1000 ease-kinetic motion-safe:group-hover:scale-[1.03]">
             <picture>
@@ -108,11 +78,16 @@ function Tile({ client, index, size, headingAs: Heading = "h3" }: TileProps) {
         </Reveal>
       )}
 
-      <div className={cn("flex flex-col", size !== "lead" && "flex-1")}>
+      <div className={cn("flex min-w-0 flex-1 flex-col", wide && "md:py-2")}>
+        <div className="flex items-baseline justify-between gap-4 text-sm font-semibold text-ink/70">
+          <span>{String(index + 1).padStart(2, "0")}</span>
+          <span className="text-right">{client.kind}</span>
+        </div>
         <Heading
           className={cn(
             "tracking-[-0.03em] transition-colors duration-500 group-hover:text-wine",
-            big ? "mt-8 text-4xl md:mt-10 md:text-6xl" : "mt-6 text-3xl md:text-4xl",
+            "mt-4 text-3xl lg:text-4xl",
+            wide && "lg:text-5xl",
           )}
         >
           {client.name}
