@@ -700,6 +700,14 @@ dotted progress line; step texts scrolling on the right).
 
 ## Needs from Ayan
 
+- [ ] **Forms on Cloudflare Pages** (project `studio-brand`, 2026-12-15):
+      add the `MONGODB_URI` secret (Settings → Variables and Secrets →
+      Production; `APPS_SCRIPT_URL` is in), push, check the build's function
+      step passes, test a form on `studio-brand.pages.dev` (MongoDB + Sheet +
+      email), then move `d2astudio.in` + `www` from Vercel to Pages (keep the
+      mail DNS records) and delete `NEXT_PUBLIC_FORM_ENDPOINT` / the Vercel
+      project.
+
 - [ ] **How it works tags** (`processSteps` in `content/site.ts`, marked
       `TODO(ayan)`): "No advance, no card", "We agree a package", "Valid for
       7 days", then the payment for steps 4–6 ("30% to start", …).
@@ -948,6 +956,11 @@ dotted progress line; step texts scrolling on the right).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-15 · Forms setup on Cloudflare Pages. Apps Script deployed; its URL is a Pages secret and in `.dev.vars`.
+  The first Pages build failed to publish `/api/submit`: Cloudflare's built-in Wrangler 3 bundles `bson` 7 wrong
+  (`Cannot read properties of undefined (reading 'resetState')`, reproduced locally with wrangler@3; fine with 4).
+  Added `wrangler@^4` as a dev dependency (Ayan's OK) so the build uses it. Lint, build and the function (local
+  `wrangler pages dev`) pass. Meanwhile the Vercel site posts straight to the Apps Script (Sheet + email only).
 - 2026-12-10 · How it works card, bigger with the details inside (Ayan). The sticky card is now square, like the
   videos, and the video fills it edge to edge (no inner box, so no edge can show however a browser renders its
   colour). Number, title, tag and progress sit inside it, in the frames' empty top and bottom; sizes in container
