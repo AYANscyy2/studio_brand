@@ -4,7 +4,8 @@
  * Receives the /concept, /creators and /contact forms and the handle boxes
  * at the top of the home page and /creators from d2astudio.in, adds a row to
  * this spreadsheet (one tab per form) and emails the details to the studio.
- * Setup steps are in the README ("Forms").
+ * It also sends the person a short branded "we've got it" email (see
+ * sendAutoReply). Setup steps are in the README ("Forms").
  *
  * Entries normally arrive from the site's Cloudflare function
  * (functions/api/submit.ts), which also saves them to MongoDB and sends
@@ -22,6 +23,26 @@ const SITE_URL = "https://d2astudio.in";
 const HONEYPOT = "website";
 /** Longest value kept from any field. */
 const MAX_LENGTH = 2000;
+
+/**
+ * Auto-replies go out from this address, never from the Gmail account that
+ * owns the script. It must be added in that Gmail under Settings → Accounts →
+ * "Send mail as" (via Brevo SMTP); until it is, no auto-reply is sent.
+ */
+const REPLY_FROM = "business@d2astudio.in";
+/** One auto-reply per address in this many seconds (repeat sends, bots). */
+const REPLY_GAP_SECONDS = 6 * 60 * 60;
+/** Contact links in the auto-reply. Keep in step with content/site.ts (contact, socials). */
+const WHATSAPP_URL = "https://wa.me/917749977352";
+const INSTAGRAM_HANDLE = "@d2astudio.in";
+const INSTAGRAM_URL = "https://instagram.com/d2astudio.in";
+/** Brand colours, from app/globals.css. */
+const INK = "#0E0E0E";
+const IVORY = "#F7F3EC";
+const WINE = "#A84D74";
+const WINE_LIGHT = "#C97A9C";
+/** Same as content/site.ts freeConcept.noObligation. */
+const NO_OBLIGATION = "Free: no advance, no card. Like it? We build it. If not, you owe nothing.";
 
 /**
  * Fields per form, in column order. Keep these in step with the `name`s in
@@ -45,6 +66,15 @@ const FORMS = {
       ["email", "Email"],
       ["message", "Message"],
     ],
+    autoReply: (v) => ({
+      subject: "We’ve got your free concept request",
+      lines: [
+        `We’ve got your free concept request${v.handle ? ` for @${v.handle}` : ""}.`,
+        "We’ll look at your Instagram and products, then reply on WhatsApp.",
+        "If your brand is a fit, we design your homepage with your own products before you pay anything.",
+        NO_OBLIGATION,
+      ],
+    }),
   },
   creator: {
     sheet: "Creators",
@@ -60,6 +90,15 @@ const FORMS = {
       ["email", "Email"],
       ["message", "Message"],
     ],
+    autoReply: (v) => ({
+      subject: "We’ve got your free concept request",
+      lines: [
+        `We’ve got your free creator concept request${v.handle ? ` for @${v.handle}` : ""}.`,
+        "We’ll look at your Instagram and your work, then reply on WhatsApp.",
+        "If it’s a fit, we design your homepage and media kit before you pay anything.",
+        NO_OBLIGATION,
+      ],
+    }),
   },
   contact: {
     sheet: "Contact",
@@ -69,10 +108,18 @@ const FORMS = {
       ["reply", "Email or WhatsApp"],
       ["message", "Message"],
     ],
+    autoReply: () => ({
+      subject: "We’ve got your message",
+      lines: [
+        "We’ve got your message. We’ll read it and reply to this email.",
+        "You can also reach us on WhatsApp.",
+      ],
+    }),
   },
   // The handle boxes at the top of the home page (lane "brand") and /creators
   // (lane "creator"): just the handle. They're then asked for the rest, so the
-  // same person may also arrive as a "concept" or "creator" entry.
+  // same person may also arrive as a "concept" or "creator" entry. No email
+  // address here, so no auto-reply.
   quick: {
     sheet: "Quick",
     subject: (v) =>
@@ -127,6 +174,11 @@ function doPost(e) {
   } catch (err) {
     console.error(err);
   }
+  try {
+    sendAutoReply(form, values);
+  } catch (err) {
+    console.error(err);
+  }
 
   return reply(json, true);
 }
@@ -164,6 +216,139 @@ function notify(form, values) {
   const replyTo = [values.email, values.reply].find(isEmail);
   if (replyTo) options.replyTo = replyTo;
   MailApp.sendEmail(options);
+}
+
+/**
+ * The "we've got it" email to the person who sent the form, from REPLY_FROM.
+ * Only their first name and a valid handle are used, never their message, so
+ * the form can't be used to send someone else's text to a stranger's inbox.
+ */
+function sendAutoReply(form, values) {
+  if (!form.autoReply) return;
+  const to = [values.email, values.reply].find(isEmail);
+  if (!to) return;
+
+  const aliases = GmailApp.getAliases().map((a) => a.toLowerCase());
+  if (aliases.indexOf(REPLY_FROM.toLowerCase()) === -1) {
+    console.warn(`No auto-reply sent: add ${REPLY_FROM} in Gmail → Settings → Accounts → "Send mail as".`);
+    return;
+  }
+
+  const cache = CacheService.getScriptCache();
+  const key = "replied:" + to.toLowerCase();
+  if (cache.get(key)) return;
+
+  const handle = /^[A-Za-z0-9._]{1,30}$/.test(values.instagram || "") ? values.instagram : "";
+  const message = form.autoReply({ handle });
+  const first = firstName(values.name);
+
+  GmailApp.sendEmail(to, message.subject, autoReplyText(message, first), {
+    from: REPLY_FROM,
+    name: "d2a Studio",
+    replyTo: REPLY_FROM,
+    htmlBody: autoReplyHtml(message, first),
+  });
+  cache.put(key, "1", REPLY_GAP_SECONDS);
+}
+
+/** "Priya" from "Priya Sharma"; empty if it doesn't look like a name. */
+function firstName(name) {
+  const first = String(name || "").trim().split(/\s+/)[0] || "";
+  return first.length <= 30 && !/[<>@/:]/.test(first) ? first : "";
+}
+
+function autoReplyText(message, first) {
+  return [
+    first ? `Thanks, ${first}.` : "Thanks.",
+    "",
+    message.lines.join("\n\n"),
+    "",
+    `WhatsApp: ${WHATSAPP_URL}`,
+    `Instagram: ${INSTAGRAM_HANDLE} (${INSTAGRAM_URL})`,
+    `Website: ${SITE_URL}`,
+    "",
+    "d2a Studio",
+    "",
+    "You’re getting this because you sent a form on d2astudio.in. Not you? Just reply and tell us.",
+  ].join("\n");
+}
+
+/**
+ * The branded HTML version: tables and inline styles so Gmail, Apple Mail and
+ * Outlook all show it the same. The wordmark is text, so it shows even with
+ * images off; web fonts don't load in most mail apps, so Georgia stands in
+ * for Fraunces and Arial for Epilogue and Manrope.
+ */
+function autoReplyHtml(message, first) {
+  const e = escapeHtml;
+  const serif = "Georgia, 'Times New Roman', serif";
+  const sans = "Arial, Helvetica, sans-serif";
+  const heading = first ? `Thanks, ${e(first)}.` : "Thanks.";
+  const body = message.lines
+    .map(
+      (line) =>
+        `<p style="margin:0 0 16px; font-family:${sans}; font-size:16px; line-height:1.6; color:${INK};">${e(line)}</p>`,
+    )
+    .join("");
+  const footerLink = (href, label) =>
+    `<a href="${href}" style="color:${IVORY}; text-decoration:underline;">${e(label)}</a>`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>${e(message.subject)}</title>
+</head>
+<body style="margin:0; padding:0; background-color:${IVORY};">
+<div style="display:none; max-height:0; overflow:hidden; mso-hide:all;">${e(message.lines[0])}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:${IVORY};">
+  <tr>
+    <td align="center" style="padding:32px 16px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
+        <tr>
+          <td bgcolor="${INK}" style="background-color:${INK}; padding:28px 32px; border-radius:16px 16px 0 0;">
+            <a href="${SITE_URL}" style="text-decoration:none; color:${IVORY};">
+              <span style="font-family:${serif}; font-size:34px; line-height:1; color:${IVORY};">d<span style="font-style:italic; color:${WINE};">2</span>a</span>
+              <span style="font-family:${sans}; font-size:11px; letter-spacing:4px; color:${IVORY}; padding-left:6px;">STUDIO</span>
+            </a>
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:${IVORY}; padding:36px 32px 8px; border-left:1px solid #E2DDD5; border-right:1px solid #E2DDD5;">
+            <h1 style="margin:0 0 20px; font-family:${sans}; font-size:28px; line-height:1.2; font-weight:700; color:${INK};">${heading}</h1>
+            ${body}
+          </td>
+        </tr>
+        <tr>
+          <td style="background-color:${IVORY}; padding:8px 32px 36px; border-left:1px solid #E2DDD5; border-right:1px solid #E2DDD5;">
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+              <tr>
+                <td bgcolor="${WINE}" style="background-color:${WINE}; border-radius:999px;">
+                  <a href="${WHATSAPP_URL}" style="display:inline-block; padding:14px 26px; font-family:${sans}; font-size:15px; font-weight:700; line-height:1; color:${IVORY}; text-decoration:none; border-radius:999px;">Message us on WhatsApp</a>
+                </td>
+              </tr>
+            </table>
+            <p style="margin:28px 0 0; font-family:${sans}; font-size:16px; line-height:1.6; color:${INK};">d2a Studio</p>
+          </td>
+        </tr>
+        <tr>
+          <td bgcolor="${INK}" style="background-color:${INK}; padding:24px 32px; border-radius:0 0 16px 16px; font-family:${sans}; font-size:13px; line-height:1.7; color:${IVORY};">
+            ${footerLink("mailto:" + REPLY_FROM, REPLY_FROM)} &nbsp;·&nbsp; ${footerLink(INSTAGRAM_URL, INSTAGRAM_HANDLE)} &nbsp;·&nbsp; ${footerLink(SITE_URL, "d2astudio.in")}
+            <div style="padding-top:10px; color:${WINE_LIGHT};">You’re getting this because you sent a form on d2astudio.in. Not you? Just reply and tell us.</div>
+          </td>
+        </tr>
+      </table>
+    </td>
+  </tr>
+</table>
+</body>
+</html>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
 function reply(json, ok) {

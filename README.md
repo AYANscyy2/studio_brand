@@ -109,6 +109,19 @@ only, no MongoDB).
 4. Copy the **Web app URL** (ends in `/exec`). Open it in a browser: it should
    say "d2a Studio form endpoint is live." This is `APPS_SCRIPT_URL`.
 
+**Auto-reply to the sender.** The script also emails the person who sent a
+`concept`, `creator` or `contact` form (if they gave an email address) a short
+branded "we've got it" note, from business@d2astudio.in. It sends nothing
+until that address is set up in the Gmail account that owns the script:
+**Gmail → Settings → See all settings → Accounts → Send mail as → Add another
+email address**, using Brevo SMTP (`smtp-relay.brevo.com`, port 587, your Brevo
+SMTP login). Until then it skips the reply and logs why
+(**Apps Script → Executions**), so your own Gmail address is never shown. It
+sends at most one reply per address every 6 hours and never repeats their
+message. The wording is in `FORMS` (`autoReply`) and the layout in
+`autoReplyHtml()`; the WhatsApp and Instagram links at the top of the script
+must match `content/site.ts`.
+
 Changing the script later: edit it, then **Deploy → Manage deployments →**
 edit the existing deployment → **Version: New version**. That keeps the same
 URL. ("New deployment" would give a new URL.)
