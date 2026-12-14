@@ -703,12 +703,12 @@ dotted progress line; step texts scrolling on the right).
 - [ ] **Rotate the MongoDB password** (it was committed to the public repo
       in `.env.example`, 2026-12-15): Atlas → Database Access → edit the
       site user → new password; use the new string everywhere.
-- [ ] **Forms on Cloudflare Pages** (project `studio-brand`, 2026-12-15):
-      push; add the new `MONGODB_URI` secret (Settings → Variables and Secrets →
-      Production; `APPS_SCRIPT_URL` is in), retry the deploy, test a form on `studio-brand.pages.dev` (MongoDB + Sheet +
-      email), then move `d2astudio.in` + `www` from Vercel to Pages (keep the
-      mail DNS records) and delete `NEXT_PUBLIC_FORM_ENDPOINT` / the Vercel
-      project.
+- [x] **Forms on Cloudflare Pages** (project `studio-brand`, 2026-12-15):
+      secrets in, test form on `studio-brand.pages.dev` reached MongoDB, the
+      Sheet and email (Ayan, 2026-12-15).
+- [ ] **Move the domain to Pages:** Custom domains → `d2astudio.in` + `www`
+      (keep the mail DNS records), check the live site and a form, then
+      remove `NEXT_PUBLIC_FORM_ENDPOINT` and the Vercel project.
 
 - [ ] **How it works tags** (`processSteps` in `content/site.ts`, marked
       `TODO(ayan)`): "No advance, no card", "We agree a package", "Valid for
