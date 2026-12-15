@@ -203,7 +203,7 @@ export function ConceptForm() {
 
       {/* Drives the panel's scroll-in on wide screens (the panel itself is sticky). */}
       <div data-immerse-track className="lg:col-start-2 lg:row-start-1">
-        <div className="lg:sticky lg:top-nav">
+        <div className="lg:sticky lg:top-0">
           <ConceptPreview handle={handle} />
         </div>
       </div>

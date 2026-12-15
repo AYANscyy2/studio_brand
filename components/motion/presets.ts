@@ -218,15 +218,16 @@ export const SCROLL_FOG_PRESET = {
 
 /**
  * <Immerse>: a panel that bleeds past its column starts clipped to the column
- * as a rounded card and opens to its full size as you scroll (form video
- * panels). Wide = the sticky layout: from when its column's top is 85% down
- * the screen until it reaches the navbar. Narrow = stacked layout.
+ * as a rounded card (full height: it only opens sideways) and opens to its
+ * full size as you scroll (form video panels). Wide = the sticky layout: from
+ * when its column's top is 85% down the screen until it reaches the top (the
+ * navbar hides on the way down, so the panel fills the screen). Narrow =
+ * stacked layout.
  */
 export const IMMERSE_PRESET = {
   wideQuery: "(min-width: 1024px)",
-  wide: { start: "top 85%" /* end: the navbar's bottom, measured */ },
+  wide: { start: "top 85%", end: "top top" },
   narrow: { start: "top 90%", end: "top 35%" },
-  /** Card: this much clear above and below (wide only), and its corner radius. */
-  inset: 32,
+  /** The card's corner radius. */
   radius: 32,
 } as const;

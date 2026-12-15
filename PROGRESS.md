@@ -742,11 +742,18 @@ padding, plus the margin past 1600px); both form sections are
 `overflow-x-clip` (keeps sticky working). Caption, note and pause button stay
 in the card's area, so they line up with the form's column when open.
 
+Follow-up (Ayan, same day: "fill the screen, no gap at the top"): the card is
+full height and only opens sideways; on `lg` the panel sticks at the very top
+and is `h-svh`, because the navbar hides as you scroll down (sticking at the
+navbar's height left a 72px ivory strip). When the navbar comes back it
+covers the panel's top; caption and button sit below its height.
+
 - [x] New motion-kit piece `components/motion/Immerse.tsx` (timing in
   `presets.ts`): a scroll-scrubbed `clip-path` from a rounded card inset to
   the full box. The box has its full size from the start, so no layout shift.
-- [x] Desktop (`lg`): panel sticky at the navbar, height = screen minus
-  navbar, bleeding to the right edge of the screen. Caption, note and pause
+- [x] Desktop (`lg`): panel sticky at the top of the screen, full screen
+  height (no gap above it with the navbar hidden), bleeding to the right edge
+  of the screen. Caption, note and pause
   button stay inside the card area.
 - [x] Phones and tablets: under the submit button, full screen width (edge to
   edge), same aspect as now; the card grows to the edges as it scrolls in.
@@ -756,7 +763,7 @@ in the card's area, so they line up with the form's column when open.
 
 - [x] 1440×900, 1280×720, 1920×1080 and 390×844 on both pages: card state,
   mid-grow, immersed; no layout shift; no horizontal scroll. Show Ayan.
-- [x] Sticky: never under the navbar; scrolls away at the form's end.
+- [x] Sticky: fills the screen with the navbar hidden; navbar shown covers only its top, never the caption or button; scrolls away at the form's end.
 - [x] Fast scroll down and up with Lenis: the grow follows; no console errors.
 - [x] Reduced motion and JS off: full panel, poster only, no video request.
 - [x] Pause button reachable and visible in both states.
@@ -1128,6 +1135,12 @@ in the card's area, so they line up with the form's column when open.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-15 · Form panel, no gap (Ayan). The navbar hides on the way down, so the panel sticking at the navbar's
+  height left an ivory strip above it. Now it sticks at the top, full screen height; the card only opens sideways
+  (no inset above or below); caption and pause button sit below the navbar's height. New check: on both pages at
+  1440×900, 1280×720 and 1920×1080, scrolling down → panel spans 0 to the screen bottom; scrolling up → the navbar
+  covers only its top, caption and button below it (12/12). Earlier suites pass again (34 + 66 + fast-scroll and
+  reduced motion). Lint + build pass; Lighthouse mobile /concept: CLS 0, LCP 6.8 s.
 - 2026-12-15 · Immersive form panel (/concept, /creators). New kit piece `components/motion/Immerse.tsx` +
   `IMMERSE_PRESET`: the video panel bleeds to the screen's right edge (phones: both edges) and, scrubbed to the
   scroll, opens from the rounded card to the full panel while the video layer grows from the card's size; on `lg`
