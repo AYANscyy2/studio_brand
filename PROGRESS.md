@@ -391,7 +391,8 @@ Notes from Phase 7 (for later work):
 
 ## Phase — Headline loader
 
-On hold (Ayan, 2026-12-10: leave the loader for now). Awaiting design-plan approval.
+Superseded by the Moon loader (2026-12-15). This was built anyway in e7c472d
+(HeadlineLoader, HeroLine, `data-first-visit`); the Moon loader phase removes it.
 
 ### Home page, first page of the session
 
@@ -773,9 +774,100 @@ covers the panel's top; caption and button sit below its height.
 
 ---
 
+## Phase — Moon loader ✓ (2026-12-15)
+
+Final first-visit loader (Ayan, 2026-12-15): "1D Moon phase count", from the
+"d2a Studio — Loader concepts" canvas, page "Final: 1D Moon phase". It
+replaces the Headline loader (2D) above, which was built in e7c472d and is
+undone here.
+
+Built: `components/motion/Loader.tsx` (timings in `LOADER_PRESET`), mounted
+once in `app/layout.tsx`. `html[data-loader]` goes `pending` (head script) →
+`playing` (Loader started) → `opening` (`markLoaderDone()`) → removed; the
+attribute itself shows the overlay and locks scrolling (`globals.css`), so
+every exit path unlocks by removing it. While it's up, Lenis is stopped and
+every other child of `<body>` is `inert` (Ayan, on approval), so Tab can't
+reach the page. The GSAP ease `"kinetic"` (CustomEase, registered in
+`gsap.ts`) is `EASE_KINETIC` for GSAP.
+
+Also on approval (Ayan): the `PageHero` handle box rises in with the buttons
+again (`Reveal` with `HERO_PRESET.actions`). It's on /creators (the plan
+said /concept, whose hero has no box).
+
+### Keep (loader infrastructure)
+
+- One `<Loader />` in `app/layout.tsx`, `aria-hidden`, ink background, above everything.
+- The inline head script (`loaderHeadScript`): shows the loader only when motion is allowed and the `sessionStorage` key isn't set; sets the key when the loader starts.
+- `onLoaderDone()` / `markLoaderDone()` and everything that waits on them (hero `RevealSequence`, `PageHero`, `Navbar` drop-in, `WhatsAppButton`, `LoopVideo afterLoader`).
+- Late start (JS after ~4 s → skip the loader) and a failsafe that hides the overlay if JS never runs (~6 s).
+- Off under `prefers-reduced-motion`.
+
+### Undo (the 2D headline loader)
+
+- [x] Home heading back to "Your Instagram, turned into a *store*." with the usual word-rise; remove `HeadlineLoader` and `studio.loaderWords`.
+- [x] Remove `HeroLine` and the `data-first-visit` logic.
+- [x] Navbar drops in again after the loader (the overlay covers it, so no empty strip).
+
+### What it looks like
+
+Everything centred on the viewport, on ink.
+
+- Moon: ivory circle exactly at the viewport's centre, 1px ivory/18% outline, `clamp(88px, 14vmin, 140px)`. An ink circle of the same size inside it (moon has `overflow: hidden`) slides left as it waxes: thin crescent on the right → full.
+- Wordmark above: `<Logo variant="stacked" tone="ivory" preload />`, about `clamp(56px, 9vmin, 84px)` tall, gap ≈ 0.4 × moon size.
+- Count below: Manrope 600, `clamp(14px, 2.2vmin, 22px)`, tracking 0.3em, ivory/70%, tabular numbers, `00` … `99` then `100`. Gap ≈ 0.45 × moon size.
+- Stage label under the count: Manrope 700, `clamp(11px, 1.3vmin, 14px)`, tracking 0.32em, uppercase, `wine-light`. One at a time in a one-line mask: FREE CONCEPT, DESIGN, BUILD, GO LIVE (`studio.loaderStages` in `content/site.ts`).
+- Exit: the moon becomes a circular window in the overlay, same size, growing until it uncovers the screen, with a 1.5px `wine-light` ring on its edge. The page's own hero reveal plays inside it.
+
+### Timeline (one GSAP timeline, same speed on phone and desktop)
+
+| Time | What happens | Ease |
+| --- | --- | --- |
+| 0 – 0.75 s | Wordmark rises 10px and fades in | `EASE.out` |
+| 0.2 – 2.4 s | Count 00 → 100 and the moon waxes (one tween drives both) | `power2.inOut` |
+| 0.2 / 0.75 / 1.3 / 1.85 s | Stage labels change: in from below (0.2 s, `EASE.out`), previous leaves upward (0.15 s, `power2.in`). GO LIVE stays. | |
+| 2.4 – 2.55 s | Hold on the full moon | |
+| 2.5 – 2.8 s | Wordmark, count and label fade out | `EASE.soft` |
+| 2.55 s | Moon → window (same frame); `markLoaderDone()` | |
+| 2.55 – 3.5 s | Hole grows to the viewport's half-diagonal; ring follows and fades out | `EASE_KINETIC` |
+| ~3.5 s | Overlay removed, scrolling unlocked | |
+
+- Hole: CSS mask (`radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 0.5px))`, plus `-webkit-`), `--r` tweened by GSAP. No mask support → fade the overlay out over the same 0.95 s.
+- Honest wait: don't reach 100 before `document.fonts.ready`; hold at 99 for up to 1 s more, then go on.
+
+### Scrolling
+
+- [x] While it's up: `lenis.stop()`, `overflow: hidden` on `<html>` (from `html[data-loader]`), touch blocked on the overlay (`touch-action: none`, `overscroll-behavior: none`).
+- [x] Everything else in `<body>` is `inert` from mount until `finish()` (skip link, banner, navbar, main, footer, WhatsApp button); removed on every path that finishes (end, late start, safety timer, unmount). The closed mobile menu keeps its own `inert`.
+- [x] Starts at the top (`scrollTo(0, 0)`; `history.scrollRestoration = "manual"` for that first load only, then restored).
+- [x] Unlocked where the overlay is removed, and in the failsafe and late-start paths.
+
+### Remove
+
+- [x] Today's loader visuals (horizontal logo, rotating dots ring, % pill) and their CSS, plus anything only they used. (Already gone in e7c472d; removed now: `HeadlineLoader`, `HeroLine`, `homeIntroPending`, `studio.loaderWords`, the `data-first-visit` logic.)
+
+### Checks
+
+- [x] Fresh session, home first: screenshots at 0.3, 1.0, 1.6, 2.4, 2.8, 3.2 and 3.8 s at 390×844 and 1440×900. Show Ayan.
+- [x] Fresh session, /pricing and /concept first: same loader, then that page's hero reveal inside the opening.
+- [x] While it plays, wheel, touch and keyboard (Space, Page Down, arrows, End) don't scroll. After it, scrolling works and the page starts at the top.
+- [x] During the loader, Tab ×5 then Space / Page Down: focus never lands in the page and `scrollY` stays 0 (Ayan's check).
+- [x] Second page in the same session: no loader.
+- [x] Reduced motion: no loader, page visible at once.
+- [x] JS off: no loader, page fully visible.
+- [x] Bundle blocked: the head script gives up at 6 s (overlay gone, scrolling works). JS arriving after 4 s: the loader steps aside at once.
+- [x] Moon centre = hole centre at both sizes (no jump).
+- [x] Lighthouse mobile, home, before and after: LCP and CLS in the session log.
+- [x] `npm run lint && npm run build` pass.
+- [ ] Safari/WebKit (`-webkit-mask-image`, `inert`): no WebKit here; listed under "Needs from Ayan".
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
-- First-visit design: the old full-screen timer delayed access to the page. On home, the headline will introduce the studio with a short word cycle while the navbar stays visible. On other entry pages, including the Instagram bio destination `/concept`, a thin wine line will draw along the hero as the page becomes usable. Play the signature on the first page of the session only.
+- Final loader, chosen 15 Dec: "1D Moon phase count". The d2a wordmark sits above a moon; a 0 → 100 count waxes the moon from new to full while labels walk through d2a's process (FREE CONCEPT → DESIGN → BUILD → GO LIVE). Then the full moon turns into a window and opens onto the page.
+- The moon is the "dream" in dream to action; the count ending on "GO LIVE" is the action.
+- It's global: one overlay in `app/layout.tsx`, shown once per session on whichever page the visitor opens first, covering the whole page. Nothing scrolls until it's gone. Every later page in the session has no loader.
+- Slower than the old loader (about 3.5 s instead of 2.4 s) and paced like the rest of the site's motion.
 
 
 - Studio: d2a Studio — "dream to action". Solo founder: Mohammed Ayan.
@@ -851,6 +943,11 @@ covers the panel's top; caption and button sit below its height.
 
 ## Needs from Ayan
 
+- [ ] **Moon loader on an iPhone** (2026-12-15): open d2astudio.in in a new
+      private tab in Safari. The moon should wax, then open as a round window
+      onto the page with a thin pink ring, and the page can't be scrolled
+      until it's gone. If the window doesn't appear (the screen just fades),
+      Safari skipped the mask: tell me.
 - [ ] **Turn on the form auto-reply** (`scripts/apps-script.gs`, 2026-12-15).
       Sent through Resend; full steps in README → Forms → "Auto-reply":
       1. Resend → add domain `d2astudio.in`, add its DNS records in
@@ -1135,6 +1232,20 @@ covers the panel's top; caption and button sit below its height.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-15 · Moon loader (global first-visit loader). **Undoes e7c472d** (the 2D headline loader): the home
+  heading is the plain "Your Instagram, turned into a *store*." word-rise again; `HeadlineLoader`, `HeroLine`,
+  `studio.loaderWords` and `data-first-visit` are gone; the navbar drops in after the loader again; `PageHero` and
+  the 404 wait for it again. New `components/motion/Loader.tsx` + `LOADER_PRESET`, `studio.loaderStages`, CustomEase
+  `"kinetic"`. On approval Ayan added: `inert` on everything but the loader while it's up, and the `PageHero` handle
+  box (/creators) rising in with the buttons. Checks (Chromium, `out/` served locally): frames at 0.3–3.8 s on
+  home, /pricing and /concept at 390×844 and 1440×900 match the timeline (count 100 at 2.4 s, opening at 2.55 s,
+  overlay gone by 3.8 s); moon centre = viewport centre exactly (195,422 and 720,450); Tab ×5 during the loader
+  stays on `<body>`; Space, Page Down, arrows, End, wheel and touch swipe leave `scrollY` at 0; after it the page is
+  at the top, scrolls and Tab works; second page no loader; reduced motion and JS off show the page at once;
+  bundle blocked → gone at 6 s; JS after 4 s → skipped; no page errors. Lighthouse mobile, home, 3 runs each,
+  before → after: performance 65 → 68, LCP 7.7 s → 7.7 s (simulated; the LCP element is the hero poster, which
+  Chrome counts as painted under the overlay, so the longer loader doesn't move it), CLS 0 → 0, TBT 160 → 170 ms.
+  Lint + build pass.
 - 2026-12-15 · Form panel, no gap (Ayan). The navbar hides on the way down, so the panel sticking at the navbar's
   height left an ivory strip above it. Now it sticks at the top, full screen height; the card only opens sideways
   (no inset above or below); caption and pause button sit below the navbar's height. New check: on both pages at

@@ -14,6 +14,9 @@ import type { SequenceStep } from "./sequence-context";
 
 export const EASE_KINETIC = [0.7, 0, 0.3, 1] as const;
 
+/** EASE_KINETIC as a GSAP ease (registered with CustomEase in ./gsap). */
+export const EASE_KINETIC_GSAP = "kinetic";
+
 export const EASE = {
   /** heading words rising through line masks */
   rise: "power4.out",
@@ -123,13 +126,40 @@ export const HERO_PRESET = {
   } satisfies Record<"layer" | "control", SequenceStep>,
 } as const;
 
-/** Navbar: hides on scroll down, returns on scroll up. */
+/** Navbar: drops in as the loader opens, hides on scroll down, returns on scroll up. */
 export const NAV_PRESET = {
+  enter: { from: { yPercent: -100 }, delay: 0.2, duration: 1.0, ease: EASE.soft },
   hide: { duration: 0.55, ease: "power3.inOut" },
   show: { duration: 0.65, ease: EASE.soft },
   /** px of scroll in one step before the nav hides / returns */
   hideAfter: 6,
   showAfter: 4,
+} as const;
+
+/**
+ * First-visit moon loader (components/motion/Loader.tsx). Seconds on one
+ * timeline, the same on phone and desktop.
+ */
+export const LOADER_PRESET = {
+  /** wordmark rises 10px and fades in */
+  wordmark: { at: 0, y: 10, duration: 0.75, ease: EASE.out },
+  /** count 00 → 100 and the moon waxes (one tween drives both) */
+  count: { at: 0.2, duration: 2.2, ease: "power2.inOut" },
+  /** stage labels change at these times; GO LIVE stays */
+  stages: [0.2, 0.75, 1.3, 1.85],
+  stageIn: { duration: 0.2, ease: EASE.out },
+  stageOut: { duration: 0.15, ease: "power2.in" },
+  /** if fonts aren't ready here, hold at 99 for up to fontWait */
+  fontCheck: 2.3,
+  fontWait: 1,
+  /** wordmark, count and label fade out */
+  fadeOut: { at: 2.5, duration: 0.3, ease: EASE.soft },
+  /** moon → window, markLoaderDone(), then the hole grows to the screen */
+  open: { at: 2.55, duration: 0.95, ease: EASE_KINETIC_GSAP },
+  /** the wine ring on the hole's edge fades out */
+  ring: { at: 3.1, duration: 0.4 },
+  /** safety net once the loader has started: finish no matter what */
+  safetyMs: 6000,
 } as const;
 
 /** Announcement bar: a steady crawl at the same speed on every screen; hover eases it to a stop. */

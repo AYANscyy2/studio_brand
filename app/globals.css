@@ -96,6 +96,41 @@
   }
 }
 
+/* First-visit loader (components/motion/Loader.tsx). Only shown when the
+   inline head script set html[data-loader] (first page of the session, motion
+   allowed); without JavaScript it's never set, so the page is never covered.
+   While it's set, the page can't scroll; removing it (every exit path does)
+   unlocks it. */
+.d2a-loader {
+  display: none;
+}
+
+html[data-loader] {
+  overflow: hidden;
+}
+
+html[data-loader] .d2a-loader {
+  display: block;
+}
+
+/* Failsafe: if the bundle never starts the loader, get out of the way
+   (the head script unlocks scrolling at the same moment). */
+html[data-loader="pending"] .d2a-loader {
+  animation: d2a-loader-failsafe 0s linear 6s forwards;
+}
+
+@keyframes d2a-loader-failsafe {
+  to {
+    visibility: hidden;
+  }
+}
+
+/* The moon turned into a window: a hole of radius --r (tweened by GSAP). */
+.d2a-loader[data-open] .d2a-loader-curtain {
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 0.5px));
+  mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 0.5px));
+}
+
 /* Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {

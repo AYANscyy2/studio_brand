@@ -24,6 +24,7 @@ export type LoopVideoProps = {
   controlClassName?: string;
   /** Hero: load the poster straight away instead of lazily. */
   priority?: boolean;
+  /** Hero: wait for the first-visit loader to open before loading and playing. */
   afterLoader?: boolean;
   /**
    * Inside a <RevealSequence>: the layer and the pause button become steps of

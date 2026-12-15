@@ -3,7 +3,7 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { gsap, SplitText, useGSAP } from "./gsap";
 import { isMobileViewport, prefersReducedMotion } from "./env";
-import { homeIntroPending, onLoaderDone } from "./loader-events";
+import { onLoaderDone } from "./loader-events";
 import { elementVars, onceTrigger, textMode, textSplitVars, textTargets, textVars } from "./reveal-core";
 import { SequenceContext, STEP_ATTR, type SequenceStep } from "./sequence-context";
 
@@ -11,7 +11,7 @@ export type RevealSequenceProps = {
   as?: "div" | "section" | "header";
   children: ReactNode;
   className?: string;
-  /** mount: plays on mount (hero). scroll: when it enters view. */
+  /** loader: plays as the first-visit loader opens, at once otherwise (heroes). mount: on mount. scroll: when it enters view. */
   trigger?: "mount" | "scroll" | "loader";
   start?: string;
   /** Delay before the whole timeline starts. */
@@ -54,7 +54,6 @@ export function RevealSequence({
       tl.eventCallback("onComplete", () => splits.forEach((s) => s.revert()));
 
       root.querySelectorAll<HTMLElement>(`[${STEP_ATTR}]`).forEach((el) => {
-        if (el.hasAttribute("data-headline-cycle") && homeIntroPending()) return;
         const step = JSON.parse(el.getAttribute(STEP_ATTR) ?? "{}") as SequenceStep;
 
         if (step.kind === "text") {

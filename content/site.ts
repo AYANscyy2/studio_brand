@@ -12,7 +12,8 @@ import type { CaseStudy } from "@/types/project";
 export const studio = {
   name: "d2a Studio",
   meaning: "dream to action",
-  loaderWords: { desktop: ["catalogue", "lookbook", "checkout"], mobile: ["edit", "site", "shop"] },
+  // First-visit loader: the stage labels under the count (shown uppercase), d2a's process in four words.
+  loaderStages: ["Free concept", "Design", "Build", "Go live"],
   founder: "Mohammed Ayan",
   cofounder: "Shreeya Mahapatra",
   domain: "d2astudio.in",

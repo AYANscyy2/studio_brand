@@ -8,6 +8,7 @@ export default function NotFound() {
     <Section spacing="none" className="flex min-h-first-screen items-center py-16">
       <Container>
         <RevealSequence
+          trigger="loader"
           delay={0.2}
           className="grid items-end gap-8 lg:grid-cols-[auto_1fr] lg:gap-20"
         >

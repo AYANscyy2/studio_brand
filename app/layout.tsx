@@ -8,6 +8,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { Loader } from "@/components/motion/Loader";
 import { loaderHeadScript } from "@/components/motion/loader-events";
 import { studio } from "@/content/site";
 import { openGraphBase, twitterBase } from "@/lib/metadata";
@@ -71,6 +72,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
+      // The head script may add data-loader before React hydrates.
       suppressHydrationWarning
       className={`${fraunces.variable} ${frauncesUpright.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
@@ -84,6 +86,8 @@ export default function RootLayout({
         >
           Skip to content
         </a>
+        {/* First page of the session only; above everything but the cursor. */}
+        <Loader />
         <KineticCursor />
         <SmoothScroll>
           <AnnouncementBar />

@@ -6,7 +6,7 @@ import { useCallback, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Logo } from "@/components/Logo";
-import { NAV_PRESET } from "@/components/motion";
+import { NAV_PRESET, onLoaderDone } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { nav } from "@/content/site";
@@ -34,6 +34,8 @@ export function Navbar() {
       if (!el || !contextSafe) return;
       const reduced = prefersReducedMotion();
 
+      // Hide-on-scroll starts once the drop-in is done.
+      let entered = reduced;
       let hidden = false;
       let lastY = window.scrollY;
 
@@ -51,7 +53,7 @@ export function Navbar() {
       const onScroll = () => {
         const y = window.scrollY;
         el.toggleAttribute("data-scrolled", y > 8);
-        if (!reduced) {
+        if (entered && !reduced) {
           const delta = y - lastY;
           if (delta > NAV_PRESET.hideAfter && y > el.offsetHeight) hide();
           else if (delta < -NAV_PRESET.showAfter) show();
@@ -64,7 +66,23 @@ export function Navbar() {
       // Keyboard users tabbing into a hidden nav get it back.
       el.addEventListener("focusin", show);
 
+      // Drops in as the first-visit loader opens; at once on every later page.
+      let stopWaiting = () => {};
+      if (!reduced) {
+        const { from, ...enter } = NAV_PRESET.enter;
+        const tween = gsap.fromTo(el, from, {
+          yPercent: 0,
+          ...enter,
+          paused: true,
+          onComplete: () => {
+            entered = true;
+          },
+        });
+        stopWaiting = onLoaderDone(() => tween.play());
+      }
+
       return () => {
+        stopWaiting();
         window.removeEventListener("scroll", onScroll);
         el.removeEventListener("focusin", show);
       };
