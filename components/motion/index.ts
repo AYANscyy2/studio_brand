@@ -14,6 +14,7 @@
  *   <SwapText>                  live text that fades up when it changes
  *   <LoopVideo>                 muted background loop: poster first, plays on screen, pause button
  *   <StepVideo>                 short square clip: plays once, holds its last frame ("How it works")
+ *   <Immerse>                   a card that opens to a full-bleed panel as you scroll
  *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
  * shorter and split by lines on mobile. Timings live in ./presets.
@@ -32,5 +33,6 @@ export { Accordion, type AccordionProps, type AccordionItem } from "./Accordion"
 export { SwapText, type SwapTextProps } from "./SwapText";
 export { LoopVideo, type LoopVideoProps } from "./LoopVideo";
 export { StepVideo, type StepVideoProps } from "./StepVideo";
+export { Immerse, type ImmerseProps } from "./Immerse";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
 export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET, ANNOUNCEMENT_PRESET, STEP_PRESET } from "./presets";

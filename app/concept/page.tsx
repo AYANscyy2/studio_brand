@@ -34,7 +34,8 @@ export default function ConceptPage() {
       />
 
       {/* No FinalCta: this page is the call to action. */}
-      <Section as="div" id="concept-request">
+      {/* overflow-x-clip: the form's video panel bleeds to the screen edge (clip keeps sticky working). */}
+      <Section as="div" id="concept-request" className="overflow-x-clip">
         <Container>
           <ConceptForm />
         </Container>

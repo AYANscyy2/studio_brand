@@ -727,6 +727,45 @@ handle. Supersedes the sketch/crossfade part of the phase above.
 
 ---
 
+## Phase — Immersive form panel ✓ (2026-12-15)
+
+Ayan, 2026-12-15: as you scroll to the form, the video panel grows to fill
+the whole right side (flush under the navbar, to the screen's right edge and
+bottom). The video stays whole and centred (square cut, `object-contain`);
+the panel's ink is the video's background, so no edge shows.
+
+Built: `Immerse` (motion kit, `IMMERSE_PRESET`) clips the panel from the
+card to the full box and scales the video layer (`fit`) from the card's size
+to full, both scrubbed; the sticky column (`data-immerse-track`) drives it on
+`lg`, the panel itself below. The panel bleeds via `--bleed` (the Container's
+padding, plus the margin past 1600px); both form sections are
+`overflow-x-clip` (keeps sticky working). Caption, note and pause button stay
+in the card's area, so they line up with the form's column when open.
+
+- [x] New motion-kit piece `components/motion/Immerse.tsx` (timing in
+  `presets.ts`): a scroll-scrubbed `clip-path` from a rounded card inset to
+  the full box. The box has its full size from the start, so no layout shift.
+- [x] Desktop (`lg`): panel sticky at the navbar, height = screen minus
+  navbar, bleeding to the right edge of the screen. Caption, note and pause
+  button stay inside the card area.
+- [x] Phones and tablets: under the submit button, full screen width (edge to
+  edge), same aspect as now; the card grows to the edges as it scrolls in.
+- [x] Reduced motion and no JS: no scrub, the full panel shows.
+
+### Checks
+
+- [x] 1440×900, 1280×720, 1920×1080 and 390×844 on both pages: card state,
+  mid-grow, immersed; no layout shift; no horizontal scroll. Show Ayan.
+- [x] Sticky: never under the navbar; scrolls away at the form's end.
+- [x] Fast scroll down and up with Lenis: the grow follows; no console errors.
+- [x] Reduced motion and JS off: full panel, poster only, no video request.
+- [x] Pause button reachable and visible in both states.
+- [x] Lighthouse mobile on /concept: CLS 0 (log).
+- [ ] Safari/WebKit: no WebKit here; covered by the iPhone item in "Needs from Ayan".
+- [x] `npm run lint && npm run build` pass.
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - First-visit design: the old full-screen timer delayed access to the page. On home, the headline will introduce the studio with a short word cycle while the navbar stays visible. On other entry pages, including the Instagram bio destination `/concept`, a thin wine line will draw along the hero as the page becomes usable. Play the signature on the first page of the session only.
@@ -836,10 +875,11 @@ handle. Supersedes the sketch/crossfade part of the phase above.
       `TODO(ayan)`): "No advance, no card", "We agree a package", "Valid for
       7 days", then the payment for steps 4–6 ("30% to start", …).
 - [ ] **Form preview videos on an iPhone** (2026-12-15): /concept and
-      /creators: the loop plays in the dark box under the button, and the
-      caption picks up the handle as you type.
+      /creators: the loop plays in the dark box under the button, the box
+      opens to the full screen width as you scroll to it, and the caption
+      picks up the handle as you type.
 - [ ] **Taller cuts of the form videos?** (2026-12-15, optional): the
-      panel beside the form is screen-tall (about 460×764 at 1440×900), and
+      panel beside the form is screen-tall (about 572×828 at 1440×900), and
       the square loops can only be enlarged ~1.1–1.2× before the art is cut,
       so there's ink above and below. A 3:4 cut (for example 1080×1440) of
       each would fill it edge to edge.
@@ -1088,6 +1128,16 @@ handle. Supersedes the sketch/crossfade part of the phase above.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-15 · Immersive form panel (/concept, /creators). New kit piece `components/motion/Immerse.tsx` +
+  `IMMERSE_PRESET`: the video panel bleeds to the screen's right edge (phones: both edges) and, scrubbed to the
+  scroll, opens from the rounded card to the full panel while the video layer grows from the card's size; on `lg`
+  it's sticky flush under the navbar, screen height minus navbar. Only clip-path and transforms animate. Lint + build
+  pass; browser checks pass (Chromium, `out/` served locally): 34 scroll-state checks at 1440/1280/1920/390 on both
+  pages (panel size constant while opening, reaches the edge, no horizontal scroll, no console errors), the 66
+  earlier ones (centred, caption, sticky at the navbar, a11y, keyboard, reduced motion and JS off = full panel with
+  poster and no video request, both forms POST), fast wheel scroll down/up returns to the exact card, reduced
+  motion = no clip. Lighthouse mobile on /concept (two runs): performance 74, LCP 6.8 s (unchanged), CLS 0,
+  accessibility 100.
 - 2026-12-15 · Form preview panel (/concept, /creators). Ayan: bigger, screen-tall and sticky, then video only (no
   sketch), creators centred. New `components/form/PreviewPanel.tsx`: the loop fills the dark box, centred both ways,
   live handle caption on top and note at the bottom; from `lg` it's screen height minus navbar and margins, sticky.
