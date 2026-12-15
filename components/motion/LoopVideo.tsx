@@ -26,12 +26,6 @@ export type LoopVideoProps = {
   priority?: boolean;
   afterLoader?: boolean;
   /**
-   * Paused from outside (e.g. while something else takes the box's place):
-   * the video isn't loaded, or is dropped, and the button hides; the poster
-   * stays. Set back to false, it loads again (from cache) from the start.
-   */
-  paused?: boolean;
-  /**
    * Inside a <RevealSequence>: the layer and the pause button become steps of
    * its timeline (heroes: `HERO_PRESET.video`), so they come in with the text.
    */
@@ -64,7 +58,6 @@ export function LoopVideo({
   controlClassName,
   priority = false,
   afterLoader = false,
-  paused = false,
   steps,
 }: LoopVideoProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -84,7 +77,7 @@ export function LoopVideo({
     if (afterLoader) return onLoaderDone(() => setReady(true));
   }, [afterLoader]);
 
-  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData && !paused;
+  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData;
   const file = tall ? video.tall : video.wide;
 
   useEffect(() => {

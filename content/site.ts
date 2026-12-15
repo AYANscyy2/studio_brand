@@ -975,15 +975,12 @@ export const creatorConcept = {
 /** "Followers" options on the creator form. */
 export const followerBands = ["Under 30k", "30k–100k", "100k–300k", "300k+"];
 
-/**
- * "What do you do?" options on the creator form (pick any). `link` is the
- * button the form's preview adds to the sketched link-in-bio page.
- */
-export const creatorWork: { value: string; link: string }[] = [
-  { value: "Brand deals", link: "Work with me" },
-  { value: "Sell courses or presets", link: "Shop" },
-  { value: "Coaching or calls", link: "Book a call" },
-  { value: "Merch", link: "Merch" },
+/** "What do you do?" options on the creator form (pick any). */
+export const creatorWork: { value: string }[] = [
+  { value: "Brand deals" },
+  { value: "Sell courses or presets" },
+  { value: "Coaching or calls" },
+  { value: "Merch" },
 ];
 
 /** The steps on /creators: the brand steps, with the payment per package. */

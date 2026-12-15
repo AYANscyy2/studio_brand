@@ -685,6 +685,48 @@ sketch shows, so on /concept typing only "Your name" keeps the video.
 
 ---
 
+## Phase — Form preview panel ✓ (2026-12-15)
+
+Follow-up to "Form preview videos" (Ayan, 2026-12-15): a bigger video in a
+screen-tall sticky panel, then "only the videos, no sketch, creators centred".
+The live sketch is gone: the box is the loop alone, captioned with their
+handle. Supersedes the sketch/crossfade part of the phase above.
+
+- [x] `components/form/PreviewPanel.tsx`: one panel for both pages. The loop
+  fills the box (absolute, ink, `object-contain`), centred both ways; caption
+  ("A store concept for @handle", live) on top, note at the bottom, both on
+  the ink above and below the art. `ConceptPreview` / `CreatorPreview` are
+  thin wrappers; the forms only track the handle now.
+- [x] From `lg`: panel height = screen minus navbar and 2rem above and below,
+  sticky beside the form as before. Below `lg`: 4:5 box (4:3 on tablets).
+- [x] Enlarged per video, measured on every frame (art comes within 116px
+  (creators) / 120px (concept) of the left edge of 1440): concept 1.08×
+  (art spans 83% of the width, ~5% clear each side), creators 1.18×.
+- [x] /creators centred: the phone already sits at the exact centre of the
+  frame (520–920 of 1440, both axes); followers and cards drift in at the
+  sides. The video is centred in the panel on every size (offset 0px).
+- [x] Removed: `PreviewVideo`, `LoopVideo`'s `paused` prop, the sketch markup,
+  `creatorWork[].link` (only the sketch used it). Note line drops "A sketch
+  that fills in as you type".
+- [x] Reduced motion, data saver and no JS: the poster (first frame), still.
+- [x] Pause button top right, beside the caption.
+
+### Checks
+
+- [x] 1440×900, 1280×720, 834×1112 and 390×844 on both pages: video plays,
+  no sketch, centred; typing a handle updates the caption and the video keeps
+  playing; box size unchanged. Shown to Ayan.
+- [x] Panel height exact and sticky at navbar + 2rem mid-form (1440, 1280).
+- [x] Only the pause button is announced; mouse, Tab, Space, Enter work.
+- [x] Reduced motion and JS off: poster only, no video request.
+- [x] Phone: no video request at page top.
+- [x] Both forms still POST (error state locally).
+- [x] Lighthouse mobile /concept: CLS 0, LCP unchanged (log).
+- [x] `npm run lint && npm run build` pass.
+- [ ] Safari/WebKit (MP4 path): no WebKit here; listed under "Needs from Ayan".
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - First-visit design: the old full-screen timer delayed access to the page. On home, the headline will introduce the studio with a short word cycle while the navbar stays visible. On other entry pages, including the Instagram bio destination `/concept`, a thin wine line will draw along the hero as the page becomes usable. Play the signature on the first page of the session only.
@@ -794,14 +836,13 @@ sketch shows, so on /concept typing only "Your name" keeps the video.
       `TODO(ayan)`): "No advance, no card", "We agree a package", "Valid for
       7 days", then the payment for steps 4–6 ("30% to start", …).
 - [ ] **Form preview videos on an iPhone** (2026-12-15): /concept and
-      /creators, form empty → the loop plays in the dark box under the
-      button; type a name → the sketch takes over; clear it → the loop comes
-      back.
-- [ ] **/creators preview video is small in its box** (2026-12-15): the
-      phone artwork fills only the middle of the square, and the box is tall
-      (about 460×750 on desktop, 340×760 on phones), so there's a lot of ink
-      around it. Fine as is, or send a tighter or taller cut (for example
-      1080×1440) and I'll swap it in.
+      /creators: the loop plays in the dark box under the button, and the
+      caption picks up the handle as you type.
+- [ ] **Taller cuts of the form videos?** (2026-12-15, optional): the
+      panel beside the form is screen-tall (about 460×764 at 1440×900), and
+      the square loops can only be enlarged ~1.1–1.2× before the art is cut,
+      so there's ink above and below. A 3:4 cut (for example 1080×1440) of
+      each would fill it edge to edge.
 - [ ] **How it works on an iPhone** (Safari plays the MP4 cut): home → How
       it works. Each step's video plays once and stops on its last frame; on
       a laptop, Safari, the card follows the steps as you scroll.
@@ -1047,6 +1088,15 @@ sketch shows, so on /concept typing only "Your name" keeps the video.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-15 · Form preview panel (/concept, /creators). Ayan: bigger, screen-tall and sticky, then video only (no
+  sketch), creators centred. New `components/form/PreviewPanel.tsx`: the loop fills the dark box, centred both ways,
+  live handle caption on top and note at the bottom; from `lg` it's screen height minus navbar and margins, sticky.
+  Concept enlarged 1.08×, creators 1.18× (from per-frame measurements). Sketch, `PreviewVideo`, `LoopVideo.paused`
+  and `creatorWork[].link` removed; forms only track the handle. Lint + build pass; 66 browser checks pass
+  (Chromium, `out/` served locally, 1440/1280/834/390 on both pages: plays, centred to 0px, caption updates, box
+  size fixed, height + sticky offset exact, pause by mouse and keyboard, only the button announced, reduced motion
+  and JS off = poster with no video request, no request at phone page top, both forms POST). Lighthouse mobile on
+  /concept (two runs): performance 74, LCP 6.8 s (hero poster; 6.7 s before), CLS 0, accessibility 100.
 - 2026-12-15 · Form preview videos (/concept, /creators). `PreviewVideo` (components/form) lays the square
   `conceptPreview` / `creatorsPreview` loops over the sketch while every value the sketch reads is empty; first
   keystroke → 400 ms crossfade to the sketch, cleared → back. `LoopVideo` got a `paused` prop, and its observers now

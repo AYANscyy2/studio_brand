@@ -9,7 +9,7 @@ import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { freeConcept, handleErrors, niches, priceRanges } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle, isHandle } from "@/lib/forms";
-import { ConceptPreview, EMPTY_PREVIEW, type PreviewValues } from "./ConceptPreview";
+import { ConceptPreview } from "./ConceptPreview";
 
 /** The niche option that opens a "What do you sell?" field. */
 const OTHER = "other";
@@ -20,25 +20,18 @@ const nicheOptions = [
 ];
 const priceOptions = priceRanges.map((range) => ({ value: range, label: range }));
 
-function readPreview(form: HTMLFormElement): PreviewValues {
-  const data = new FormData(form);
-  const get = (name: string) => String(data.get(name) ?? "").trim();
-  const niche = get("niche");
-  return {
-    brand: get("brand"),
-    instagram: cleanHandle(get("instagram")),
-    sells: niche === OTHER ? get("nicheOther") : niche,
-    price: get("priceRange"),
-  };
+function readHandle(form: HTMLFormElement): string {
+  return cleanHandle(String(new FormData(form).get("instagram") ?? "").trim());
 }
 
 /**
- * The free concept request: three groups of fields, with a live preview card
- * beside them on large screens and below the button on phones.
+ * The free concept request: three groups of fields, with the concept video
+ * (captioned with their handle) beside them on large screens and below the
+ * button on phones.
  */
 export function ConceptForm() {
   const { formProps, status, errors } = useFormSubmit();
-  const [preview, setPreview] = useState<PreviewValues>(EMPTY_PREVIEW);
+  const [handle, setHandle] = useState("");
 
   // From the home page's handle box (/concept?instagram=…): fill the handle in.
   // Read here, not with useSearchParams, which would need a Suspense boundary
@@ -49,7 +42,7 @@ export function ConceptForm() {
     const input = document.querySelector<HTMLInputElement>('form input[name="instagram"]');
     if (!input?.form || input.value) return;
     input.value = handle;
-    // As if typed: the form's onInput updates the preview card.
+    // As if typed: the form's onInput updates the handle check and caption.
     input.dispatchEvent(new Event("input", { bubbles: true }));
   }, []);
 
@@ -69,7 +62,7 @@ export function ConceptForm() {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.name === "instagram") tidyHandleInput(target);
     formProps.onInput(event);
-    setPreview(readPreview(event.currentTarget));
+    setHandle(readHandle(event.currentTarget));
   };
 
   return (
@@ -120,7 +113,7 @@ export function ConceptForm() {
               missing="Please add your brand’s Instagram handle."
               invalid={handleErrors.chars}
               error={errors.instagram}
-              after={<HandleCheck handle={preview.instagram} className="pt-1" />}
+              after={<HandleCheck handle={handle} className="pt-1" />}
             />
             <Input
               label="Current website"
@@ -210,7 +203,7 @@ export function ConceptForm() {
 
       <div className="lg:col-start-2 lg:row-start-1">
         <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)]">
-          <ConceptPreview values={preview} />
+          <ConceptPreview handle={handle} />
         </div>
       </div>
     </form>

@@ -9,11 +9,7 @@ import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { creatorConcept, creatorWork, followerBands, handleErrors } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle } from "@/lib/forms";
-import {
-  CreatorPreview,
-  EMPTY_CREATOR_PREVIEW,
-  type CreatorPreviewValues,
-} from "./CreatorPreview";
+import { CreatorPreview } from "./CreatorPreview";
 
 /** The "What do you do?" option that opens a field for their own words. */
 const OTHER = "other";
@@ -24,37 +20,19 @@ const workOptions = [
 ];
 const bandOptions = followerBands.map((band) => ({ value: band, label: band }));
 
-/** "https://www.YourName.in/" → "yourname.in" */
-function cleanDomain(value: string) {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^www\./, "")
-    .replace(/\/.*$/, "");
-}
-
-function readPreview(form: HTMLFormElement): CreatorPreviewValues {
-  const data = new FormData(form);
-  const get = (name: string) => String(data.get(name) ?? "").trim();
-  const picked = data.getAll("work").map(String);
-  return {
-    name: get("name"),
-    instagram: cleanHandle(get("instagram")),
-    domain: cleanDomain(get("domain")),
-    links: creatorWork.filter((work) => picked.includes(work.value)).map((work) => work.link),
-  };
+function readHandle(form: HTMLFormElement): string {
+  return cleanHandle(String(new FormData(form).get("instagram") ?? "").trim());
 }
 
 /**
  * The free concept request for creators (/creators#creator-concept): the
- * /concept layout, with a sketched creator homepage beside it on large
+ * /concept layout, with the creator concept video beside it on large
  * screens and below the button on phones. Field names match
  * FORMS.creator in scripts/apps-script.gs.
  */
 export function CreatorForm() {
   const { formProps, status, errors } = useFormSubmit();
-  const [preview, setPreview] = useState<CreatorPreviewValues>(EMPTY_CREATOR_PREVIEW);
+  const [handle, setHandle] = useState("");
 
   if (status === "sent") {
     return (
@@ -73,7 +51,7 @@ export function CreatorForm() {
     const target = event.target;
     if (target instanceof HTMLInputElement && target.name === "instagram") tidyHandleInput(target);
     formProps.onInput(event);
-    setPreview(readPreview(event.currentTarget));
+    setHandle(readHandle(event.currentTarget));
   };
 
   return (
@@ -115,7 +93,7 @@ export function CreatorForm() {
               missing="Please add your Instagram handle."
               invalid={handleErrors.chars}
               error={errors.instagram}
-              after={<HandleCheck handle={preview.instagram} className="pt-1" />}
+              after={<HandleCheck handle={handle} className="pt-1" />}
             />
           </div>
           <Choices
@@ -207,7 +185,7 @@ export function CreatorForm() {
 
       <div className="lg:col-start-2 lg:row-start-1">
         <div className="lg:sticky lg:top-[calc(var(--spacing-nav)+2rem)]">
-          <CreatorPreview values={preview} />
+          <CreatorPreview handle={handle} />
         </div>
       </div>
     </form>
