@@ -700,19 +700,22 @@ dotted progress line; step texts scrolling on the right).
 
 ## Needs from Ayan
 
-- [ ] **Turn on the form auto-reply** (`scripts/apps-script.gs`, 2026-12-15):
-      1. In the Gmail that owns the enquiries Sheet: Settings → See all
-         settings → Accounts → Send mail as → add business@d2astudio.in via
-         Brevo SMTP (`smtp-relay.brevo.com`, port 587, Brevo SMTP login).
-      2. Sheet → Extensions → Apps Script: paste the new
-         `scripts/apps-script.gs` over the old code, save, then Deploy →
-         Manage deployments → edit → Version: New version → Deploy (same
-         URL), and allow the new Gmail permission.
-      3. Send a test concept form with your own email address: the reply
+- [ ] **Turn on the form auto-reply** (`scripts/apps-script.gs`, 2026-12-15).
+      Sent through Resend; full steps in README → Forms → "Auto-reply":
+      1. Resend → add domain `d2astudio.in`, add its DNS records in
+         Cloudflare (keep all the existing mail records), wait for Verified.
+      2. Resend → create an API key (sending access, d2astudio.in only).
+      3. Sheet → Extensions → Apps Script → Project Settings → Script
+         Properties: add `RESEND_API_KEY` = the key.
+      4. Paste the new `scripts/apps-script.gs` over the old code, save, then
+         Deploy → Manage deployments → edit → Version: New version → Deploy
+         (same URL), and allow the new permission.
+      5. Send a test concept form with your own email address: the reply
          should come from business@d2astudio.in. If nothing arrives, check
-         Apps Script → Executions for "No auto-reply sent".
-      4. Read the wording (`autoReply` in `FORMS`) and change anything you
+         Apps Script → Executions.
+      6. Read the wording (`autoReply` in `FORMS`) and change anything you
          don't like.
+      (The Gmail "Send mail as" step is no longer needed.)
 
 - [ ] **Rotate the MongoDB password** (it was committed to the public repo
       in `.env.example`, 2026-12-15): Atlas → Database Access → edit the
@@ -973,8 +976,8 @@ dotted progress line; step texts scrolling on the right).
 
 ## Session log
 - 2026-12-15 · Forms: branded auto-reply to enquirers in `scripts/apps-script.gs` (concept, creator, contact with
-  an email address; none for the handle boxes). Sent from business@d2astudio.in via Gmail "Send mail as" only; skipped
-  and logged if that isn't set up. One per address per 6 hours, uses only first name and a valid handle. Tested
+  an email address; none for the handle boxes). Sent from business@d2astudio.in through Resend's API (key in Script
+  Properties as `RESEND_API_KEY`, not in the repo); skipped and logged if the key is missing, errors logged. One per address per 6 hours, uses only first name and a valid handle. Tested
   every path in Node with stubbed Google services; HTML preview checked at 390/1440. README → Forms updated. No site
   code changed, so no lint or build needed.
 

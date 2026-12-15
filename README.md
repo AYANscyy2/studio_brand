@@ -111,16 +111,28 @@ only, no MongoDB).
 
 **Auto-reply to the sender.** The script also emails the person who sent a
 `concept`, `creator` or `contact` form (if they gave an email address) a short
-branded "we've got it" note, from business@d2astudio.in. It sends nothing
-until that address is set up in the Gmail account that owns the script:
-**Gmail → Settings → See all settings → Accounts → Send mail as → Add another
-email address**, using Brevo SMTP (`smtp-relay.brevo.com`, port 587, your Brevo
-SMTP login). Until then it skips the reply and logs why
-(**Apps Script → Executions**), so your own Gmail address is never shown. It
-sends at most one reply per address every 6 hours and never repeats their
-message. The wording is in `FORMS` (`autoReply`) and the layout in
-`autoReplyHtml()`; the WhatsApp and Instagram links at the top of the script
-must match `content/site.ts`.
+branded "we've got it" note, from business@d2astudio.in, sent through
+[Resend](https://resend.com). To turn it on:
+
+1. In Resend, **Domains → Add domain** → `d2astudio.in`, and add the DNS
+   records it shows in Cloudflare. They go on `resend._domainkey` and the
+   `send` subdomain, beside the existing mail records (Cloudflare MX, SPF,
+   `cf2024-1` DKIM, Brevo DKIM, DMARC), which stay as they are. Wait until the
+   domain shows **Verified**.
+2. **API Keys → Create API key** with **Sending access**, limited to
+   `d2astudio.in`.
+3. In Apps Script, **Project Settings → Script Properties → Add script
+   property**: name `RESEND_API_KEY`, value the key. Never put the key in
+   `scripts/apps-script.gs`: this repo is public.
+4. Redeploy as a new version (below) and allow the new "connect to an
+   external service" permission.
+
+Without the key it skips the reply and logs why (**Apps Script →
+Executions**). A Resend error is logged there too; the form entry and your
+own alert email are saved and sent either way. It sends at most one reply
+per address every 6 hours and never repeats their message. The wording is in
+`FORMS` (`autoReply`) and the layout in `autoReplyHtml()`; the WhatsApp and
+Instagram links at the top of the script must match `content/site.ts`.
 
 Changing the script later: edit it, then **Deploy → Manage deployments →**
 edit the existing deployment → **Version: New version**. That keeps the same

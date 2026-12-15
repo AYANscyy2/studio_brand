@@ -25,11 +25,15 @@ const HONEYPOT = "website";
 const MAX_LENGTH = 2000;
 
 /**
- * Auto-replies go out from this address, never from the Gmail account that
- * owns the script. It must be added in that Gmail under Settings → Accounts →
- * "Send mail as" (via Brevo SMTP); until it is, no auto-reply is sent.
+ * Auto-replies go out through Resend (resend.com) from this address, never
+ * from the Gmail account that owns the script. d2astudio.in must be verified
+ * in Resend, and the API key saved in Project Settings → Script Properties as
+ * RESEND_API_KEY (never in this file: the repo is public). Until it is, no
+ * auto-reply is sent.
  */
 const REPLY_FROM = "business@d2astudio.in";
+const REPLY_NAME = "d2a Studio";
+const RESEND_URL = "https://api.resend.com/emails";
 /** One auto-reply per address in this many seconds (repeat sends, bots). */
 const REPLY_GAP_SECONDS = 6 * 60 * 60;
 /** Contact links in the auto-reply. Keep in step with content/site.ts (contact, socials). */
@@ -228,9 +232,9 @@ function sendAutoReply(form, values) {
   const to = [values.email, values.reply].find(isEmail);
   if (!to) return;
 
-  const aliases = GmailApp.getAliases().map((a) => a.toLowerCase());
-  if (aliases.indexOf(REPLY_FROM.toLowerCase()) === -1) {
-    console.warn(`No auto-reply sent: add ${REPLY_FROM} in Gmail → Settings → Accounts → "Send mail as".`);
+  const apiKey = PropertiesService.getScriptProperties().getProperty("RESEND_API_KEY");
+  if (!apiKey) {
+    console.warn("No auto-reply sent: add RESEND_API_KEY in Project Settings → Script Properties.");
     return;
   }
 
@@ -242,12 +246,25 @@ function sendAutoReply(form, values) {
   const message = form.autoReply({ handle });
   const first = firstName(values.name);
 
-  GmailApp.sendEmail(to, message.subject, autoReplyText(message, first), {
-    from: REPLY_FROM,
-    name: "d2a Studio",
-    replyTo: REPLY_FROM,
-    htmlBody: autoReplyHtml(message, first),
+  const response = UrlFetchApp.fetch(RESEND_URL, {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + apiKey },
+    payload: JSON.stringify({
+      from: `${REPLY_NAME} <${REPLY_FROM}>`,
+      to: [to],
+      reply_to: REPLY_FROM,
+      subject: message.subject,
+      text: autoReplyText(message, first),
+      html: autoReplyHtml(message, first),
+    }),
+    muteHttpExceptions: true,
   });
+  const status = response.getResponseCode();
+  if (status < 200 || status >= 300) {
+    console.error(`Auto-reply not sent: Resend answered ${status}: ${response.getContentText()}`);
+    return;
+  }
   cache.put(key, "1", REPLY_GAP_SECONDS);
 }
 
