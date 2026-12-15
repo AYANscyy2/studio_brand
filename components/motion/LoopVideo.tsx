@@ -26,6 +26,12 @@ export type LoopVideoProps = {
   priority?: boolean;
   afterLoader?: boolean;
   /**
+   * Paused from outside (e.g. while something else takes the box's place):
+   * the video isn't loaded, or is dropped, and the button hides; the poster
+   * stays. Set back to false, it loads again (from cache) from the start.
+   */
+  paused?: boolean;
+  /**
    * Inside a <RevealSequence>: the layer and the pause button become steps of
    * its timeline (heroes: `HERO_PRESET.video`), so they come in with the text.
    */
@@ -58,6 +64,7 @@ export function LoopVideo({
   controlClassName,
   priority = false,
   afterLoader = false,
+  paused = false,
   steps,
 }: LoopVideoProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -77,22 +84,26 @@ export function LoopVideo({
     if (afterLoader) return onLoaderDone(() => setReady(true));
   }, [afterLoader]);
 
-  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData;
+  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData && !paused;
   const file = tall ? video.tall : video.wide;
 
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
 
+    // One callback can carry several changes (out, then back in, between
+    // frames): the last entry is the current state.
     const nearObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
         setNear(true);
         nearObserver.disconnect();
       },
       { rootMargin: "400px 0px" },
     );
-    const viewObserver = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    const viewObserver = new IntersectionObserver((entries) =>
+      setInView(entries[entries.length - 1].isIntersecting),
+    );
 
     nearObserver.observe(box);
     viewObserver.observe(box);

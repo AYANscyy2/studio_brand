@@ -622,6 +622,69 @@ dotted progress line; step texts scrolling on the right).
 
 ---
 
+## Phase — Form preview videos ✓ (2026-12-15)
+
+A short looping video in the dark preview box beside each free-concept form:
+/concept ("A store concept for @yourbrand") and /creators ("A site concept
+for @yourhandle"). Built as planned (Ayan approved 2026-12-15: keep the video on
+phones too). `components/form/PreviewVideo.tsx` lays `LoopVideo` over the sketch
+(absolute, ink, `object-contain`); `LoopVideo` gained a `paused` prop (video not
+loaded and button hidden while the sketch shows). "Empty" = the values the
+sketch shows, so on /concept typing only "Your name" keeps the video.
+
+### The videos (in `public/video/`)
+
+| Box | Files | What it shows |
+|---|---|---|
+| /concept | `concept-preview.*` | An Instagram profile with a 3×3 feed; three posts fly into an empty store page, which fills in (brand, headline, price, product names, buy button, wine dot on the bag), then fades back to the empty sketch |
+| /creators | `creators-preview.*` | Followers and hearts drift into a phone showing a link-in-bio site on its own domain; it fills in (avatar, name, links, media kit with a small chart), then a brand enquiry, a sale and a new subscriber arrive on the right |
+
+- Square 1440×1440, 30 fps, 8 s seamless loops, no audio, ~130 KB each.
+  Poster `.webp` = the first frame (the empty sketch).
+- Background flat Ink `#0E0E0E`, same as the box, so the square video sits in
+  a box of any height with `object-fit: contain` and no visible edge.
+- No text inside: the caption above and the line below stay HTML.
+
+### Content (`content/videos.ts`)
+
+- [x] Add both as square sets using one file for both cuts (like `dukaan`):
+  `conceptPreview` and `creatorsPreview`, each with a one-line comment.
+
+### Behaviour
+
+- [x] While the form is empty (every value the preview reads is empty), the
+  video plays in the box; from the first keystroke or chip pick the live
+  sketch takes over. Clearing everything brings the video back. ~400 ms
+  crossfade, no other motion.
+- [x] No layout shift: the sketch stays in the layout; the video is layered
+  absolutely over the sketch's area, `object-fit: contain`, on ink.
+- [x] Reuse `LoopVideo` (poster first, loads near the screen, plays only on
+  screen, pause button, poster only under data saver). Add a prop only if
+  needed; don't fork it.
+- [x] The pause button is not inside an `aria-hidden` subtree; the rest of the
+  box stays hidden from screen readers.
+- [x] Reduced motion and no JS: no video, today's sketch exactly as now.
+- [x] Phones: same behaviour. The box sits under the submit button; kept on
+  phones (Ayan). Someone who types first never downloads the video.
+
+### Checks
+
+- [x] 1440×900 and 390×844 on /concept and /creators: form empty (video),
+  after typing a brand name (sketch), after clearing (video). No layout shift
+  (compare the box's bounding box). Show Ayan.
+- [x] Pause button works by mouse and keyboard and is announced; nothing else
+  in the box is.
+- [x] Reduced motion and JS off: today's sketch only, no video request.
+- [x] Network: the video loads only when the box is near the screen.
+- [x] The form still submits (test endpoint or error state); the live sketch
+  still updates as before.
+- [x] Lighthouse mobile on /concept before and after: CLS stays 0; LCP in the
+  session log.
+- [x] `npm run lint && npm run build` pass.
+- [ ] Safari/WebKit (MP4 path): no WebKit here; listed under "Needs from Ayan".
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - First-visit design: the old full-screen timer delayed access to the page. On home, the headline will introduce the studio with a short word cycle while the navbar stays visible. On other entry pages, including the Instagram bio destination `/concept`, a thin wine line will draw along the hero as the page becomes usable. Play the signature on the first page of the session only.
@@ -730,6 +793,15 @@ dotted progress line; step texts scrolling on the right).
 - [ ] **How it works tags** (`processSteps` in `content/site.ts`, marked
       `TODO(ayan)`): "No advance, no card", "We agree a package", "Valid for
       7 days", then the payment for steps 4–6 ("30% to start", …).
+- [ ] **Form preview videos on an iPhone** (2026-12-15): /concept and
+      /creators, form empty → the loop plays in the dark box under the
+      button; type a name → the sketch takes over; clear it → the loop comes
+      back.
+- [ ] **/creators preview video is small in its box** (2026-12-15): the
+      phone artwork fills only the middle of the square, and the box is tall
+      (about 460×750 on desktop, 340×760 on phones), so there's a lot of ink
+      around it. Fine as is, or send a tighter or taller cut (for example
+      1080×1440) and I'll swap it in.
 - [ ] **How it works on an iPhone** (Safari plays the MP4 cut): home → How
       it works. Each step's video plays once and stops on its last frame; on
       a laptop, Safari, the card follows the steps as you scroll.
@@ -975,6 +1047,17 @@ dotted progress line; step texts scrolling on the right).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-15 · Form preview videos (/concept, /creators). `PreviewVideo` (components/form) lays the square
+  `conceptPreview` / `creatorsPreview` loops over the sketch while every value the sketch reads is empty; first
+  keystroke → 400 ms crossfade to the sketch, cleared → back. `LoopVideo` got a `paused` prop, and its observers now
+  read the latest entry (a quick out-and-back between frames left it paused while on screen). `aria-hidden` moved
+  from the box to caption, sketch and bottom line, so only the pause button is announced. Lint + build pass; 52
+  browser checks pass (Chromium, `out/` served locally: both pages at 1440×900 and 390×844 empty → typed → cleared
+  with identical box size; pause by mouse, Tab + Space/Enter; reduced motion and JS off = sketch only, no preview
+  request; phone: no request at page top, none if typed before reaching the box; `?instagram=` prefill skips the
+  video; both forms POST and show the error state locally). Lighthouse mobile on /concept before → after (two runs
+  each): performance 73–74 → 74–75, LCP 6.6–7.1 s → 6.7 s (hero poster, local server without compression), CLS
+  0 → 0, accessibility 100 → 100. No WebKit here (Needs from Ayan).
 - 2026-12-15 · Forms: branded auto-reply to enquirers in `scripts/apps-script.gs` (concept, creator, contact with
   an email address; none for the handle boxes). Sent from business@d2astudio.in through Resend's API (key in Script
   Properties as `RESEND_API_KEY`, not in the repo); skipped and logged if the key is missing, errors logged. One per address per 6 hours, uses only first name and a valid handle. Tested

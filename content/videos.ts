@@ -44,6 +44,10 @@ export const videos = {
   dukaan: { wide: files("dukaan"), tall: files("dukaan") },
   /** Final CTA: a little d2a printer prints order slips. */
   receipt: set("receipt"),
+  /** /concept preview box (square, on ink, one cut): a 3×3 Instagram feed; three posts fly into an empty store page, which fills in. */
+  conceptPreview: { wide: files("concept-preview"), tall: files("concept-preview") },
+  /** /creators preview box (square, on ink, one cut): followers drift into a link-in-bio site on its own domain; deals, a sale, a subscriber arrive. */
+  creatorsPreview: { wide: files("creators-preview"), tall: files("creators-preview") },
 } satisfies Record<string, LoopVideoSet>;
 
 /**
