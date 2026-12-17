@@ -44,8 +44,22 @@
   }
 
   /* Set by the mobile menu while it's open (Lenis or not). */
-  html.menu-open {
+  html.menu-open,
+  html.offer-open {
     overflow: hidden;
+  }
+
+  /* First-visit offer price lines (components/offer/OfferPrice.tsx, OfferNote).
+     They take no space at all unless html[data-offer] is set, which the head
+     script does before first paint only when a valid offer is saved: then
+     their min-height is there before React fills them, so nothing moves. A
+     slot sets no display utility of its own (a utility would beat this):
+     lay out a child instead. */
+  [data-offer-slot] {
+    display: none;
+  }
+  html[data-offer] [data-offer-slot] {
+    display: block;
   }
 
   /* <ScrollFog>: the sections after a hero slide up over it, so they sit

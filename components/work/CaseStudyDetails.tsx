@@ -50,7 +50,8 @@ export function CaseStudyDetails({ client }: { client: CaseStudy }) {
   const { overview, built, results, url } = client;
   return (
     // No bottom padding: the last row's own padding is the gap before what follows.
-    <Section as="div" className="pb-0 md:pb-0">
+    // data-offer-mark: the offer popup opens once this has passed (/work/[slug]).
+    <Section as="div" data-offer-mark className="pb-0 md:pb-0">
       <Container>
         {overview.length > 0 && (
           <Row id="overview-title" title="Overview">

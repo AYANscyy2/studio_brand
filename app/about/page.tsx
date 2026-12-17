@@ -6,6 +6,7 @@ import { NameMeaning } from "@/components/about/NameMeaning";
 import { Button } from "@/components/Button";
 import { ClientStrip } from "@/components/home/ClientStrip";
 import { FinalCta } from "@/components/home/FinalCta";
+import { Offer } from "@/components/offer/Offer";
 import { PageHero } from "@/components/PageHero";
 import { about, studio } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -47,6 +48,7 @@ export default function AboutPage() {
       <HowWeWork />
       <ClientStrip className="pt-0 md:pt-0" />
       <FinalCta />
+      <Offer trigger={{ on: "scroll" }} />
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { useId, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { useId, type ComponentProps, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -63,7 +63,8 @@ type InputProps = FieldProps & {
   prefix?: string;
   /** Shown under the box, after any error (e.g. <HandleCheck>). */
   after?: ReactNode;
-} & Omit<ComponentPropsWithoutRef<"input">, "name" | "prefix">;
+  // ComponentProps: `ref` too (React 19 passes it like any prop, on to the <input>).
+} & Omit<ComponentProps<"input">, "name" | "prefix">;
 
 export function Input({
   label,

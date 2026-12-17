@@ -4,6 +4,7 @@ import { Section } from "@/components/Section";
 import { SectionIntro } from "@/components/SectionIntro";
 import { Reveal } from "@/components/motion";
 import { comparison, packages, type ComparisonCell } from "@/content/site";
+import { OfferPrice } from "@/components/offer/OfferPrice";
 import { formatINR } from "@/lib/format";
 
 const columns = comparison.columns.flatMap((id) => packages.filter((pkg) => pkg.id === id));
@@ -62,6 +63,7 @@ export function Comparison() {
                       {pkg.priceFrom && "from "}
                       {formatINR(pkg.price)}
                     </span>
+                    <OfferPrice id={pkg.id} price={pkg.price} from={pkg.priceFrom} compact className="mt-1" />
                   </th>
                 ))}
               </tr>

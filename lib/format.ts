@@ -30,6 +30,14 @@ export function formatDate(isoDate: string): string {
   return longDate.format(new Date(isoDate));
 }
 
+// India time, so the date on the site matches the one in the code email.
+const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+
+/** formatShortDate("2027-01-16T08:00:00Z") → "16 Jan" (the offer's expiry under a price) */
+export function formatShortDate(iso: string): string {
+  return shortDate.format(new Date(iso));
+}
+
 /** capitalize("domain, basic SEO and analytics") → "Domain, basic SEO and analytics" */
 export function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);

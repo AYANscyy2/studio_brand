@@ -22,6 +22,7 @@ import {
   designRounds,
   domainRenewal,
   freeConcept,
+  offer,
   packages,
   paymentTerms,
   pricingNotes,
@@ -47,7 +48,7 @@ const paidIn = (terms: readonly { percent: number; when: string }[]) =>
 const [, payDesign] = paymentTerms;
 
 export const terms: { updated: string; sections: TermsSection[] } = {
-  updated: "2026-12-10",
+  updated: "2026-12-17",
   sections: [
     {
       id: "free-concept",
@@ -79,6 +80,11 @@ export const terms: { updated: string; sections: TermsSection[] } = {
       ],
     },
     // TODO(ayan): review.
+    {
+      id: "first-project-offer",
+      title: "First-project offer",
+      body: [...offer.terms],
+    },
     {
       id: "creator-packages",
       title: "Creator packages",

@@ -1,4 +1,4 @@
-import { extras, paymentTerms, type Extra, type PaymentTerm } from "@/content/site";
+import { extras, offer, paymentTerms, type Extra, type PaymentTerm } from "@/content/site";
 
 export type Payment = PaymentTerm & { amount: number };
 
@@ -27,4 +27,15 @@ export function paymentSchedule(
 /** Every extra, by id. */
 export function findExtra(id: string): Extra | undefined {
   return extras.flatMap((group) => group.items).find((item) => item.id === id);
+}
+
+/**
+ * A package price with the first-visit offer taken off, in whole rupees
+ * (offer.percent in content/site.ts). Shown under the normal price, never
+ * instead of it.
+ * discounted(17999) → 16,199 (Launch, Creator Store) · discounted(34999) → 31,499 (Store)
+ * discounted(54999) → 49,499 (Signature, "from") · discounted(11999) → 10,799 (Creator Site)
+ */
+export function discounted(price: number): number {
+  return Math.round((price * (100 - offer.percent)) / 100);
 }

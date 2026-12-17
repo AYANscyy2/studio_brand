@@ -888,6 +888,95 @@ export const creatorPackages: CreatorPackage[] = [
   },
 ];
 
+type OfferPackageId = Package["id"] | CreatorPackage["id"];
+
+const offerPercent = 10;
+const offerValidDays = 30;
+const offerPackages: OfferPackageId[] = ["launch", "store", "signature", "creator-site", "creator-store"];
+// Names, so not formatList() (which lower-cases each item).
+const offerPackageNames = new Intl.ListFormat("en-IN", { type: "conjunction" }).format(
+  [...packages, ...creatorPackages].filter((pkg) => offerPackages.includes(pkg.id)).map((pkg) => pkg.name),
+);
+
+/**
+ * The first-visit offer (components/offer/): a brand gives its Instagram
+ * handle and email and gets a personal code for 10% off its first build.
+ * Change the deal here; the popup, every package price line, /terms and the
+ * Apps Script email (OFFER_* constants there: keep in step) follow.
+ */
+export const offer = {
+  percent: offerPercent,
+  validDays: offerValidDays,
+  /** Codes look like D2A-FIRST-7KQ2: this prefix and 4 characters from codeChars. */
+  codePrefix: "D2A-FIRST-",
+  /** No 0/O, 1/I/L: easy to read out and type. */
+  codeChars: "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
+  codeLength: 4,
+  /** The packages the code discounts. Not extras or the care plan. */
+  appliesTo: offerPackages,
+  /** When the popup opens by itself (components/offer/Offer.tsx). */
+  triggers: {
+    /** Home and /about: this share of the page scrolled. */
+    scrollShare: 0.4,
+    /** /pricing on phones (no exit intent there). */
+    phoneDelayMs: 25_000,
+  },
+  popup: {
+    eyebrow: "First project offer",
+    /** "10% off your *first* build.": the italic word is the dialog's one accent. */
+    title: { before: `${offerPercent}% off your`, accent: "first", after: "build." },
+    body: `Drop your brand’s Instagram. Watch a quick sketch of your store fill in, and get a code worth ${offerPercent}% on any package.`,
+    bodyShort: `Drop your brand’s Instagram, see your store sketch, and get a code worth ${offerPercent}% on any package.`,
+    clientsLabel: "Stores we’ve built:",
+    step: (n: number) => `Step ${n} of 2`,
+    handleLabel: "Your brand’s Instagram",
+    handlePlaceholder: "yourbrand",
+    handleError: "Add your brand’s Instagram handle, like bombaycreamery.",
+    handleButton: "Show my store",
+    handleNote: "Takes 20 seconds",
+    emailLabel: "Where should we send your code?",
+    emailPlaceholder: "you@yourbrand.com",
+    emailError: "Check the email: it needs an @ and a domain, like you@brand.com.",
+    emailNote: "One email with your code. No newsletter unless you ask for it.",
+    emailButton: "Send my code",
+    sending: "Sending…",
+    back: "Change handle",
+    doneTitle: { before: "Your code is", accent: "ready", after: "." },
+    sentTo: "We’ve also sent it to",
+    codeLabel: `Your ${offerPercent}% code`,
+    rule: `Valid ${offerValidDays} days on your first project, on any package. Not with any other offer or the care plan.`,
+    conceptButton: "Get my free concept",
+    packagesButton: "See packages",
+    sketchCaption: "A store sketch for",
+    sketchPlaceholder: "@yourbrand",
+    sketchNote: "Type your handle and this turns into your store. Your real concept is designed around your products.",
+    /** The sketch's placeholder brand and drop line. */
+    sketchBrand: "Your brand",
+    sketchEyebrow: "New drop",
+    sketchButton: "Shop the drop",
+    sketchButtonShort: "Shop",
+    close: "Close",
+  },
+  /** The pill that reopens the popup once it's been closed without claiming. */
+  pill: `${offerPercent}% off your first build`,
+  /** Under a package price once claimed: "₹16,199 with your code · till 16 Jan". */
+  priceLine: { withCode: "with your code", till: "till", compact: "with code" },
+  /** Once on /pricing, above the packages. */
+  note: (code: string, date: string) =>
+    ({ before: "Your code", code, after: `takes ${offerPercent}% off your first project. Valid till ${date}.` }) as const,
+  copy: { idle: "Copy", done: "Copied", label: "Copy the code" },
+  /** /concept and /creators success panels. */
+  noted: (code: string) => `Your ${offerPercent}% code ${code} is noted with your request.`,
+  /** The "First-project offer" section of /terms. */
+  terms: [
+    `${offerPercent}% off the package price of your first project with us: ${offerPackageNames}.`,
+    `One code per brand. It’s valid for ${offerValidDays} days from the day we send it.`,
+    "It can’t be combined with any other offer, and it doesn’t apply to extras, the care plan or later projects.",
+    "We take it off on your written quote.",
+    "We can stop offering it to new visitors at any time. Codes already sent stay valid until they expire.",
+  ],
+} as const;
+
 export type CreatorFeature = {
   id: "media-kit" | "link-in-bio" | "enquiries" | "email-list" | "sell" | "calls";
   title: string;

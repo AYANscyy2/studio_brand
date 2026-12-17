@@ -7,6 +7,7 @@ import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
+import { OfferCodeField, OfferNoted } from "@/components/offer/OfferCodeField";
 import { freeConcept, handleErrors, niches, priceRanges } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle, isHandle } from "@/lib/forms";
 import { ConceptPreview } from "./ConceptPreview";
@@ -53,6 +54,7 @@ export function ConceptForm() {
           We’ll look at your brand and reply on WhatsApp. If it’s a good fit, we’ll design your
           concept homepage, free.
         </p>
+        <OfferNoted className="mt-4" />
       </FormSent>
     );
   }
@@ -73,6 +75,7 @@ export function ConceptForm() {
     >
       <input type="hidden" name="form" value="concept" />
       <Honeypot />
+      <OfferCodeField />
 
       <div className="flex flex-col gap-12 lg:col-start-1">
         <Reveal>

@@ -37,4 +37,4 @@ export { LoopVideo, type LoopVideoProps } from "./LoopVideo";
 export { StepVideo, type StepVideoProps } from "./StepVideo";
 export { Immerse, type ImmerseProps } from "./Immerse";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
-export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET, ANNOUNCEMENT_PRESET, STEP_PRESET, LOADER_PRESET } from "./presets";
+export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET, ANNOUNCEMENT_PRESET, STEP_PRESET, LOADER_PRESET, OFFER_PRESET } from "./presets";

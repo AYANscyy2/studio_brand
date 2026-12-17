@@ -7,6 +7,7 @@ import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
+import { OfferCodeField, OfferNoted } from "@/components/offer/OfferCodeField";
 import { creatorConcept, creatorWork, followerBands, handleErrors } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle } from "@/lib/forms";
 import { CreatorPreview } from "./CreatorPreview";
@@ -42,6 +43,7 @@ export function CreatorForm() {
           We’ll look at your profile and reply on WhatsApp. If it’s a good fit, we’ll design your
           homepage and media kit, free.
         </p>
+        <OfferNoted className="mt-4" />
       </FormSent>
     );
   }
@@ -62,6 +64,7 @@ export function CreatorForm() {
     >
       <input type="hidden" name="form" value="creator" />
       <Honeypot />
+      <OfferCodeField />
 
       <div className="flex flex-col gap-12 lg:col-start-1">
         <Reveal>

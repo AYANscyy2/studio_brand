@@ -261,3 +261,20 @@ export const IMMERSE_PRESET = {
   /** The card's corner radius. */
   radius: 32,
 } as const;
+
+/**
+ * The first-visit offer (components/offer/): the dialog rises in over a
+ * fading backdrop; on phones the sheet slides up. Closing is quicker. The
+ * pill that reopens it fades up. None of it under reduced motion.
+ */
+export const OFFER_PRESET = {
+  backdrop: { duration: 0.4, ease: EASE.out },
+  dialog: { from: { opacity: 0, y: 24, scale: 0.98 }, duration: 0.6, ease: EASE.out },
+  sheet: { from: { yPercent: 100 }, duration: 0.55, ease: "expo.out" },
+  close: { duration: 0.3, ease: "power2.in" },
+  pill: { from: { opacity: 0, y: 16 }, duration: 0.5, ease: EASE.out },
+  /** Store sketch ↔ video, in ms (a CSS transition). */
+  crossfadeMs: 400,
+  /** A swipe down this far (px), or this fast (px/ms), closes the sheet. */
+  swipeClose: { distance: 96, velocity: 0.6 },
+} as const;

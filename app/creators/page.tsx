@@ -19,6 +19,7 @@ import {
   creatorPackages,
   creatorProcessSteps,
 } from "@/content/site";
+import { Offer } from "@/components/offer/Offer";
 import { formatINR } from "@/lib/format";
 import { videos } from "@/content/videos";
 import { pageMetadata } from "@/lib/metadata";
@@ -108,6 +109,8 @@ export default function CreatorsPage() {
           </div>
         </Container>
       </Section>
+      {/* Pill only (it never opens by itself here), and none over the form. */}
+      <Offer hideWhileVisible="#creator-concept" />
     </>
   );
 }

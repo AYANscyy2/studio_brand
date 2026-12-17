@@ -31,6 +31,9 @@ Use npm only (`package-lock.json`).
 - **`components/motion/`**: the motion kit (text reveals, fades, staggers,
   marquee, hero video). New sections use these so the site moves consistently.
   Timings are in `components/motion/presets.ts`.
+- **`components/offer/`**: the first-visit offer popup, its pill and the
+  10%-off line under package prices (the deal itself: `offer` in
+  `content/site.ts`; browser state: `lib/offer.ts`). See "Forms".
 - **`components/Logo.tsx`**: the d2a Studio wordmark (artwork from
   `assets/d2a-logo-kit/`, trimmed copies in `public/brand/`).
 - **`PROGRESS.md`**: the rebuild plan and what's done.
@@ -48,17 +51,18 @@ Use npm only (`package-lock.json`).
 ## Forms
 
 The free concept forms (`/concept` for brands, `/creators` for creators),
-the contact form (`/contact`) and the home hero's handle box post to
+the contact form (`/contact`), the home hero's handle box and the
+first-visit offer popup post to
 `/api/submit`, a Cloudflare Pages
 Function (`functions/api/submit.ts`). It checks the entry, then at the same
 time:
 
 - saves it to **MongoDB** (database `d2a`, collection `enquiries`, one
-  document per entry with a `form` field: `concept`, `creator`, `contact` or
-  `quick`), and
+  document per entry with a `form` field: `concept`, `creator`, `contact`,
+  `quick` or `offer`), and
 - passes it on to the **Google Apps Script** web app, which adds a row to a
-  Google Sheet (a "Concept", "Creators", "Contact" and "Quick" tab) and
-  emails the details to business@d2astudio.in.
+  Google Sheet (a "Concept", "Creators", "Contact", "Quick" and "Offer" tab)
+  and emails the details to business@d2astudio.in.
 
 **The handle boxes** at the top of the home page and /creators
 (`components/HeroLead.tsx`) ask only for an Instagram handle. Pressing the
@@ -73,7 +77,22 @@ So someone who finishes the full form arrives twice: a `quick` entry, then a
 `concept` or `creator` one. A `quick` entry alone means they stopped after
 the handle: DM them on Instagram.
 
-The visitor sees "sent" if either one kept the entry. If both fail, the form
+**The first-visit offer** (`components/offer/`, the deal and its words in
+`offer` in `content/site.ts`): a brand gives its Instagram handle and email
+and gets a code like `D2A-FIRST-7KQ2` for 10% off its first build. The code
+is made in the browser and sent as an `offer` entry; the script adds an
+"Offer" row (Instagram, Email, Code, Expires, Page, Shown by, Repeat) and
+emails the code to the visitor (see "Apps Script"). Repeat is "yes" when the
+handle or email is already in the tab: the row is still saved and the code
+still sent, so check it by hand when you write the quote. Once claimed, the
+code is kept in the browser (`localStorage` `d2a-offer`, details in
+`lib/offer.ts`), every package price shows its 10%-off line, and the
+`concept`, `creator` and `contact` forms send it along ("Offer code", the
+last column of those tabs).
+
+The visitor sees "sent" if either one kept the entry. An `offer` entry
+counts as sent only if the Apps Script kept it (it also sends the code), so
+no code is shown until the script has it. If both fail, the form
 shows an error with the WhatsApp and email links. Failures are logged in
 Cloudflare (**Workers & Pages → the project → Functions → Real-time logs**),
 without the visitor's details.
@@ -133,6 +152,13 @@ own alert email are saved and sent either way. It sends at most one reply
 per address every 6 hours and never repeats their message. The wording is in
 `FORMS` (`autoReply`) and the layout in `autoReplyHtml()`; the WhatsApp and
 Instagram links at the top of the script must match `content/site.ts`.
+
+**The offer code email.** For an `offer` entry the script emails the visitor
+their code (`sendOfferCode`): through Resend from business@ when
+`RESEND_API_KEY` is set, otherwise with MailApp from the account that owns
+the script. A mail problem never fails the entry. One code email per address
+every 6 hours. The offer's numbers and package names at the top of the
+script (`OFFER_*`) must match `offer` in `content/site.ts`.
 
 Changing the script later: edit it, then **Deploy → Manage deployments →**
 edit the existing deployment → **Version: New version**. That keeps the same

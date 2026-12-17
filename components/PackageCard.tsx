@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import type { PackageBase, PaymentTerm } from "@/content/site";
+import { OfferPrice } from "@/components/offer/OfferPrice";
 import { formatINR, formatList } from "@/lib/format";
 import { paymentSchedule } from "@/lib/pricing";
 
@@ -9,7 +10,7 @@ const SHOWN = 5;
 
 type PackageCardProps = {
   /** A brand or creator package. With `payment`, the card shows what's paid when. */
-  pkg: PackageBase & { payment?: readonly PaymentTerm[] };
+  pkg: PackageBase & { id: string; payment?: readonly PaymentTerm[] };
   /** summary: home page, first few inclusions. full: /pricing, everything. */
   detail?: "summary" | "full";
   /** Under the card's text, pinned to the bottom (e.g. a button). */
@@ -32,6 +33,8 @@ export function PackageCard({ pkg, detail = "summary", children }: PackageCardPr
           {formatINR(pkg.price)}
         </span>
       </p>
+      {/* With a saved first-visit offer: "₹16,199 with your code · till 16 Jan". */}
+      <OfferPrice id={pkg.id} price={pkg.price} from={pkg.priceFrom} className="mt-1" />
       <p className="mt-2 text-sm font-semibold text-ink/70">{pkg.timeline}</p>
       {pkg.payment && (
         <p className="mt-1 text-sm text-ink/70">

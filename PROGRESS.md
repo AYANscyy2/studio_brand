@@ -862,6 +862,142 @@ Everything centred on the viewport, on ink.
 
 ---
 
+## Phase — First-visit offer ✓ (2026-12-17)
+
+A first-visit popup (Ayan, 2026-12-17): a brand owner gives their brand's
+Instagram handle and email, gets a personal code for **10% off their first
+build**, and from then on sees their 10%-off price on every package. The lead
+is saved like every other enquiry: a new "Offer" tab in the same Sheet,
+through the same Apps Script, with the same email alert. Design reference:
+canvas "d2a Studio — First-visit offer popup" (desktop dialog + phone bottom
+sheet). Videos in `public/video/`: `popup-preview.*` (864×1080, 4:5, desktop)
+and `popup-preview-phone.*` (1280×600, phone sheet), 8 s loops on ink.
+
+Built as planned (Ayan approved 2026-12-17, with the three recommendations):
+- The rule line is built from `appliesTo`: "Valid 30 days on your first
+  project, on any package. Not with any other offer or the care plan." The
+  /terms section names the five packages.
+- No private rates are named anywhere: "not with any other offer".
+- The code email goes through Resend from business@ when `RESEND_API_KEY` is
+  set, otherwise MailApp from the script's account.
+
+How it fits together: `<Offer trigger=…>` (`components/offer/Offer.tsx`) on
+home, /about, /work, /work/[slug], /pricing, and pill-only on /creators;
+/concept, /contact, /terms and the 404 don't render it. The dialog
+(`OfferDialog.tsx`) is a lazy chunk loaded only when it opens. Browser state
+and the head script: `lib/offer.ts`. A head script sets `html[data-offer]`
+before first paint when a valid offer is saved, and the empty price-line
+slots (`[data-offer-slot]`) take no space without it (`globals.css`), so
+CLS stays 0 for everyone. `functions/api/submit.ts` answers ok to an
+`offer` entry only if the Apps Script kept it. `LoopVideo` gained a `paused`
+prop (video unloaded and button hidden while the sketch covers it). The
+creator form carries the code too, since the code covers the creator
+packages.
+
+### Content (`content/site.ts`)
+
+- [x] `offer`: `percent: 10`, `validDays: 30`, `codePrefix: "D2A-FIRST-"`,
+  `appliesTo` (Launch, Store, Signature, Creator Site, Creator Store; not
+  extras or the care plan), all popup copy, and the /terms rule lines.
+- [x] `discounted(price)` in `lib/pricing.ts`:
+  `Math.round(price * (100 - percent) / 100)`. 17,999 → 16,199 · 34,999 →
+  31,499 · 54,999 → 49,499 · 11,999 → 10,799.
+
+### The code
+
+- [x] Made in the browser on the email step: `D2A-FIRST-` + 4 characters from
+  `ABCDEFGHJKMNPQRSTUVWXYZ23456789`. Sent with the lead, and kept in
+  `localStorage` `d2a-offer` = `{ code, handle, email, claimedAt, expiresAt }`.
+  Every storage read/write in try/catch.
+- [x] Expired offer: ignored everywhere (normal prices, no popup again).
+- [x] Request fails or no endpoint: the form's error state with WhatsApp and
+  email; no code shown or saved unless the lead reached the Sheet.
+
+### Apps Script (`scripts/apps-script.gs`)
+
+- [x] Form `offer` → tab "Offer": Instagram, Email, Code, Expires, Page,
+  Shown by (scroll / exit / tab), Repeat.
+- [x] Same honeypot, `safeCell` and `notify()`; Repeat = "yes" when the handle
+  or email is already in the tab (the row is still saved, the code still sent).
+- [x] Email the code to the visitor: "Your d2a code: 10% off your first build",
+  plain text (code, expiry, what it applies to, links to /concept and
+  /pricing), signed "d2a Studio". A mail failure never fails the row.
+- [x] Concept and Contact tabs get an "Offer code" column at the end.
+
+### The popup
+
+- [x] Desktop: centred dialog (976 × 588 at 1440, scales down). Phone
+  (< 768 px): bottom sheet with a grab handle, swipe down or close.
+- [x] Step 1 handle ("Your brand's Instagram", `@` prefix, cleaned, pattern
+  `^[A-Za-z0-9._]{2,30}$`) → step 2 email → step 3 code (dashed box, Copy →
+  "Copied" for 2 s, rule line, "Get my free concept" → `/concept?instagram=`,
+  "See packages" → /pricing).
+- [x] Left: eyebrow, "10% off your *first* build.", body, hairline, "Stores
+  we've built: …" from `clients`.
+- [x] Right (ink): "A store sketch for @handle"; 4:5 box: the loop while the
+  handle is empty, the live store sketch from the first character (~400 ms
+  crossfade, same box size); caption; 44 px close button.
+- [x] Reuse `Button`, the `Input` field styles, `LoopVideo` and the motion kit.
+
+### When it shows
+
+- [x] JS only; no saved offer and no `d2a-offer-seen` (30 days).
+- [x] Home and /about: 40% scroll. /work and /work/[slug]: after the first case
+  study passes. /pricing: exit intent (fine pointer), or 25 s on phones.
+- [x] Never on /concept, /contact, /creators' form section, /terms or the 404;
+  never during the loader or with the mobile menu open; once per visit.
+- [x] Closed without claiming → wine pill "10% off your first build"
+  (bottom-left; phone bottom centre) that reopens it, until claimed or 30 days.
+
+### Prices after claiming
+
+- [x] Under every package price: "**₹16,199** with your code · till 16 Jan"
+  ("from" kept). Normal price unchanged, nothing crossed out. Not on extras,
+  the care plan or the sample quote.
+- [x] /pricing, above the packages: "Your code {code} takes 10% off your first
+  project. Valid till {date}." + Copy.
+- [x] Server HTML and no-JS: today's prices only. CLS 0 for everyone else.
+
+### /concept and /contact carry the code
+
+- [x] `/concept?instagram=` fills the handle (already does; check).
+- [x] With a valid offer both forms send the code; /concept's success panel:
+  "Your 10% code {code} is noted with your request."
+
+### /terms
+
+- [x] "First-project offer" section from `offer`.
+
+### Accessibility
+
+- [x] `role="dialog"`, `aria-modal`, labelled by the heading; focus to the
+  handle field and back on close; Tab stays inside; Escape and backdrop
+  close; scroll locked (Lenis stopped).
+- [x] Errors announced, real labels, 16 px inputs, 44 px targets.
+- [x] Reduced motion: poster only, no crossfade or slide.
+
+### Checks
+
+- [x] 1440×900 and 390×844: step 1 empty, typing, step 2, step 3, the pill,
+  and /pricing + home packages + /creators with a saved offer. Show Ayan.
+- [x] Each trigger only on its page, once per visit; never on /concept,
+  /contact, /terms; nothing after claiming; an expired offer restores prices.
+- [x] Offer row with all fields (or the exact request), repeat marked,
+  visitor email and studio alert arrive: checked with the script run on
+  stubbed Google services and the exact request recorded (session log). The
+  live run waits for the redeploy (Needs from Ayan).
+- [ ] Safari/WebKit (the sheet, the MP4 cut): no WebKit here; listed under
+  "Needs from Ayan".
+- [x] Failing request / no endpoint: error state, no code.
+- [x] `discounted()` gives 16,199 / 31,499 / 49,499 / 10,799 / 16,199.
+- [x] Keyboard only and screen reader.
+- [x] Reduced motion and JS off.
+- [x] Lighthouse mobile, home and /pricing, before and after: CLS 0, LCP in
+  the session log. Popup code and videos load only when it's about to open.
+- [x] `npm run lint && npm run build` pass.
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - Final loader, chosen 15 Dec: "1D Moon phase count". The d2a wordmark sits above a moon; a 0 → 100 count waxes the moon from new to full while labels walk through d2a's process (FREE CONCEPT → DESIGN → BUILD → GO LIVE). Then the full moon turns into a window and opens onto the page.
@@ -942,6 +1078,28 @@ Everything centred on the viewport, on ink.
     with student login.
 
 ## Needs from Ayan
+
+- [ ] **Redeploy the Apps Script for the first-visit offer** (2026-12-17).
+      Until then the popup can't give out codes: the old script refuses the
+      new `offer` form, so visitors see the error with WhatsApp and email.
+      1. Sheet → Extensions → Apps Script: paste the new
+         `scripts/apps-script.gs` over the old code and save.
+      2. Deploy → Manage deployments → edit → Version: **New version** →
+         Deploy (same URL). If it asks for permissions again, allow them
+         (it sends mail with MailApp when there's no Resend key).
+      3. On d2astudio.in in a private window, scroll the home page past 40%,
+         enter a handle and your own email. You should get: an "Offer" tab
+         with the row (Expires 30 days ahead), the "New offer code" alert at
+         business@, and "Your d2a code: 10% off your first build" in your
+         inbox. Send a second one with the same handle: Repeat = "yes".
+      4. Send a /concept form from the same browser: the Concept tab gets
+         the code in a new "Offer code" column at the end.
+- [ ] **Offer popup on an iPhone** (2026-12-17): the bottom sheet slides up,
+      the strip video plays, typing a handle turns it into the store sketch,
+      the sheet can be swiped down, and the page behind doesn't scroll.
+- [ ] **Read the offer wording** (`offer` in `content/site.ts`), including
+      the code email in `sendOfferCode` (`scripts/apps-script.gs`) and the
+      /terms section. Change anything you don't like.
 
 - [ ] **Moon loader on an iPhone** (2026-12-15): open d2astudio.in in a new
       private tab in Safari. The moon should wax, then open as a round window
@@ -1232,6 +1390,25 @@ Everything centred on the viewport, on ink.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-17 · First-visit offer (popup, 10% off the first build). New `components/offer/` (`Offer`, lazy
+  `OfferDialog`, `OfferSketch`, `OfferPrice`, `OfferNote`, `CopyCode`, `OfferCodeField`, `useOffer`),
+  `lib/offer.ts`, `offer` in `content/site.ts`, `discounted()` (16,199 / 31,499 / 49,499 / 10,799 / 16,199),
+  `formatShortDate()`, `OFFER_PRESET`, `videos.popupPreview`, `LoopVideo` `paused`, `Input` takes a `ref`, /terms
+  "First-project offer", the "Offer" tab + code email + "Offer code" column in the Apps Script, `submit.ts`:
+  offer needs the Sheet, and an optional patterned field may be left out. Checks (Chromium, `out/` served
+  locally, `/api/submit` mocked and recorded): 193 scripted checks pass. They cover the flow at 1440×900 and
+  390×844 (focus, errors announced, handle link cleaned, video → sketch, code saved and shown, Copy), every
+  trigger (40% on home and /about, after the first case study, exit intent, 25 s on a phone, waits for the
+  loader and the mobile menu, once a visit), never on /concept, /contact, /terms, the 404 or by itself on
+  /creators, the pill (reopens, focus returns, hides over the creators form), claimed and expired offers,
+  price lines on /pricing, home and /creators with CLS 0 (with and without an offer), the code sent with
+  /concept and /contact, failing requests (no code, nothing saved), reduced motion (poster only), JS off,
+  swipe to close, keyboard only, and the Apps Script on stubbed services (row, Repeat, alert, code email by
+  Resend or MailApp, a mail failure, the header added to an existing tab). Exact request the popup sends:
+  `form=offer&website=&instagram=bombay.creamery&code=D2A-FIRST-47V9&expires=2027-01-16&page=/&shownBy=scroll&email=…&format=json`.
+  Lighthouse mobile, 3 runs each, before → after: home performance 68–69 → 68–69, LCP 7.7 s → 7.7 s,
+  CLS 0 → 0, TBT ~166 → ~172 ms; /pricing 68–69 → 69–71, LCP 7.3–8.6 s → 7.4 s, CLS 0 → 0. The dialog's
+  code and videos load only when it opens. Lint + build pass. Ayan: redeploy the Apps Script (Needs from Ayan).
 - 2026-12-15 · Moon loader (global first-visit loader). **Undoes e7c472d** (the 2D headline loader): the home
   heading is the plain "Your Instagram, turned into a *store*." word-rise again; `HeadlineLoader`, `HeroLine`,
   `studio.loaderWords` and `data-first-visit` are gone; the navbar drops in after the loader again; `PageHero` and

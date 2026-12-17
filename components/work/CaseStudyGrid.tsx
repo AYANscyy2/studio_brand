@@ -23,7 +23,12 @@ export function CaseStudyGrid({ headingAs, slugs, className }: CaseStudyGridProp
       {shown.map((client, index) => {
         const wide = client.lead || shown.length === 1;
         return (
-          <li key={client.slug} className={cn("min-w-0", wide && "md:col-span-2")}>
+          // data-offer-mark: on /work, the offer popup opens once the first one has passed.
+          <li
+            key={client.slug}
+            data-offer-mark={index === 0 || undefined}
+            className={cn("min-w-0", wide && "md:col-span-2")}
+          >
             <Tile client={client} index={index} wide={wide} headingAs={headingAs} />
           </li>
         );

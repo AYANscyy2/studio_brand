@@ -10,6 +10,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion/Loader";
 import { loaderHeadScript } from "@/components/motion/loader-events";
+import { offerHeadScript } from "@/lib/offer";
 import { studio } from "@/content/site";
 import { openGraphBase, twitterBase } from "@/lib/metadata";
 
@@ -72,12 +73,14 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      // The head script may add data-loader before React hydrates.
+      // The head scripts may add data-loader and data-offer before React hydrates.
       suppressHydrationWarning
       className={`${fraunces.variable} ${frauncesUpright.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
+        {/* A saved first-visit offer: room for the price lines before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: offerHeadScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-ivory text-ink">
         <a

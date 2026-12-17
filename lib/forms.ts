@@ -2,9 +2,10 @@
  * The site's forms and their fields, for the server side
  * (functions/api/submit.ts). Keep in step with the `name`s in
  * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx,
- * components/contact/ContactForm.tsx, components/HeroLead.tsx, and
- * `FORMS` in scripts/apps-script.gs.
+ * components/contact/ContactForm.tsx, components/HeroLead.tsx,
+ * components/offer/OfferDialog.tsx, and `FORMS` in scripts/apps-script.gs.
  */
+import { offer } from "@/content/site";
 
 /** The hidden field bots fill in and people never see (see <Honeypot>). */
 export const HONEYPOT_NAME = "website";
@@ -93,8 +94,16 @@ export type FieldDef = {
   pattern?: RegExp;
 };
 
+/** An email address with a domain: you@brand.com. */
+export const EMAIL_PATTERN = String.raw`[^@\s]+@[^@\s]+\.[^@\s]+`;
+
+/** A first-visit offer code: D2A-FIRST-7KQ2 (offer in content/site.ts). */
+export const OFFER_CODE_PATTERN = `${offer.codePrefix}[${offer.codeChars}]{${offer.codeLength}}`;
+
 const phone = new RegExp(`^(?:${PHONE_PATTERN})$`);
 const reply = new RegExp(`^(?:${REPLY_PATTERN})$`);
+const email = new RegExp(`^(?:${EMAIL_PATTERN})$`);
+const offerCode = new RegExp(`^(?:${OFFER_CODE_PATTERN})$`);
 
 export const FORMS = {
   concept: {
@@ -108,6 +117,8 @@ export const FORMS = {
     whatsapp: { required: true, pattern: phone },
     email: {},
     message: {},
+    /** The visitor's first-visit offer code, when one is saved (<OfferCodeField>). */
+    offerCode: { pattern: offerCode },
   },
   creator: {
     name: { required: true },
@@ -119,11 +130,13 @@ export const FORMS = {
     whatsapp: { required: true, pattern: phone },
     email: {},
     message: {},
+    offerCode: { pattern: offerCode },
   },
   contact: {
     name: { required: true },
     reply: { required: true, pattern: reply },
     message: { required: true },
+    offerCode: { pattern: offerCode },
   },
   /**
    * A hero handle box (components/HeroLead.tsx): saved on the button press,
@@ -132,6 +145,20 @@ export const FORMS = {
   quick: {
     instagram: { required: true },
     lane: {},
+  },
+  /**
+   * The first-visit offer popup (components/offer/OfferDialog.tsx). The code
+   * is made in the browser; the Apps Script works out Expires itself and
+   * fills in Repeat. page: where it was opened; shownBy: scroll, exit, timer
+   * or tab (the pill).
+   */
+  offer: {
+    instagram: { required: true },
+    email: { required: true, pattern: email },
+    code: { required: true, pattern: offerCode },
+    expires: {},
+    page: {},
+    shownBy: {},
   },
 } satisfies Record<string, Record<string, FieldDef>>;
 

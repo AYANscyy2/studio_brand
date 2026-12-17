@@ -5,7 +5,8 @@
  *  - saves it to MongoDB (collection "enquiries"), and
  *  - passes it on to the Apps Script (scripts/apps-script.gs), which adds the
  *    Sheet row and emails business@.
- * The visitor sees "sent" if either one kept it.
+ * The visitor sees "sent" if either one kept it (an offer: only if the Apps
+ * Script did).
  *
  * Settings (Cloudflare Pages → Settings → Variables and Secrets; locally in
  * .dev.vars): MONGODB_URI, APPS_SCRIPT_URL, and optionally MONGODB_DB.
@@ -80,7 +81,12 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
   if (saved.status === "rejected") console.error("MongoDB save failed:", errorText(saved.reason));
   if (forwarded.status === "rejected") console.error("Apps Script failed:", errorText(forwarded.reason));
 
-  const kept = [saved, forwarded].some((r) => r.status === "fulfilled" && r.value);
+  const inSheet = forwarded.status === "fulfilled" && forwarded.value;
+  // An offer code is shown only once the lead is in the Sheet, which also
+  // emails the code: MongoDB alone isn't enough (the visitor would be told
+  // "we've sent it" with nothing sent).
+  const kept =
+    form === "offer" ? inSheet : [saved, forwarded].some((r) => r.status === "fulfilled" && r.value);
   if (!kept && saved.status === "fulfilled" && forwarded.status === "fulfilled") {
     console.error("Neither MONGODB_URI nor APPS_SCRIPT_URL is set: the entry was not kept.");
   }
@@ -102,7 +108,8 @@ function readEntry(form: FormName, data: FormData): Entry | null {
       .filter((value) => (name === "instagram" ? isHandle(value) : Boolean(value)))
       .slice(0, def.multiple ? MAX_VALUES : 1);
     if (def.required && values.length === 0) return null;
-    if (def.pattern && !def.pattern.test(values[0])) return null;
+    // An optional field may be left out; when it's sent, it must fit.
+    if (def.pattern && values.length > 0 && !def.pattern.test(values[0])) return null;
     if (def.multiple) entry[name] = values;
     else if (values.length > 0) entry[name] = values[0];
   }

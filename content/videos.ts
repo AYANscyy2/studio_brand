@@ -48,6 +48,12 @@ export const videos = {
   conceptPreview: { wide: files("concept-preview"), tall: files("concept-preview") },
   /** /creators form box (square, on ink, one cut): followers drift into a link-in-bio site on its own domain; deals, a sale, a subscriber arrive. */
   creatorsPreview: { wide: files("creators-preview"), tall: files("creators-preview") },
+  /**
+   * Offer popup (on ink, 8 s): an empty store sketch filling in. wide = the
+   * dialog's 4:5 box (864×1080); tall = the phone sheet's short wide strip
+   * (1280×600, popup-preview-phone), so "tall" here only means "phone".
+   */
+  popupPreview: { wide: files("popup-preview"), tall: files("popup-preview-phone") },
 } satisfies Record<string, LoopVideoSet>;
 
 /**

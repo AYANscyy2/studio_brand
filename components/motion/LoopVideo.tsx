@@ -27,6 +27,11 @@ export type LoopVideoProps = {
   /** Hero: wait for the first-visit loader to open before loading and playing. */
   afterLoader?: boolean;
   /**
+   * Something else covers the video for now (the offer popup's store sketch):
+   * the video isn't loaded or played and its button is hidden; the poster stays.
+   */
+  paused?: boolean;
+  /**
    * Inside a <RevealSequence>: the layer and the pause button become steps of
    * its timeline (heroes: `HERO_PRESET.video`), so they come in with the text.
    */
@@ -59,6 +64,7 @@ export function LoopVideo({
   controlClassName,
   priority = false,
   afterLoader = false,
+  paused = false,
   steps,
 }: LoopVideoProps) {
   const boxRef = useRef<HTMLDivElement>(null);
@@ -78,7 +84,7 @@ export function LoopVideo({
     if (afterLoader) return onLoaderDone(() => setReady(true));
   }, [afterLoader]);
 
-  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData;
+  const active = (!afterLoader || ready) && near && !reducedMotion && !saveData && !paused;
   const file = tall ? video.tall : video.wide;
 
   useEffect(() => {
