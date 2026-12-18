@@ -1,7 +1,9 @@
 "use client";
 
+import { useLenis } from "lenis/react";
 import { ChevronUp } from "lucide-react";
 import dynamic from "next/dynamic";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { OFFER_PRESET } from "@/components/motion";
@@ -10,18 +12,18 @@ import { gsap, useGSAP } from "@/components/motion/gsap";
 import { LOADER_ATTR } from "@/components/motion/loader-events";
 import { offer } from "@/content/site";
 import { markSeen, type ShownBy } from "@/lib/offer";
+import type { OfferCloseReason } from "./OfferDialog";
 import { useOfferStatus } from "./useOffer";
 
-// Its code (and so its videos) loads only when it's about to open.
+// Its code (and so its video) loads only when it's about to open.
 const OfferDialog = dynamic(() => import("./OfferDialog"), { ssr: false });
 
-/**
- * When the popup opens by itself on this page:
- *  scroll  a share of the page scrolled (offer.triggers.scrollShare)
- *  past    the element `selector` matches has scrolled past the middle of the screen
- *  exit    the mouse leaves through the top (fine pointers); phones: after a delay
- */
-export type OfferTrigger = { on: "scroll" } | { on: "past"; selector: string } | { on: "exit" };
+/** The packages sections (/pricing, home, /creators): the popup opens by itself only here. */
+const ZONE = "[data-offer-zone]";
+/** The pill steps aside while any of these is on screen, so it never covers a form. */
+const HIDE_PILL = "main form";
+/** A zone counts as reached once it crosses the middle band of the screen. */
+const ZONE_MARGIN = "-30% 0px -30% 0px";
 
 /** Once a visit at most, even across client-side page changes (and if storage is blocked). */
 let shownThisVisit = false;
@@ -47,61 +49,62 @@ function whenFree(menu: boolean, callback: () => void): () => void {
   return () => observer.disconnect();
 }
 
-/** Starts listening for the trigger; returns the cleanup. */
-function arm(trigger: OfferTrigger, fire: (by: ShownBy) => void): () => void {
-  if (trigger.on === "exit") {
-    if (!window.matchMedia("(pointer: fine)").matches) {
-      const timer = window.setTimeout(() => fire("timer"), offer.triggers.phoneDelayMs);
-      return () => window.clearTimeout(timer);
-    }
-    const onOut = (e: MouseEvent) => {
-      if (!e.relatedTarget && e.clientY <= 0) fire("exit");
-    };
-    document.addEventListener("mouseout", onOut);
-    return () => document.removeEventListener("mouseout", onOut);
-  }
-
-  const check = () => {
-    if (trigger.on === "scroll") {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (max > 0 && window.scrollY / max >= offer.triggers.scrollShare) fire("scroll");
-      return;
-    }
-    const mark = document.querySelector(trigger.selector);
-    if (mark && mark.getBoundingClientRect().bottom < window.innerHeight / 2) fire("scroll");
+/**
+ * Calls `fire` once a packages section has stayed in the middle of the
+ * screen for offer.delayMs (scrolled past quickly: nothing). Returns the cleanup.
+ */
+function armZones(fire: () => void): () => void {
+  const zones = Array.from(document.querySelectorAll(ZONE));
+  if (zones.length === 0) return () => {};
+  const inView = new Set<Element>();
+  let timer: number | undefined;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) inView.add(entry.target);
+        else inView.delete(entry.target);
+      }
+      if (inView.size > 0 && timer === undefined) {
+        timer = window.setTimeout(fire, offer.delayMs);
+      } else if (inView.size === 0 && timer !== undefined) {
+        window.clearTimeout(timer);
+        timer = undefined;
+      }
+    },
+    { rootMargin: ZONE_MARGIN },
+  );
+  zones.forEach((zone) => observer.observe(zone));
+  return () => {
+    observer.disconnect();
+    window.clearTimeout(timer);
   };
-  check();
-  window.addEventListener("scroll", check, { passive: true });
-  return () => window.removeEventListener("scroll", check);
 }
 
-type OfferProps = {
-  /** When it opens by itself. Without one, this page only shows the pill. */
-  trigger?: OfferTrigger;
-  /** Hide the pill while this element is on screen (/creators: the form). */
-  hideWhileVisible?: string;
-};
-
 /**
- * The first-visit offer on a page that can show it: home, /work,
- * /work/[slug], /pricing, /about (with a trigger) and /creators (pill only).
- * /concept, /contact, /terms and the 404 don't render it.
+ * The first-visit offer, on every page (in the root layout).
  *
- * Only with JS, for a visitor with no saved offer: opens by itself once (then
- * the 30-day seen flag), never while the loader is up or the mobile menu is
- * open. Closed without claiming, a wine pill reopens it until they claim or
- * the 30 days pass. Claimed: nothing.
+ * Only with JS. For a visitor with no saved offer it opens by itself once
+ * (then the 30-day seen flag), offer.delayMs after a packages section
+ * ([data-offer-zone]) comes into view, and never while the loader is up or
+ * the mobile menu is open. Closed without claiming, a wine pill reopens it
+ * on any page until they claim or the 30 days pass. Claimed: no popup, no
+ * pill; the package prices show the 10% off (OfferSwap, OfferLine).
  */
-export function Offer({ trigger, hideWhileVisible }: OfferProps) {
+export function Offer() {
   const status = useOfferStatus();
+  const pathname = usePathname();
+  const router = useRouter();
+  const lenis = useLenis();
   const [openBy, setOpenBy] = useState<ShownBy | null>(null);
   const [loaderGone, setLoaderGone] = useState(false);
-  const [covered, setCovered] = useState(false);
+  /** A form is on screen on this page (keyed by page, so a new page starts uncovered). */
+  const [coveredOn, setCoveredOn] = useState<string | null>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | "pill" | null>(null);
+  const afterClose = useRef<OfferCloseReason>(undefined);
 
   const open = useCallback((by: ShownBy) => {
-    returnTo.current = by === "tab" ? "pill" : (document.activeElement as HTMLElement | null);
+    returnTo.current = by === "pill" ? "pill" : (document.activeElement as HTMLElement | null);
     shownThisVisit = true;
     markSeen();
     setOpenBy(by);
@@ -109,45 +112,48 @@ export function Offer({ trigger, hideWhileVisible }: OfferProps) {
 
   useEffect(() => whenFree(false, () => setLoaderGone(true)), []);
 
-  // Opens by itself: only for a new visitor, once the page is free.
-  const triggerOn = trigger?.on;
-  const selector = trigger?.on === "past" ? trigger.selector : undefined;
+  // Opens by itself at a packages section: only for a new visitor, once the page is free.
   useEffect(() => {
-    if (status !== "new" || !triggerOn || shownThisVisit) return;
-    const current: OfferTrigger =
-      triggerOn === "past" ? { on: "past", selector: selector ?? "" } : { on: triggerOn };
+    if (status !== "new" || shownThisVisit) return;
     let disarm = () => {};
     let waitForMenu = () => {};
     let fired = false;
-    const fire = (by: ShownBy) => {
+    const fire = () => {
       if (fired) return;
       fired = true;
       disarm();
       // Fired with the mobile menu open: wait until it closes.
       waitForMenu = whenFree(true, () => {
-        if (!shownThisVisit) open(by);
+        if (!shownThisVisit) open("auto");
       });
     };
     const waitForLoader = whenFree(false, () => {
-      disarm = arm(current, fire);
+      disarm = armZones(fire);
     });
     return () => {
       waitForLoader();
       waitForMenu();
       disarm();
     };
-  }, [status, triggerOn, selector, open]);
+  }, [status, pathname, open]);
 
-  // /creators: no pill over the form.
+  // No pill over a form.
   useEffect(() => {
-    if (!hideWhileVisible) return;
-    const target = document.querySelector(hideWhileVisible);
-    if (!target) return;
-    const observer = new IntersectionObserver((entries) => setCovered(entries[entries.length - 1].isIntersecting));
-    observer.observe(target);
+    const targets = Array.from(document.querySelectorAll(HIDE_PILL));
+    if (targets.length === 0) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setCoveredOn(visible.size > 0 ? pathname : null);
+    });
+    targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
-  }, [hideWhileVisible]);
+  }, [pathname]);
 
+  const covered = coveredOn === pathname;
   const showPill = status === "seen" && openBy === null && loaderGone && !covered;
 
   useGSAP(
@@ -159,13 +165,44 @@ export function Offer({ trigger, hideWhileVisible }: OfferProps) {
     { dependencies: [showPill] },
   );
 
-  // Closed: focus goes back to the pill (opened from it) or to where it was.
+  // Closed: "See the prices" goes to this page's packages (or /pricing) and
+  // the new prices come in; otherwise focus goes back to the pill or to where it was.
   useEffect(() => {
-    if (openBy !== null || returnTo.current === null) return;
+    if (openBy !== null) return;
+    const reason = afterClose.current;
+    afterClose.current = undefined;
+
+    if (reason === "prices") {
+      returnTo.current = null;
+      const zone = document.querySelector<HTMLElement>(ZONE);
+      if (!zone) {
+        router.push("/pricing");
+        return;
+      }
+      zone.focus({ preventScroll: true });
+      const reduce = prefersReducedMotion();
+      const reveal = () => {
+        if (reduce) return;
+        gsap.from(zone.querySelectorAll("[data-price-offer]"), { ...OFFER_PRESET.prices.from, ...OFFER_PRESET.prices.tween });
+      };
+      if (lenis && !reduce) lenis.scrollTo(zone, { onComplete: reveal });
+      else {
+        zone.scrollIntoView({ block: "start" });
+        reveal();
+      }
+      return;
+    }
+
+    if (returnTo.current === null) return;
     const target = returnTo.current === "pill" ? pillRef.current?.querySelector("button") : returnTo.current;
     returnTo.current = null;
     if (target && target.isConnected && target !== document.body) target.focus({ preventScroll: true });
-  }, [openBy, showPill]);
+  }, [openBy, showPill, lenis, router]);
+
+  const onClose = (reason?: OfferCloseReason) => {
+    afterClose.current = reason;
+    setOpenBy(null);
+  };
 
   return (
     <>
@@ -175,13 +212,13 @@ export function Offer({ trigger, hideWhileVisible }: OfferProps) {
           // bg-transparent: after a hero, ScrollFog's `.hero-stack ~ *` gives siblings a background.
           className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 bg-transparent md:bottom-8 md:left-8 md:translate-x-0"
         >
-          <Button aria-haspopup="dialog" onClick={() => open("tab")} className="shadow-xl shadow-ink/30">
+          <Button aria-haspopup="dialog" onClick={() => open("pill")} className="shadow-xl shadow-ink/30">
             {offer.pill}
             <ChevronUp aria-hidden="true" className="size-4" />
           </Button>
         </div>
       )}
-      {openBy && <OfferDialog shownBy={openBy} onClose={() => setOpenBy(null)} />}
+      {openBy && <OfferDialog shownBy={openBy} onClose={onClose} />}
     </>
   );
 }

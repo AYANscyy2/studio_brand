@@ -6,8 +6,6 @@ import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Reveal, Stagger } from "@/components/motion";
 import { PackageCard } from "@/components/PackageCard";
-import { Offer } from "@/components/offer/Offer";
-import { OfferNote } from "@/components/offer/OfferNote";
 import { PageHero } from "@/components/PageHero";
 import { CarePlan } from "@/components/pricing/CarePlan";
 import { Comparison } from "@/components/pricing/Comparison";
@@ -52,7 +50,8 @@ export default function PricingPage() {
         intro={`${brandPackagePricing} Every package includes ${formatList(bundled)}.`}
       />
 
-      <Section aria-labelledby="packages-title">
+      {/* data-offer-zone: the first-visit offer opens a moment after this is reached. */}
+      <Section aria-labelledby="packages-title" data-offer-zone tabIndex={-1}>
         <Container>
           <SectionIntro
             id="packages-title"
@@ -60,9 +59,6 @@ export default function PricingPage() {
             title="Pick the one that fits."
             intro="Start with the size of your catalogue and how you take orders today."
           />
-
-          {/* With a saved first-visit offer: their code, once, above the cards. */}
-          <OfferNote className="mt-10 md:mt-12" />
 
           <Stagger
             as="ul"
@@ -111,7 +107,6 @@ export default function PricingPage() {
 
       <Faq />
       <FinalCta />
-      <Offer trigger={{ on: "exit" }} />
     </>
   );
 }

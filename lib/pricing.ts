@@ -31,8 +31,8 @@ export function findExtra(id: string): Extra | undefined {
 
 /**
  * A package price with the first-visit offer taken off, in whole rupees
- * (offer.percent in content/site.ts). Shown under the normal price, never
- * instead of it.
+ * (offer.percent in content/site.ts). Once a visitor claims the offer, it's
+ * the price their package cards show (components/offer/OfferSwap.tsx).
  * discounted(17999) → 16,199 (Launch, Creator Store) · discounted(34999) → 31,499 (Store)
  * discounted(54999) → 49,499 (Signature, "from") · discounted(11999) → 10,799 (Creator Site)
  */

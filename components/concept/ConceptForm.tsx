@@ -7,7 +7,7 @@ import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
-import { OfferCodeField, OfferNoted } from "@/components/offer/OfferCodeField";
+import { OfferField, OfferNoted } from "@/components/offer/OfferField";
 import { freeConcept, handleErrors, niches, priceRanges } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle, isHandle } from "@/lib/forms";
 import { ConceptPreview } from "./ConceptPreview";
@@ -75,7 +75,7 @@ export function ConceptForm() {
     >
       <input type="hidden" name="form" value="concept" />
       <Honeypot />
-      <OfferCodeField />
+      <OfferField />
 
       <div className="flex flex-col gap-12 lg:col-start-1">
         <Reveal>

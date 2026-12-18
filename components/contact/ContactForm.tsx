@@ -5,7 +5,7 @@ import { FormError, FormSent, Honeypot } from "@/components/form/FormParts";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
-import { OfferCodeField } from "@/components/offer/OfferCodeField";
+import { OfferField } from "@/components/offer/OfferField";
 import { REPLY_PATTERN } from "@/lib/forms";
 
 /** Short message form on /contact. Posts to the same Apps Script as /concept. */
@@ -24,7 +24,7 @@ export function ContactForm() {
     <form {...formProps} className="flex max-w-2xl flex-col gap-6">
       <input type="hidden" name="form" value="contact" />
       <Honeypot />
-      <OfferCodeField />
+      <OfferField />
 
       <Reveal className="grid gap-6 md:grid-cols-2">
         <Input

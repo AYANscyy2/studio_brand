@@ -10,8 +10,8 @@ import { creatorCarePlan, creatorCredit, creatorPackages, pricingNotes } from "@
 /** The two creator packages, the d2a credit and the creator care plan. */
 export function CreatorPackages() {
   return (
-    // id: the hero's "See packages" button.
-    <Section id="creator-packages" aria-labelledby="creator-packages-title">
+    // id: the hero's "See packages" button. data-offer-zone: the first-visit offer opens a moment after this is reached.
+    <Section id="creator-packages" aria-labelledby="creator-packages-title" data-offer-zone tabIndex={-1}>
       <Container>
         <SectionIntro
           id="creator-packages-title"

@@ -5,8 +5,8 @@
  * the top of the home page and /creators, and the first-visit offer popup
  * from d2astudio.in, adds a row to this spreadsheet (one tab per form) and
  * emails the details to the studio. It also sends the person a short branded
- * "we've got it" email (see sendAutoReply), or for the offer, their code (see
- * sendOfferCode). Setup steps are in the README ("Forms").
+ * "we've got it" email (see sendAutoReply; not for the offer popup, whose
+ * reward is on the site itself). Setup steps are in the README ("Forms").
  *
  * Entries normally arrive from the site's Cloudflare function
  * (functions/api/submit.ts), which also saves them to MongoDB and sends
@@ -51,13 +51,10 @@ const NO_OBLIGATION = "Free: no advance, no card. Like it? We build it. If not, 
 
 /**
  * The first-visit offer. Keep in step with `offer` in content/site.ts
- * (percent, validDays, codePrefix, codeChars, codeLength, the package names).
+ * (validDays).
  */
-const OFFER_PERCENT = 10;
 const OFFER_VALID_DAYS = 30;
-const OFFER_CODE = /^D2A-FIRST-[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{4}$/;
-const OFFER_PACKAGES = "Launch, Store, Signature, Creator Site and Creator Store";
-/** Dates in the Offer tab and the code email. */
+/** Dates in the Offer tab. */
 const TIME_ZONE = "Asia/Kolkata";
 
 /**
@@ -82,7 +79,7 @@ const FORMS = {
       ["email", "Email"],
       ["message", "Message"],
       // Added after the others so existing columns don't move (sheetFor adds the header).
-      ["offerCode", "Offer code"],
+      ["offerClaimed", "Offer claimed"],
     ],
     autoReply: (v) => ({
       subject: "We’ve got your free concept request",
@@ -107,7 +104,7 @@ const FORMS = {
       ["whatsapp", "WhatsApp"],
       ["email", "Email"],
       ["message", "Message"],
-      ["offerCode", "Offer code"],
+      ["offerClaimed", "Offer claimed"],
     ],
     autoReply: (v) => ({
       subject: "We’ve got your free concept request",
@@ -126,7 +123,7 @@ const FORMS = {
       ["name", "Name"],
       ["reply", "Email or WhatsApp"],
       ["message", "Message"],
-      ["offerCode", "Offer code"],
+      ["offerClaimed", "Offer claimed"],
     ],
     autoReply: () => ({
       subject: "We’ve got your message",
@@ -149,27 +146,26 @@ const FORMS = {
       ["lane", "From"],
     ],
   },
-  // The first-visit offer popup: a handle, an email and the code the browser
-  // made. The site shows the code only once this answers ok; the code goes to
-  // the visitor by email (sendOfferCode), not as the generic auto-reply.
+  // The first-visit offer popup: a handle and an email. The site takes the
+  // 10% off its package prices only once this answers ok. No email to the
+  // visitor: the lower prices on the site are their confirmation.
   offer: {
     sheet: "Offer",
-    subject: (v) => `New offer code: @${v.instagram} (${v.code})${v.repeat ? ", repeat" : ""}`,
+    subject: (v) => `New offer lead: @${v.instagram}${v.repeat ? " (repeat)" : ""}`,
     fields: [
       ["instagram", "Instagram"],
       ["email", "Email"],
-      ["code", "Code"],
       ["expires", "Expires"],
       ["page", "Page"],
       ["shownBy", "Shown by"],
       ["repeat", "Repeat"],
     ],
-    check: (v) => OFFER_CODE.test(v.code) && isEmail(v.email) && /^[A-Za-z0-9._]{1,30}$/.test(v.instagram),
+    check: (v) => isEmail(v.email) && /^[A-Za-z0-9._]{1,30}$/.test(v.instagram),
     // Under the lock, just before the row is added.
     prepare: (v, sheet) => {
       // Worked out here, not taken from the browser, so a request can't extend it.
       v.expires = Utilities.formatDate(offerExpiry(), TIME_ZONE, "yyyy-MM-dd");
-      // Still saved and still sent a code; Ayan decides by hand.
+      // Still saved, and the site still shows the prices; Ayan decides by hand.
       v.repeat = alreadyClaimed(sheet, v) ? "yes" : "";
     },
   },
@@ -225,14 +221,6 @@ function doPost(e) {
   } catch (err) {
     console.error(err);
   }
-  if (form === FORMS.offer) {
-    try {
-      sendOfferCode(values);
-    } catch (err) {
-      console.error(err);
-    }
-  }
-
   return reply(json, true);
 }
 
@@ -243,7 +231,7 @@ function doGet() {
 
 /**
  * The form's tab, created with a header row the first time. A field added at
- * the end of a form later (e.g. "Offer code") gets its header added too.
+ * the end of a form later (e.g. "Offer claimed") gets its header added too.
  */
 function sheetFor(form) {
   const book = SpreadsheetApp.getActiveSpreadsheet();
@@ -279,71 +267,6 @@ function alreadyClaimed(sheet, values) {
       (handleCol >= 0 && String(row[handleCol]).replace(/^'/, "").toLowerCase() === handle) ||
       (emailCol >= 0 && String(row[emailCol]).replace(/^'/, "").toLowerCase() === email),
   );
-}
-
-/**
- * The visitor's code, by email. Through Resend from REPLY_FROM when
- * RESEND_API_KEY is set (like the auto-replies), otherwise with MailApp from
- * the account that owns this script. Fixed words apart from the code, the
- * date and a checked handle, so it can't carry someone else's text.
- */
-function sendOfferCode(values) {
-  const to = values.email;
-  if (!isEmail(to) || !OFFER_CODE.test(values.code)) return;
-
-  // One code email per address in REPLY_GAP_SECONDS (repeat sends, bots).
-  const cache = CacheService.getScriptCache();
-  const key = "offer:" + to.toLowerCase();
-  if (cache.get(key)) return;
-
-  const handle = /^[A-Za-z0-9._]{1,30}$/.test(values.instagram || "") ? values.instagram : "";
-  const expires = Utilities.formatDate(offerExpiry(), TIME_ZONE, "d MMMM yyyy");
-  const subject = `Your d2a code: ${OFFER_PERCENT}% off your first build`;
-  const body = [
-    "Hi,",
-    "",
-    `Here’s your code: ${values.code}`,
-    "",
-    `It takes ${OFFER_PERCENT}% off the package price of your first project with us (${OFFER_PACKAGES}). It’s valid till ${expires}.`,
-    "Not with any other offer, and not on extras or the care plan. We take it off on your written quote.",
-    "",
-    "Start with a free concept: we design your homepage with your own products before you pay anything.",
-    `${SITE_URL}/concept${handle ? `?instagram=${encodeURIComponent(handle)}` : ""}`,
-    "",
-    "See the packages:",
-    `${SITE_URL}/pricing`,
-    "",
-    `Questions? Reply to this email or message us on WhatsApp: ${WHATSAPP_URL}`,
-    "",
-    "d2a Studio",
-    "",
-    "You’re getting this because you asked for a code on d2astudio.in. Not you? Just reply and tell us.",
-  ].join("\n");
-
-  const apiKey = PropertiesService.getScriptProperties().getProperty("RESEND_API_KEY");
-  let sent = false;
-  if (apiKey) {
-    const response = UrlFetchApp.fetch(RESEND_URL, {
-      method: "post",
-      contentType: "application/json",
-      headers: { Authorization: "Bearer " + apiKey },
-      payload: JSON.stringify({
-        from: `${REPLY_NAME} <${REPLY_FROM}>`,
-        to: [to],
-        reply_to: REPLY_FROM,
-        subject,
-        text: body,
-      }),
-      muteHttpExceptions: true,
-    });
-    const status = response.getResponseCode();
-    sent = status >= 200 && status < 300;
-    if (!sent) console.error(`Offer code not sent through Resend (${status}): ${response.getContentText()}`);
-  }
-  if (!sent) {
-    MailApp.sendEmail({ to, subject, body, name: REPLY_NAME, replyTo: REPLY_FROM });
-  }
-  cache.put(key, "1", REPLY_GAP_SECONDS);
 }
 
 function notify(form, values) {

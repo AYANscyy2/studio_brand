@@ -11,6 +11,7 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion/Loader";
 import { loaderHeadScript } from "@/components/motion/loader-events";
 import { offerHeadScript } from "@/lib/offer";
+import { Offer } from "@/components/offer/Offer";
 import { studio } from "@/content/site";
 import { openGraphBase, twitterBase } from "@/lib/metadata";
 
@@ -79,7 +80,7 @@ export default function RootLayout({
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
-        {/* A saved first-visit offer: room for the price lines before first paint. */}
+        {/* A saved first-visit offer: the 10%-off prices from the first frame. */}
         <script dangerouslySetInnerHTML={{ __html: offerHeadScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-ivory text-ink">
@@ -100,6 +101,8 @@ export default function RootLayout({
           </main>
           <Footer />
           <WhatsAppButton />
+          {/* The first-visit offer: its popup and pill, on every page. */}
+          <Offer />
         </SmoothScroll>
       </body>
     </html>

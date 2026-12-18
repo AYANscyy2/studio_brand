@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/Container";
 import { FinalCta } from "@/components/home/FinalCta";
-import { Offer } from "@/components/offer/Offer";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { CaseStudyGrid } from "@/components/work/CaseStudyGrid";
@@ -43,7 +42,6 @@ export default function WorkPage() {
 
       <FinalCta />
       {/* After the first case study (CaseStudyGrid marks it). */}
-      <Offer trigger={{ on: "past", selector: "[data-offer-mark]" }} />
     </>
   );
 }

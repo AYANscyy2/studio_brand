@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/Button";
 import { FinalCta } from "@/components/home/FinalCta";
-import { Offer } from "@/components/offer/Offer";
 import { PageHero } from "@/components/PageHero";
 import { CaseStudyDetails } from "@/components/work/CaseStudyDetails";
 import { NextCaseStudy } from "@/components/work/NextCaseStudy";
@@ -58,7 +57,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       <NextCaseStudy client={next} />
       <FinalCta />
       {/* After the case study itself (CaseStudyDetails marks it). */}
-      <Offer trigger={{ on: "past", selector: "[data-offer-mark]" }} />
     </>
   );
 }

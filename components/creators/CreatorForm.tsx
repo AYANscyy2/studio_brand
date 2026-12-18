@@ -7,7 +7,7 @@ import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
-import { OfferCodeField, OfferNoted } from "@/components/offer/OfferCodeField";
+import { OfferField, OfferNoted } from "@/components/offer/OfferField";
 import { creatorConcept, creatorWork, followerBands, handleErrors } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle } from "@/lib/forms";
 import { CreatorPreview } from "./CreatorPreview";
@@ -64,7 +64,7 @@ export function CreatorForm() {
     >
       <input type="hidden" name="form" value="creator" />
       <Honeypot />
-      <OfferCodeField />
+      <OfferField />
 
       <div className="flex flex-col gap-12 lg:col-start-1">
         <Reveal>

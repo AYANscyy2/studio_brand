@@ -273,8 +273,8 @@ export const OFFER_PRESET = {
   sheet: { from: { yPercent: 100 }, duration: 0.55, ease: "expo.out" },
   close: { duration: 0.3, ease: "power2.in" },
   pill: { from: { opacity: 0, y: 16 }, duration: 0.5, ease: EASE.out },
-  /** Store sketch ↔ video, in ms (a CSS transition). */
-  crossfadeMs: 400,
+  /** Claimed, "See the prices": the 10%-off amounts come in, one card after another. */
+  prices: { from: { opacity: 0, y: 12 }, tween: { duration: 0.6, ease: EASE.out, stagger: 0.08 } },
   /** A swipe down this far (px), or this fast (px/ms), closes the sheet. */
   swipeClose: { distance: 96, velocity: 0.6 },
 } as const;

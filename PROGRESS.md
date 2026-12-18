@@ -998,6 +998,78 @@ packages.
 
 ---
 
+## Phase — Offer: prices drop on claim ✓ (2026-12-19)
+
+Ayan's rework of the first-visit offer: no code to copy or email. A brand
+leaves its Instagram and email, and every package price on the site drops by
+10% straight away. The popup shows only at the prices, 2 seconds after they
+come on screen. Ayan chose: 30 days, one step, the pill on every page.
+
+How it fits together: `<Offer />` is in the root layout (one for the whole
+site). Packages sections carry `data-offer-zone` (/pricing, home, /creators).
+`OfferSwap.tsx` (server-safe) puts both amounts in the HTML; the head script
+sets `html[data-offer]` before first paint and `globals.css` shows one, so
+there's no flash and CLS stays 0. `OfferLine.tsx` fills the line under the
+price. `functions/api/submit.ts` still counts an `offer` entry as sent only
+if the Apps Script kept it, so the prices drop only once the row is in the
+Sheet.
+
+### Popup
+
+- [x] Video side always plays: no store sketch, no texts over it, only the
+  close button (and the video's own pause button).
+- [x] One step: Instagram and email side by side on desktop, stacked on the
+  phone; "Apply my 10% off". Errors announced; a pasted profile link is
+  cleaned to the handle.
+- [x] Done: "Your 10% off is applied." with "See the prices" (closes, goes
+  to the packages, or to /pricing from other pages, and the new prices rise
+  in) and "Get my free concept" (handle filled in). No code anywhere.
+
+### When it shows
+
+- [x] Once a visit, 2 s (`offer.delayMs`) after a packages section sits in
+  the middle of the screen; scrolled past quickly: nothing. Not over the
+  loader or the mobile menu. Never by itself on other pages.
+- [x] Removed: 40% on home and /about, after the first case study, exit
+  intent, 25 s on a phone.
+- [x] Closed without claiming: the pill on every page until claimed or 30
+  days; it steps aside while a form is on screen.
+
+### Prices
+
+- [x] Home, /pricing (cards and the comparison table) and /creators: the
+  10%-off amount is the main price; the payment line uses it too. Under it:
+  "10% off applied · till {date} · no GST added". Nothing crossed out.
+- [x] Full prices again after 30 days.
+
+### Saving
+
+- [x] `offer` entry: instagram, email, expires, page, shownBy → MongoDB and
+  the "Offer" tab (Instagram, Email, Expires, Page, Shown by, Repeat) + the
+  alert at business@. No email to the visitor (`sendOfferCode` and the
+  `OFFER_*` constants other than `OFFER_VALID_DAYS` are gone).
+- [x] Concept, creator and contact forms send "Offer claimed" (the day) and
+  say "Your 10% off is noted with your request."
+- [x] /terms: the offer section rewritten without codes.
+
+### Files
+
+- [x] Deleted `OfferSketch`, `CopyCode`, `OfferNote`; `OfferCodeField` →
+  `OfferField`, `OfferPrice` → `OfferLine`; new `OfferSwap`. `<Offer>` taken
+  off the pages; the case-study marks removed. README "Forms" updated.
+
+### Checks
+
+- [x] 1440×900 and 390×844: open, errors, done, prices, comparison, home,
+  /creators, the pill.
+- [x] Opens only at the packages, once a visit; never on other pages.
+- [x] CLS 0 with and without an offer; prices swap before React runs.
+- [x] Keyboard, reduced motion, JS off.
+- [x] Apps Script on stubbed services. The live run waits for the redeploy.
+- [x] `npm run lint && npm run build` pass.
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - Final loader, chosen 15 Dec: "1D Moon phase count". The d2a wordmark sits above a moon; a 0 → 100 count waxes the moon from new to full while labels walk through d2a's process (FREE CONCEPT → DESIGN → BUILD → GO LIVE). Then the full moon turns into a window and opens onto the page.
@@ -1079,26 +1151,30 @@ packages.
 
 ## Needs from Ayan
 
-- [ ] **Redeploy the Apps Script for the first-visit offer** (2026-12-17).
-      Until then the popup can't give out codes: the old script refuses the
-      new `offer` form, so visitors see the error with WhatsApp and email.
-      1. Sheet → Extensions → Apps Script: paste the new
+- [ ] **Redeploy the Apps Script for the offer rework, before deploying
+      the site** (2026-12-19). The new popup sends no code, so an older
+      script refuses it and visitors see the error with WhatsApp and email.
+      1. If the Sheet already has an "Offer" tab (from testing the code
+         version), delete or rename it: its columns don't match any more.
+         If the Concept, Creators or Contact tab has an "Offer code" header
+         at the end, rename it to "Offer claimed".
+      2. Sheet → Extensions → Apps Script: paste the new
          `scripts/apps-script.gs` over the old code and save.
-      2. Deploy → Manage deployments → edit → Version: **New version** →
-         Deploy (same URL). If it asks for permissions again, allow them
-         (it sends mail with MailApp when there's no Resend key).
-      3. On d2astudio.in in a private window, scroll the home page past 40%,
-         enter a handle and your own email. You should get: an "Offer" tab
-         with the row (Expires 30 days ahead), the "New offer code" alert at
-         business@, and "Your d2a code: 10% off your first build" in your
-         inbox. Send a second one with the same handle: Repeat = "yes".
-      4. Send a /concept form from the same browser: the Concept tab gets
-         the code in a new "Offer code" column at the end.
-- [ ] **Offer popup on an iPhone** (2026-12-17): the bottom sheet slides up,
-      the strip video plays, typing a handle turns it into the store sketch,
-      the sheet can be swiped down, and the page behind doesn't scroll.
-- [ ] **Read the offer wording** (`offer` in `content/site.ts`), including
-      the code email in `sendOfferCode` (`scripts/apps-script.gs`) and the
+      3. Deploy → Manage deployments → edit → Version: **New version** →
+         Deploy (same URL).
+      4. Deploy the site. On d2astudio.in in a private window, open /pricing
+         and wait at the packages: the popup opens after 2 seconds. Enter a
+         handle and your email. You should see the prices drop, get a new
+         "Offer" tab row (Expires 30 days ahead) and the "New offer lead"
+         alert at business@. Nothing is emailed to you. Send a second one
+         with the same handle: Repeat = "yes".
+      5. Send a /concept form from the same browser: the Concept tab gets
+         the day in the "Offer claimed" column.
+- [ ] **Offer popup on an iPhone** (2026-12-19): at /pricing the sheet
+      slides up after 2 seconds, the strip video plays, the sheet can be
+      swiped down, the page behind doesn't scroll, and after "Apply my 10%
+      off" the prices show the 10% off.
+- [ ] **Read the offer wording** (`offer` in `content/site.ts`) and the
       /terms section. Change anything you don't like.
 
 - [ ] **Moon loader on an iPhone** (2026-12-15): open d2astudio.in in a new
@@ -1390,6 +1466,22 @@ packages.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-19 · Offer rework: prices drop on claim, popup only at the prices (Ayan's brief; 30 days, one step,
+  pill on every page). No code: `OfferSketch`, `CopyCode`, `OfferNote`, `makeCode` and the code email
+  (`sendOfferCode`) are gone. New `OfferSwap` (both amounts in the HTML, picked by the head script's
+  `html[data-offer]`), `OfferLine` (was `OfferPrice`), `OfferField` (was `OfferCodeField`, sends "Offer claimed"),
+  `formatIsoDay()`, `offer.delayMs`, `data-offer-zone` on the three packages sections, `<Offer />` in the root
+  layout. Checks (Chromium, `out/` served locally, `/api/submit` mocked and recorded): 70 flow checks (both sizes:
+  opens at 2 s at the packages, not at 1.2 s; video plays, no texts; errors; the request has no code; prices,
+  payment lines and the comparison drop; "See the prices"; failing requests leave prices alone) + 91 more
+  (home and /creators zones, scrolled past quickly → nothing, once a visit, never on /about, /work, a case study,
+  /terms, /concept, /contact or the 404; the pill on every page and not over forms; claimed and expired; waits
+  for the loader and the menu; CLS 0 with and without an offer on /pricing, home and /creators; prices swap with
+  the JS blocked; "Offer claimed" sent by the forms; keyboard; reduced motion; JS off) + 40 page sweeps (no
+  errors, no sideways scroll) + 20 Apps Script checks on stubbed services (row, Repeat, alert only, refusals,
+  "Offer claimed" header added to an existing tab). Found on the way, not changed: opening the mobile menu
+  scrolls the page near the top and it stays there after closing (the `html.menu-open` scroll lock, older than
+  the offer). Lint + build pass. Ayan: redeploy the Apps Script before deploying (Needs from Ayan).
 - 2026-12-17 · First-visit offer (popup, 10% off the first build). New `components/offer/` (`Offer`, lazy
   `OfferDialog`, `OfferSketch`, `OfferPrice`, `OfferNote`, `CopyCode`, `OfferCodeField`, `useOffer`),
   `lib/offer.ts`, `offer` in `content/site.ts`, `discounted()` (16,199 / 31,499 / 49,499 / 10,799 / 16,199),

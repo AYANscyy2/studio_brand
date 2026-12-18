@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import type { PackageBase, PaymentTerm } from "@/content/site";
-import { OfferPrice } from "@/components/offer/OfferPrice";
+import { OfferLine } from "@/components/offer/OfferLine";
+import { OfferAmount, OfferSwap } from "@/components/offer/OfferSwap";
 import { formatINR, formatList } from "@/lib/format";
-import { paymentSchedule } from "@/lib/pricing";
+import { discounted, paymentSchedule } from "@/lib/pricing";
 
 /** How many inclusions the summary card lists before "+ N more". */
 const SHOWN = 5;
@@ -16,6 +17,11 @@ type PackageCardProps = {
   /** Under the card's text, pinned to the bottom (e.g. a button). */
   children?: ReactNode;
 };
+
+/** "Paid ₹3,600 to start, …": what's paid when, for this total. */
+function paidLine(total: number, terms: readonly PaymentTerm[]): string {
+  return `Paid ${formatList(paymentSchedule(total, terms).map((part) => `${formatINR(part.amount)} ${part.when}`))}.`;
+}
 
 /** One package: name, price, timeline, who it's for and what's in it. Render inside an <li>. */
 export function PackageCard({ pkg, detail = "summary", children }: PackageCardProps) {
@@ -30,21 +36,20 @@ export function PackageCard({ pkg, detail = "summary", children }: PackageCardPr
       <p className="mt-4 flex items-baseline gap-2">
         {pkg.priceFrom && <span className="text-sm font-semibold text-ink/70">from</span>}
         <span className="font-display text-4xl font-semibold tracking-[-0.03em] md:text-5xl">
-          {formatINR(pkg.price)}
+          {/* ₹16,199 instead once the first-visit offer is claimed. */}
+          <OfferAmount id={pkg.id} price={pkg.price} />
         </span>
       </p>
-      {/* With a saved first-visit offer: "₹16,199 with your code · till 16 Jan". */}
-      <OfferPrice id={pkg.id} price={pkg.price} from={pkg.priceFrom} className="mt-1" />
+      {/* With the offer claimed: "10% off applied · till 16 Jan · no GST added". */}
+      <OfferLine id={pkg.id} className="mt-1" />
       <p className="mt-2 text-sm font-semibold text-ink/70">{pkg.timeline}</p>
       {pkg.payment && (
         <p className="mt-1 text-sm text-ink/70">
-          Paid{" "}
-          {formatList(
-            paymentSchedule(pkg.price, pkg.payment).map(
-              (part) => `${formatINR(part.amount)} ${part.when}`,
-            ),
-          )}
-          .
+          <OfferSwap
+            id={pkg.id}
+            full={paidLine(pkg.price, pkg.payment)}
+            offer={paidLine(discounted(pkg.price), pkg.payment)}
+          />
         </p>
       )}
       <p className="mt-4 text-ink/75">{pkg.summary}</p>

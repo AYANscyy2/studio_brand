@@ -907,73 +907,49 @@ const offerPackageNames = new Intl.ListFormat("en-IN", { type: "conjunction" }).
 export const offer = {
   percent: offerPercent,
   validDays: offerValidDays,
-  /** Codes look like D2A-FIRST-7KQ2: this prefix and 4 characters from codeChars. */
-  codePrefix: "D2A-FIRST-",
-  /** No 0/O, 1/I/L: easy to read out and type. */
-  codeChars: "ABCDEFGHJKMNPQRSTUVWXYZ23456789",
-  codeLength: 4,
-  /** The packages the code discounts. Not extras or the care plan. */
+  /** The packages whose prices drop once it's claimed. Not extras or the care plan. */
   appliesTo: offerPackages,
-  /** When the popup opens by itself (components/offer/Offer.tsx). */
-  triggers: {
-    /** Home and /about: this share of the page scrolled. */
-    scrollShare: 0.4,
-    /** /pricing on phones (no exit intent there). */
-    phoneDelayMs: 25_000,
-  },
+  /**
+   * The popup opens by itself this long after a packages section ([data-offer-zone]:
+   * /pricing, home, /creators) comes into the middle of the screen.
+   */
+  delayMs: 2000,
   popup: {
     eyebrow: "First project offer",
     /** "10% off your *first* build.": the italic word is the dialog's one accent. */
     title: { before: `${offerPercent}% off your`, accent: "first", after: "build." },
-    body: `Drop your brand’s Instagram. Watch a quick sketch of your store fill in, and get a code worth ${offerPercent}% on any package.`,
-    bodyShort: `Drop your brand’s Instagram, see your store sketch, and get a code worth ${offerPercent}% on any package.`,
+    body: `Leave your brand’s Instagram and email, and every package price on the site drops by ${offerPercent}% for your first project.`,
+    bodyShort: `Leave your Instagram and email, and every package price drops by ${offerPercent}%.`,
     clientsLabel: "Stores we’ve built:",
-    step: (n: number) => `Step ${n} of 2`,
     handleLabel: "Your brand’s Instagram",
     handlePlaceholder: "yourbrand",
     handleError: "Add your brand’s Instagram handle, like bombaycreamery.",
-    handleButton: "Show my store",
-    handleNote: "Takes 20 seconds",
-    emailLabel: "Where should we send your code?",
+    emailLabel: "Your email",
     emailPlaceholder: "you@yourbrand.com",
     emailError: "Check the email: it needs an @ and a domain, like you@brand.com.",
-    emailNote: "One email with your code. No newsletter unless you ask for it.",
-    emailButton: "Send my code",
-    sending: "Sending…",
-    back: "Change handle",
-    doneTitle: { before: "Your code is", accent: "ready", after: "." },
-    sentTo: "We’ve also sent it to",
-    codeLabel: `Your ${offerPercent}% code`,
-    rule: `Valid ${offerValidDays} days on your first project, on any package. Not with any other offer or the care plan.`,
+    emailNote: "No newsletter. We only write about your project.",
+    button: `Apply my ${offerPercent}% off`,
+    sending: "Applying…",
+    doneTitle: { before: `Your ${offerPercent}% off is`, accent: "applied", after: "." },
+    done: (date: string) =>
+      `Every package price on the site now shows your ${offerPercent}% off, till ${date}. It’s for your first project, on any package. Not with any other offer or the care plan.`,
+    pricesButton: "See the prices",
     conceptButton: "Get my free concept",
-    packagesButton: "See packages",
-    sketchCaption: "A store sketch for",
-    sketchPlaceholder: "@yourbrand",
-    sketchNote: "Type your handle and this turns into your store. Your real concept is designed around your products.",
-    /** The sketch's placeholder brand and drop line. */
-    sketchBrand: "Your brand",
-    sketchEyebrow: "New drop",
-    sketchButton: "Shop the drop",
-    sketchButtonShort: "Shop",
     close: "Close",
   },
   /** The pill that reopens the popup once it's been closed without claiming. */
   pill: `${offerPercent}% off your first build`,
-  /** Under a package price once claimed: "₹16,199 with your code · till 16 Jan". */
-  priceLine: { withCode: "with your code", till: "till", compact: "with code" },
-  /** Once on /pricing, above the packages. */
-  note: (code: string, date: string) =>
-    ({ before: "Your code", code, after: `takes ${offerPercent}% off your first project. Valid till ${date}.` }) as const,
-  copy: { idle: "Copy", done: "Copied", label: "Copy the code" },
+  /** Under a package price once claimed: "10% off applied · till 16 Jan · no GST added". */
+  priceLine: { applied: `${offerPercent}% off applied`, till: "till", noGst: "no GST added", compact: `${offerPercent}% off` },
   /** /concept and /creators success panels. */
-  noted: (code: string) => `Your ${offerPercent}% code ${code} is noted with your request.`,
+  noted: `Your ${offerPercent}% off is noted with your request.`,
   /** The "First-project offer" section of /terms. */
   terms: [
     `${offerPercent}% off the package price of your first project with us: ${offerPackageNames}.`,
-    `One code per brand. It’s valid for ${offerValidDays} days from the day we send it.`,
-    "It can’t be combined with any other offer, and it doesn’t apply to extras, the care plan or later projects.",
+    `You claim it once, by leaving your brand’s Instagram and email in the offer pop-up. It’s valid for ${offerValidDays} days from that day, and the prices on the site show it while it’s valid.`,
+    "One per brand. It can’t be combined with any other offer, and it doesn’t apply to extras, the care plan or later projects.",
     "We take it off on your written quote.",
-    "We can stop offering it to new visitors at any time. Codes already sent stay valid until they expire.",
+    "We can stop offering it to new visitors at any time. Offers already claimed stay valid until they expire.",
   ],
 } as const;
 

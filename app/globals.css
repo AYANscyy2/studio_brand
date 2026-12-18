@@ -49,17 +49,30 @@
     overflow: hidden;
   }
 
-  /* First-visit offer price lines (components/offer/OfferPrice.tsx, OfferNote).
-     They take no space at all unless html[data-offer] is set, which the head
-     script does before first paint only when a valid offer is saved: then
-     their min-height is there before React fills them, so nothing moves. A
-     slot sets no display utility of its own (a utility would beat this):
-     lay out a child instead. */
-  [data-offer-slot] {
+  /* First-visit offer (components/offer/OfferSwap.tsx, OfferLine.tsx). The
+     head script sets html[data-offer] before first paint only while a valid
+     offer is saved. Then each package shows its 10%-off amounts instead of
+     the full ones, and the "10% off applied" line under the price gets its
+     min-height before React fills it, so nothing flashes or moves. Without
+     it (or without JS) the full prices show and the line takes no space.
+     These elements set no display utility of their own (a utility would
+     beat these rules): lay out a child instead. */
+  [data-offer-slot],
+  [data-price-offer] {
     display: none;
   }
   html[data-offer] [data-offer-slot] {
     display: block;
+  }
+  html[data-offer] [data-price-offer] {
+    display: inline;
+  }
+  html[data-offer] [data-price-full] {
+    display: none;
+  }
+  /* Focused (not tabbed to) after "See the prices": no ring round the section. */
+  [data-offer-zone]:focus {
+    outline: none;
   }
 
   /* <ScrollFog>: the sections after a hero slide up over it, so they sit

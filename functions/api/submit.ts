@@ -82,9 +82,8 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
   if (forwarded.status === "rejected") console.error("Apps Script failed:", errorText(forwarded.reason));
 
   const inSheet = forwarded.status === "fulfilled" && forwarded.value;
-  // An offer code is shown only once the lead is in the Sheet, which also
-  // emails the code: MongoDB alone isn't enough (the visitor would be told
-  // "we've sent it" with nothing sent).
+  // The offer's prices drop only once the lead is in the Sheet, where Ayan
+  // works from: MongoDB alone isn't enough.
   const kept =
     form === "offer" ? inSheet : [saved, forwarded].some((r) => r.status === "fulfilled" && r.value);
   if (!kept && saved.status === "fulfilled" && forwarded.status === "fulfilled") {

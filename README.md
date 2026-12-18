@@ -32,8 +32,8 @@ Use npm only (`package-lock.json`).
   marquee, hero video). New sections use these so the site moves consistently.
   Timings are in `components/motion/presets.ts`.
 - **`components/offer/`**: the first-visit offer popup, its pill and the
-  10%-off line under package prices (the deal itself: `offer` in
-  `content/site.ts`; browser state: `lib/offer.ts`). See "Forms".
+  package prices that drop by 10% once it's claimed (the deal itself: `offer`
+  in `content/site.ts`; browser state: `lib/offer.ts`). See "Forms".
 - **`components/Logo.tsx`**: the d2a Studio wordmark (artwork from
   `assets/d2a-logo-kit/`, trimmed copies in `public/brand/`).
 - **`PROGRESS.md`**: the rebuild plan and what's done.
@@ -78,22 +78,36 @@ So someone who finishes the full form arrives twice: a `quick` entry, then a
 the handle: DM them on Instagram.
 
 **The first-visit offer** (`components/offer/`, the deal and its words in
-`offer` in `content/site.ts`): a brand gives its Instagram handle and email
-and gets a code like `D2A-FIRST-7KQ2` for 10% off its first build. The code
-is made in the browser and sent as an `offer` entry; the script adds an
-"Offer" row (Instagram, Email, Code, Expires, Page, Shown by, Repeat) and
-emails the code to the visitor (see "Apps Script"). Repeat is "yes" when the
-handle or email is already in the tab: the row is still saved and the code
-still sent, so check it by hand when you write the quote. Once claimed, the
-code is kept in the browser (`localStorage` `d2a-offer`, details in
-`lib/offer.ts`), every package price shows its 10%-off line, and the
-`concept`, `creator` and `contact` forms send it along ("Offer code", the
-last column of those tabs).
+`offer` in `content/site.ts`): 10% off a brand's first build, with no code.
+
+- **When it opens.** Once, by itself, 2 seconds after a packages section
+  (`data-offer-zone`: /pricing, the home page's packages, /creators' packages)
+  sits in the middle of the screen. Scrolled past quickly: nothing. Never
+  over the loader or the mobile menu, and never on other pages. Closed
+  without claiming, a wine "10% off your first build" pill reopens it on any
+  page (it steps aside while a form is on screen) until they claim or 30
+  days pass (`localStorage` `d2a-offer-seen`).
+- **The form.** One step: Instagram handle and email. It's sent as an
+  `offer` entry; the script adds an "Offer" row (Instagram, Email, Expires,
+  Page, Shown by, Repeat) and emails business@. Nothing is emailed to the
+  visitor. Repeat is "yes" when the handle or email is already in the tab:
+  the row is still saved, so check it by hand when you write the quote.
+- **The prices.** Once claimed (kept in the browser for 30 days,
+  `localStorage` `d2a-offer`, details in `lib/offer.ts`), every package price
+  on the site (home, /pricing and its comparison table, /creators) shows the
+  10%-off amount as the main price, with "10% off applied · till … · no GST
+  added" under it. Nothing is crossed out. Both amounts are in the HTML
+  (`OfferSwap`); a small script in `<head>` sets `html[data-offer]` before
+  the first paint and the CSS in `app/globals.css` shows one or the other,
+  so nothing flashes or moves. After 30 days the full prices come back.
+- **Later forms.** The `concept`, `creator` and `contact` forms send the day
+  it was claimed along ("Offer claimed", the last column of those tabs) and
+  say "Your 10% off is noted with your request."
 
 The visitor sees "sent" if either one kept the entry. An `offer` entry
-counts as sent only if the Apps Script kept it (it also sends the code), so
-no code is shown until the script has it. If both fail, the form
-shows an error with the WhatsApp and email links. Failures are logged in
+counts as sent only if the Apps Script kept it (the Sheet is where you look
+it up), so the prices drop only once the row is there. If both fail, the
+form shows an error with the WhatsApp and email links. Failures are logged in
 Cloudflare (**Workers & Pages → the project → Functions → Real-time logs**),
 without the visitor's details.
 
@@ -153,12 +167,9 @@ per address every 6 hours and never repeats their message. The wording is in
 `FORMS` (`autoReply`) and the layout in `autoReplyHtml()`; the WhatsApp and
 Instagram links at the top of the script must match `content/site.ts`.
 
-**The offer code email.** For an `offer` entry the script emails the visitor
-their code (`sendOfferCode`): through Resend from business@ when
-`RESEND_API_KEY` is set, otherwise with MailApp from the account that owns
-the script. A mail problem never fails the entry. One code email per address
-every 6 hours. The offer's numbers and package names at the top of the
-script (`OFFER_*`) must match `offer` in `content/site.ts`.
+**The offer.** An `offer` entry gets no email to the visitor, only your
+alert. `OFFER_VALID_DAYS` at the top of the script must match
+`offer.validDays` in `content/site.ts`.
 
 Changing the script later: edit it, then **Deploy → Manage deployments →**
 edit the existing deployment → **Version: New version**. That keeps the same

@@ -10,7 +10,8 @@ import { formatINR, formatList } from "@/lib/format";
 /** Summary of the three packages; the full comparison is on /pricing. */
 export function Packages() {
   return (
-    <Section aria-labelledby="packages-title">
+    // data-offer-zone: the first-visit offer opens a moment after this is reached.
+    <Section aria-labelledby="packages-title" data-offer-zone tabIndex={-1}>
       <Container>
         <SectionIntro
           id="packages-title"

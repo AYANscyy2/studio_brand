@@ -30,12 +30,19 @@ export function formatDate(isoDate: string): string {
   return longDate.format(new Date(isoDate));
 }
 
-// India time, so the date on the site matches the one in the code email.
+// India time, so the dates on the site match the ones in the Sheet.
 const shortDate = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
+// en-CA writes dates as 2026-12-17.
+const isoDay = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone: "Asia/Kolkata" });
 
 /** formatShortDate("2027-01-16T08:00:00Z") → "16 Jan" (the offer's expiry under a price) */
 export function formatShortDate(iso: string): string {
   return shortDate.format(new Date(iso));
+}
+
+/** formatIsoDay("2026-12-17T08:00:00Z") → "2026-12-17", India time (the day an offer was claimed) */
+export function formatIsoDay(iso: string): string {
+  return isoDay.format(new Date(iso));
 }
 
 /** capitalize("domain, basic SEO and analytics") → "Domain, basic SEO and analytics" */
