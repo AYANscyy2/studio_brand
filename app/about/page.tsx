@@ -7,13 +7,13 @@ import { Button } from "@/components/Button";
 import { ClientStrip } from "@/components/home/ClientStrip";
 import { FinalCta } from "@/components/home/FinalCta";
 import { PageHero } from "@/components/PageHero";
-import { about, studio } from "@/content/site";
+import { about, founderNames, studio } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
 import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "About",
-  description: `${studio.name} (“${studio.meaning}”) is a web design and development studio founded by ${studio.founder} and ${studio.cofounder}. ${studio.description}`,
+  description: `${studio.name} (“${studio.meaning}”) is a web design and development studio founded by ${founderNames}. ${studio.description}`,
   path: "/about",
 });
 

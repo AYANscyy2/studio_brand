@@ -42,7 +42,7 @@ export function Founder() {
             intro={team.intro}
           />
 
-          <div className="grid gap-8 sm:grid-cols-2">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {team.people.map((person) => (
               <Reveal key={person.name} className="border-t border-ink/15 pt-5">
                 <p className="font-display text-2xl font-semibold tracking-tight">{person.name}</p>

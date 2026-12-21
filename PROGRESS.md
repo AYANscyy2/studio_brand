@@ -1078,7 +1078,8 @@ Sheet.
 - Slower than the old loader (about 3.5 s instead of 2.4 s) and paced like the rest of the site's motion.
 
 
-- Studio: d2a Studio — "dream to action". Solo founder: Mohammed Ayan.
+- Studio: d2a Studio — "dream to action". Founder: Mohammed Ayan. Co-founders: Shreeya Mahapatra,
+  Dhrutinandan Swain (`studio.cofounders`).
 - Domain: d2astudio.in · Email: business@d2astudio.in
 - WhatsApp: +91 77499 77352 → `https://wa.me/917749977352`
 - Instagram: @d2astudio.in
@@ -1466,6 +1467,10 @@ Sheet.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-21 · Team: Dhrutinandan Swain added as co-founder. `studio.cofounder` → `studio.cofounders` (list) plus
+  `founderNames` ("Mohammed Ayan, Shreeya Mahapatra and Dhrutinandan Swain") for the /about intro and meta
+  description; author meta lists all three; /about team grid goes to three columns at `lg`. Lint + build pass;
+  /about team block checked at 390 and 1440 (reduced motion), no horizontal scroll.
 - 2026-12-19 · Offer rework: prices drop on claim, popup only at the prices (Ayan's brief; 30 days, one step,
   pill on every page). No code: `OfferSketch`, `CopyCode`, `OfferNote`, `makeCode` and the code email
   (`sendOfferCode`) are gone. New `OfferSwap` (both amounts in the HTML, picked by the head script's

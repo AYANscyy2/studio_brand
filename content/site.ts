@@ -15,7 +15,7 @@ export const studio = {
   // First-visit loader: the stage labels under the count (shown uppercase), d2a's process in four words.
   loaderStages: ["Free concept", "Design", "Build", "Go live"],
   founder: "Mohammed Ayan",
-  cofounder: "Shreeya Mahapatra",
+  cofounders: ["Shreeya Mahapatra", "Dhrutinandan Swain"],
   domain: "d2astudio.in",
   url: "https://d2astudio.in",
   audience:
@@ -23,6 +23,12 @@ export const studio = {
   description:
     "We turn Instagram-first brands into proper online stores: product pages, a bag, Razorpay checkout and WhatsApp ordering.",
 } as const;
+
+/** "Mohammed Ayan, Shreeya Mahapatra and Dhrutinandan Swain" (about page, metadata). */
+export const founderNames = new Intl.ListFormat("en-IN", { type: "conjunction" }).format([
+  studio.founder,
+  ...studio.cofounders,
+]);
 
 /** The kinds of brands we build for (home page marquee). */
 export const niches = ["Fashion", "Jewellery", "Skincare", "Food & bakery", "Cafés"];
@@ -599,10 +605,10 @@ export const about: {
   nameLine:
     "You bring the dream: the brand you’ve built on Instagram. We bring the action: a store that takes orders.",
   team: {
-    intro: `d2a Studio is a small team of designers and developers, led by co-founders ${studio.founder} and ${studio.cofounder}. One point of contact stays with you from the free concept to launch.`,
+    intro: `d2a Studio is a small team of designers and developers, led by co-founders ${founderNames}. One point of contact stays with you from the free concept to launch.`,
     people: [
       { name: studio.founder, role: "Founder" },
-      { name: studio.cofounder, role: "Co-founder" },
+      ...studio.cofounders.map((name) => ({ name, role: "Co-founder" })),
     ],
   },
   // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
