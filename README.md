@@ -1,6 +1,6 @@
 # d2a Studio — website
 
-Marketing site for d2a Studio ("dream to action"), a solo web studio that turns
+Marketing site for d2a Studio ("dream to action"), a small web studio that turns
 Instagram-first brands into proper online stores. Live at
 [d2astudio.in](https://d2astudio.in).
 

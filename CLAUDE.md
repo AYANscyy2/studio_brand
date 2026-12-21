@@ -2,7 +2,7 @@
 
 # d2a Studio — site
 
-Marketing site for d2a Studio ("dream to action"), a solo web studio that turns
+Marketing site for d2a Studio ("dream to action"), a small web studio that turns
 Instagram-first brands (fashion, jewellery, skincare, bakery/food, cafés) into
 proper online stores, and builds sites for creators. Founder: Mohammed Ayan;
 co-founders: Shreeya Mahapatra and Dhrutinandan Swain.

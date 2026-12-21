@@ -1277,8 +1277,8 @@ Sheet.
       old ImageKit clip isn't used: it's AI-generated (Veo watermark, garbled
       text, a generated person who'd read as you, the old blue logo)
 - [ ] Review the /about copy (all in `about`, `content/site.ts`): the name
-      line ("You bring the dream… We bring the action…"), "d2a Studio is a
-      one-person studio. You deal with Mohammed Ayan directly", and the five
+      line ("You bring the dream… We bring the action…"), the team intro ("a
+      small team of designers and developers, led by co-founders…"), and the five
       "What you can count on" points (e.g. "No account managers, no
       hand-offs")
 - [ ] Review /terms (`content/terms.ts`), written from your answers and the
@@ -1470,7 +1470,8 @@ Sheet.
 - 2026-12-21 · Team: Dhrutinandan Swain added as co-founder. `studio.cofounder` → `studio.cofounders` (list) plus
   `founderNames` ("Mohammed Ayan, Shreeya Mahapatra and Dhrutinandan Swain") for the /about intro and meta
   description; author meta lists all three; /about team grid goes to three columns at `lg`. Lint + build pass;
-  /about team block checked at 390 and 1440 (reduced motion), no horizontal scroll.
+  /about team block checked at 390 and 1440 (reduced motion), no horizontal scroll. "Solo web studio" → "small
+  web studio" in CLAUDE.md and README.
 - 2026-12-19 · Offer rework: prices drop on claim, popup only at the prices (Ayan's brief; 30 days, one step,
   pill on every page). No code: `OfferSketch`, `CopyCode`, `OfferNote`, `makeCode` and the code email
   (`sendOfferCode`) are gone. New `OfferSwap` (both amounts in the HTML, picked by the head script's
