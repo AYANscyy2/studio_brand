@@ -118,7 +118,11 @@ export function Hero() {
           className="absolute inset-0"
           // Bottom: on screens wider than 16:9 the crop comes off the top, which keeps
           // the video's captions up, clear of the handle box (e.g. 1366×768).
-          objectClassName="object-right-bottom portrait:object-top"
+          // hero-fit (1024–1279, landscape): the whole frame, full width at the
+          // bottom, so the Spark shape stays right of the headline and paragraph;
+          // the layer's mask fades the frame's top edge (at 100% - 56.25vw) into ink.
+          objectClassName="object-right-bottom portrait:object-top hero-fit:object-contain"
+          layerClassName="hero-fit:[mask-image:linear-gradient(to_bottom,transparent_calc(100%-56.25vw),#000_calc(100%-56.25vw+10rem))]"
           overlayClassName="bg-linear-to-r from-ink/85 via-ink/35 via-45% to-transparent to-70% portrait:bg-linear-to-t portrait:from-ink portrait:from-35% portrait:via-ink/60 portrait:via-55% portrait:to-transparent portrait:to-80%"
           controlClassName="top-[calc(var(--spacing-nav)+1.75rem)] right-6 md:top-[calc(var(--spacing-nav)+2.5rem)] md:right-10 lg:right-20"
         />

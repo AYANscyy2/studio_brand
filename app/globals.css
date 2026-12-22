@@ -30,6 +30,11 @@
   --ease-kinetic: cubic-bezier(0.7, 0, 0.3, 1);
 }
 
+/* Small laptops and landscape tablets (lg up to xl, no wider than 16:9): the
+   home hero shows its whole video frame instead of cropping the left side off,
+   which would slide the Spark shape behind the headline (components/home/Hero.tsx). */
+@custom-variant hero-fit (@media (width >= 64rem) and (width < 80rem) and (orientation: landscape) and (max-aspect-ratio: 16 / 9));
+
 @layer base {
   :root {
     color-scheme: light;
