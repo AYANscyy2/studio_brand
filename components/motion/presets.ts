@@ -278,3 +278,28 @@ export const OFFER_PRESET = {
   /** A swipe down this far (px), or this fast (px/ms), closes the sheet. */
   swipeClose: { distance: 96, velocity: 0.6 },
 } as const;
+
+/**
+ * Home "The problem" slider (components/home/ProblemSlider.tsx). One
+ * timeline per niche, in seconds; `line` is where the line sits as a share
+ * of the box from the left (store side = right of it). The next niche starts
+ * at `next`. On phones the panel under the photo wipes over in `sweep`.
+ */
+export const PROBLEM_PRESET = {
+  rest: 50,
+  /** All feed: the line closes to the right while the photos cross-fade. */
+  close: { at: 0, duration: 0.55, ease: EASE_KINETIC_GSAP },
+  photo: { at: 0, duration: 0.45, ease: "power1.inOut" },
+  /** Left DMs, then the right ones (seen only while it's all feed). */
+  dms: { at: [0.6, 0.95, 1.3, 1.65], more: [1.1, 1.6, 2.0] },
+  pop: { from: { opacity: 0, y: 16, scale: 0.8 }, duration: 0.35, ease: "back.out(1.6)" },
+  dmForPrice: { at: 2.35, from: { opacity: 0, scale: 0.6 }, duration: 0.4, ease: "back.out(1.6)" },
+  sweep: { at: 3.3, duration: 1.2, ease: EASE_KINETIC_GSAP },
+  /** Name, price, options, button rise in, one after another. */
+  product: { at: 3.8, from: { opacity: 0, y: 24 }, duration: 0.6, stagger: 0.12, ease: EASE.out },
+  next: 6.8,
+  /** Autoplay starts when this share of the box is on screen. */
+  startShare: 1 / 3,
+  /** The other four photos load when the box is this close. */
+  loadMargin: "600px 0px",
+} as const;

@@ -1124,6 +1124,85 @@ stay as they are.
 - [x] CLS 0 on every hero page. `npm run lint && npm run build` pass. (The
   404 shows 0.03 from the web fonts swapping in; not from this change.)
 
+## Phase — Problem slider ✓ (2026-12-22)
+
+Chosen by Ayan 22 Dec 2026 (canvas "d2a Problem section, 8 directions",
+page "Final, 1A", desktop + phone). The illustrated Dukaan video in home
+"The problem" doesn't fit the site and shows a happy shop under a headline
+about losing customers. It becomes a before/after slider through the five
+niches: DMs arrive on a grey photo, a line sweeps across, and the same photo
+becomes a product page. Heading and the three points don't change.
+
+### Photos
+
+- [x] `scripts/problem-images.mjs` (sharp): five Pexels photos (free for
+  commercial use, no credit needed), cropped so the product sits in the
+  middle → `public/problem/<niche>.webp`, 864 px wide, ~q78, each < ~120 KB.
+  Grey side = the same file with a CSS filter. Fashion's original is grainy,
+  so the script softens it (0.7px blur, unseen at 2×): 107 KB. All five
+  292 KB.
+
+### Content (`content/site.ts`)
+
+- [x] `problemExamples`, one per niche (typed so none can be missing): DMs,
+  extra DMs, product, price, options, button. Labels "On your feed" /
+  "In your store, for example"; payment line "UPI, cards and netbanking".
+  `TODO(ayan)`: confirm the example prices.
+
+### Layout (`components/home/ProblemSlider.tsx`, used by `Problem.tsx`)
+
+- [x] One column: eyebrow, `ScrubText` heading (one line from `lg`, three on
+  phones), slider, points.
+- [x] From `md`: niche pills + pause button; 580px box, feed layer (plum,
+  grey photo, DMs both sides, "DM for price") under the store layer (ivory
+  deep, colour photo, product), clipped at X% with a 2px line and 64px handle.
+- [x] Phones: sideways-scrolling pills (row scrolls itself, never the page),
+  400px photo with DMs on the grey side, 228px panel the product wipes over.
+- [x] Tokens: `--color-plum`, `--color-plum-soft`; `--color-ivory-deep` reused.
+
+### Motion
+
+- [x] `PROBLEM_PRESET`, one GSAP timeline per niche: line closes + photo
+  cross-fade, DMs pop, "DM for price", sweep to 50%, product rises, next.
+- [x] Starts at a third on screen; pauses off screen, hidden tab, dragging.
+  Drag stops autoplay; pause jumps to the finished frame.
+- [x] Fashion's photo loads with the section, the rest near the box; a niche
+  never starts before its photo is decoded.
+- [x] JS off = finished Fashion frame at 50%; reduced motion = no autoplay or
+  pops, instant niche switch, drag works.
+
+### Accessibility
+
+- [x] Niche `<button>`s with `aria-pressed` in a labelled group; hidden range
+  input ("Compare your feed with your store", `aria-valuetext`), arrow keys,
+  focus ring on the handle, `touch-action: pan-y`; layers `aria-hidden` plus
+  one visually hidden sentence per niche; pause/play labels.
+
+### Clean up
+
+- [x] Remove `dukaan` from `content/videos.ts` and `public/video/dukaan*`.
+- [x] CLAUDE.md: Dukaan out of Videos; "The problem slider shows example
+  products, always labelled 'for example'. They are not clients."
+
+### Checks
+
+- [x] 360×640, 390×844, 768×1024, 1024×768, 1366×650, 1440×900, 1920×1080;
+  390 and 1440 for two niches, mid-sweep and at rest.
+- [x] 1440×900: pills and whole box fit under the navbar.
+- [x] No dark hairline round the light side's corners.
+- [x] No DM cut by the line at rest on phones.
+- [x] Fast niche clicks, drag mid-sweep, then a niche: no jumps, one timeline.
+- [x] Niche change never moves the page (emulated phone: 30 s of autoplay,
+  the row scrolls, page scrollY unchanged). Thumb-scrolling over the photo on
+  a real phone: listed under Needs from Ayan.
+- [x] WhatsApp button clear of pause and handle.
+- [x] Keyboard only; reduced motion; JS off.
+- [x] CLS 0 from this section (home 1440: 0.0009 in all, from "How it works"
+  step labels changing width, already there). Weight: Dukaan was 446 KB
+  (webm + poster; 591 KB with the iPhone mp4); the photos are 292 KB, and only
+  Fashion's 107 KB loads with the page.
+- [x] `npm run lint && npm run build` pass.
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -1207,6 +1286,16 @@ stay as they are.
     with student login.
 
 ## Needs from Ayan
+
+- [ ] **Problem slider example prices** (2026-12-22): `problemExamples` in
+      `content/site.ts` (₹1,899 kurta, ₹2,499 jhumkas, ₹799 serum, ₹1,250
+      cake, ₹220 iced latte). They're labelled "for example"; change any
+      that look wrong for the market.
+- [ ] **Problem slider on a real phone** (2026-12-22): on home, put your
+      thumb on the photo and scroll the page up and down: the page should
+      scroll, not the line. Drag sideways: the line follows. Let it play
+      through Skincare and Food & bakery: the niche buttons slide along,
+      the page never jumps.
 
 - [ ] **Redeploy the Apps Script for the offer rework, before deploying
       the site** (2026-12-19). The new popup sends no code, so an older
@@ -1523,6 +1612,20 @@ stay as they are.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-22 · Problem slider: home "The problem" loses the Dukaan video for a before/after slider through
+  the five niches (`components/home/ProblemSlider.tsx`). The same photo is a grey feed with DMs left of the line
+  and a product page right of it; one GSAP timeline per niche (`PROBLEM_PRESET`), one line value that sets the
+  clips, the line's transform, the phone panel and a hidden range input. The two layers are clipped on either
+  side of the line (no dark edge round the light corners). Desktop and phone layouts are both in the HTML, CSS
+  shows one. Photos from Pexels via `scripts/problem-images.mjs` (sharp, which ships with Next) →
+  `public/problem/*.webp`; `problemExamples` + `problemSlider` in `content/site.ts` (`niches` is now `as const`,
+  `Niche` type); `--color-plum`, `--color-plum-soft`. Heading one line from lg, three on phones; points
+  unchanged. Under 390px the phone DMs are 14px so none cross the line at rest; on short desktop screens the
+  box shrinks to 512px so buttons + box fit under the navbar (1366×650). Removed `videos.dukaan` and
+  `public/video/dukaan.*`; CLAUDE.md updated (Videos, Content rules, Brand table). Lint + build pass. Checked
+  360×640, 390×844, 768×1024, 1024×768, 1366×650, 1440×900, 1920×1080 (no overflow, DMs clear of the line,
+  product row fits), motion at 390/1440 for Fashion and Jewellery, rapid clicks + drag mid-sweep + pick (no
+  jumps, one timeline), off screen and hidden-tab pause, keyboard, reduced motion, JS off, CLS, corners at 3×.
 - 2026-12-22 · Clear header: the navbar is see-through over ink heroes, the hero runs behind it to the top of
   the screen (`data-ink-hero` on `ScrollFog`, `--nav-offset`, header margin), and it turns ivory over the ivory
   sections. Three looks set by `data-look` on the header from the next section's position; colours are CSS

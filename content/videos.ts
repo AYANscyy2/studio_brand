@@ -36,12 +36,6 @@ export const videos = {
   creators: set("creators"),
   /** /concept hero: a swirl of light particles gathers into a glowing orb. */
   concept: set("concept"),
-  /**
-   * Home "The problem": a "DM for price" shutter rolls up on a stocked shop.
-   * One 720×868 cut for every size, cropped around the shop from the wide
-   * source (hero-bg-dukaan), whose shop sits against the right edge.
-   */
-  dukaan: { wide: files("dukaan"), tall: files("dukaan") },
   /** Final CTA: a little d2a printer prints order slips. */
   receipt: set("receipt"),
   /** /concept form box (square, on ink, one cut): a 3×3 Instagram feed; three posts fly into an empty store page, which fills in. */

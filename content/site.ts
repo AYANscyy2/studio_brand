@@ -31,7 +31,8 @@ export const founderNames = new Intl.ListFormat("en-IN", { type: "conjunction" }
 ]);
 
 /** The kinds of brands we build for (home page marquee). */
-export const niches = ["Fashion", "Jewellery", "Skincare", "Food & bakery", "Cafés"];
+export const niches = ["Fashion", "Jewellery", "Skincare", "Food & bakery", "Cafés"] as const;
+export type Niche = (typeof niches)[number];
 
 const whatsappNumber = "917749977352";
 // TODO(ayan): confirm the wording of the prefilled WhatsApp message.
@@ -426,6 +427,96 @@ export const features: Feature[] = [
     body: "Every order reaches you by email and WhatsApp, and lands in a Google Sheet.",
   },
 ];
+
+/**
+ * Home "The problem" slider (components/home/ProblemSlider.tsx): the same
+ * photo as a grey Instagram post full of DMs, then as a product page. These
+ * are example products, always labelled "for example": they are not clients.
+ */
+export type ProblemExample = {
+  /** Made by scripts/problem-images.mjs (Pexels, free for commercial use). */
+  photo: string;
+  /** Feed side: these pop in on the left (over the photo on phones). */
+  dms: readonly [string, string, string, string];
+  /** Feed side, right: seen only while the line is at 100% (all feed). */
+  moreDms: readonly [string, string, string];
+  product: string;
+  price: number;
+  option: { label: string; values: readonly string[]; selected: number };
+  /** For the screen-reader sentence: "…, ₹1,899, four sizes, add to bag." */
+  optionsSummary: string;
+  button: "Add to bag" | "Add to order";
+};
+
+// TODO(ayan): confirm the example prices.
+export const problemExamples: Record<Niche, ProblemExample> = {
+  Fashion: {
+    photo: "/problem/fashion.webp",
+    dms: ["price?", "size M??", "kya fabric hai?", "is this available"],
+    moreDms: ["any other colour?", "pp pls", "hello?"],
+    product: "Mustard printed kurta",
+    price: 1899,
+    option: { label: "Size", values: ["S", "M", "L", "XL"], selected: 1 },
+    optionsSummary: "four sizes",
+    button: "Add to bag",
+  },
+  Jewellery: {
+    photo: "/problem/jewellery.webp",
+    dms: ["price?", "pp pls", "is this available", "order kaise karu?"],
+    moreDms: ["real pic pls", "silver mein hai?", "hello?"],
+    product: "Antique gold jhumkas",
+    price: 2499,
+    option: { label: "Finish", values: ["Antique gold", "Silver"], selected: 0 },
+    optionsSummary: "two finishes",
+    button: "Add to bag",
+  },
+  Skincare: {
+    photo: "/problem/skincare.webp",
+    dms: ["price pls", "oily skin ke liye?", "kitne ml?", "order kaise karu?"],
+    moreDms: ["ingredients?", "link pls", "hello?"],
+    product: "Daily face serum",
+    price: 799,
+    option: { label: "Size", values: ["15 ml", "30 ml"], selected: 1 },
+    optionsSummary: "two sizes",
+    button: "Add to bag",
+  },
+  "Food & bakery": {
+    photo: "/problem/food-bakery.webp",
+    dms: ["eggless hai?", "1 kg ka rate?", "kal tak milega?", "price?"],
+    moreDms: ["delivery hai?", "menu pls", "hello?"],
+    product: "Dark chocolate cake",
+    price: 1250,
+    option: { label: "Weight", values: ["½ kg", "1 kg"], selected: 1 },
+    optionsSummary: "two weights",
+    button: "Add to bag",
+  },
+  Cafés: {
+    photo: "/problem/cafes.webp",
+    dms: ["menu pls", "price?", "delivery hai?", "kab tak open?"],
+    moreDms: ["oat milk hai?", "location?", "hello?"],
+    product: "Iced latte",
+    price: 220,
+    option: { label: "Milk", values: ["Regular", "Oat"], selected: 0 },
+    optionsSummary: "two kinds of milk",
+    button: "Add to order",
+  },
+};
+
+/** The slider's own words. No cash on delivery in `payment`: Launch doesn't include it. */
+export const problemSlider = {
+  feedLabel: "On your feed",
+  storeLabel: "In your store, for example",
+  dmForPrice: "DM for price",
+  /** Store side, left: seen only when someone drags the line left. */
+  storeLine: "Price, options and checkout, right under the photo.",
+  /** Phones: the dark panel under the photo, before the product wipes over it. */
+  waitLine: "Every order starts with a DM and a wait.",
+  payment: "UPI, cards and netbanking",
+  nichesLabel: "Pick a kind of brand",
+  sliderLabel: "Compare your feed with your store",
+  pause: "Pause the example",
+  play: "Play the example",
+} as const;
 
 export type ProcessStep = {
   /** Picks the step's video (stepVideos in content/videos.ts). */

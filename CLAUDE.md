@@ -93,8 +93,7 @@ client names or offer terms (put those in HTML over or beside it).
 
 - **Loops** (`LoopVideo`): muted background loops with a wide 1920×1080 cut and
   a tall 1080×1920 `-mobile` cut; poster = first frame. Only where they earn
-  it: landing-page heroes (home, /creators), home "The problem" and the final
-  CTA. Inner pages get a compact hero and at most the light `ambient` loop.
+  it: landing-page heroes (home, /creators) and the final CTA. Inner pages get a compact hero and at most the light `ambient` loop.
   Loops load near the screen, play only on screen and have a pause button.
 - **Step videos** (`StepVideo`, "How it works"): square 1440×1440, 3.6 s, play
   once and hold the last frame; poster = final frame. Their card background
@@ -110,6 +109,8 @@ client names or offer terms (put those in HTML over or beside it).
 - Real content only: no invented team members, stats, testimonials, awards or
   projects. The only clients are Bombay Creamery, Unplan and Zharnyx. Show
   client results only once Ayan says the client has approved them.
+- The problem slider shows example products, always labelled "for example".
+  They are not clients.
 - No crossed-out prices, fake urgency or countdowns. Prices are final with no
   GST added (d2a isn't GST-registered); say "no GST added" where prices appear.
 - The main offer is a free concept (`/concept`): no advance, no obligation.
@@ -124,7 +125,8 @@ client names or offer terms (put those in HTML over or beside it).
 | Ink | `#0E0E0E` | dark sections (hero, final CTA, footer), body text on ivory |
 | Ivory | `#F7F3EC` | page background, text on ink |
 | Wine | `#A84D74` | the "2" in the logo, links, ONE primary button style, accents |
-| Ivory deep | `#EEE7DC` | step-video cards only (matches the videos' background) |
+| Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background) and the problem slider's store side |
+| Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles only |
 
 - Layout: ivory pages with ink sections for hero, final CTA and footer.
   Full-screen heroes only on landing pages (home, /creators); every other page

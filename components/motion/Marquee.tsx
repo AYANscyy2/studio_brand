@@ -6,7 +6,7 @@ import { prefersReducedMotion } from "./env";
 import { cn } from "@/lib/utils";
 
 export type MarqueeProps = {
-  items: string[];
+  items: readonly string[];
   direction?: "left" | "right";
   /** 1 = one loop per 60s. */
   speed?: number;
