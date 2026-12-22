@@ -1467,6 +1467,9 @@ Sheet.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-22 · Footer: same palette as the final CTA. Two decorative wine radial glows (`from-wine/30` top-right,
+  carrying on from the CTA's receipt-video glow; `from-wine/10` bottom-left) behind the ink footer, CSS only, so
+  it shows without JS and under reduced motion. Lint + build pass; home footer checked at 390 and 1440 (reduced motion).
 - 2026-12-21 · Team: Dhrutinandan Swain added as co-founder. `studio.cofounder` → `studio.cofounders` (list) plus
   `founderNames` ("Mohammed Ayan, Shreeya Mahapatra and Dhrutinandan Swain") for the /about intro and meta
   description; author meta lists all three; /about team grid goes to three columns at `lg`. Lint + build pass;

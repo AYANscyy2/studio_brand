@@ -14,7 +14,18 @@ const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 export function Footer() {
   return (
-    <footer className="bg-ink text-ivory">
+    <footer className="relative isolate overflow-hidden bg-ink text-ivory">
+      {/* Same palette as the final CTA's receipt video: ink with a soft wine
+          glow. It sits top-right so it reads as the CTA's glow carrying on
+          below it, plus a fainter one bottom-left so the base isn't flat. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-radial-[ellipse_70%_80%_at_80%_0%] from-wine/30 via-wine/8 via-45% to-transparent to-75%"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-radial-[ellipse_60%_70%_at_0%_100%] from-wine/10 to-transparent to-70%"
+      />
       {/* Extra bottom room on mobile so the floating WhatsApp button doesn't sit on the last row. */}
       <Container className="pt-16 pb-28 md:pt-24 md:pb-10">
         <div className="grid gap-14 md:grid-cols-[1.5fr_1fr_1fr] md:gap-10">
