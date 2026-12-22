@@ -1470,6 +1470,9 @@ Sheet.
 - 2026-12-22 · Footer: same palette as the final CTA. Two decorative wine radial glows (`from-wine/30` top-right,
   carrying on from the CTA's receipt-video glow; `from-wine/10` bottom-left) behind the ink footer, CSS only, so
   it shows without JS and under reduced motion. Lint + build pass; home footer checked at 390 and 1440 (reduced motion).
+  Then: no border between the final CTA and the footer. The CTA video fades out at the bottom (lg) and the CTA
+  gets a bottom glow mirroring the footer's top one (same width and stops at the shared edge), so they run together
+  as one gradient. Lint + build pass; seam checked at 390 and 1440.
 - 2026-12-21 · Team: Dhrutinandan Swain added as co-founder. `studio.cofounder` → `studio.cofounders` (list) plus
   `founderNames` ("Mohammed Ayan, Shreeya Mahapatra and Dhrutinandan Swain") for the /about intro and meta
   description; author meta lists all three; /about team grid goes to three columns at `lg`. Lint + build pass;

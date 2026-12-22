@@ -11,7 +11,7 @@ export function FinalCta() {
     <Section
       tone="ink"
       aria-labelledby="cta-title"
-      className="relative isolate overflow-hidden border-b border-ivory/10 max-lg:pt-0"
+      className="relative isolate overflow-hidden max-lg:pt-0"
     >
       {/* Order slips printing for "yourbrand". Below lg: a strip above the
           text (tall cut, printer in view), edges fading into the ink, pause
@@ -22,9 +22,17 @@ export function FinalCta() {
         tallQuery="(max-width: 1023px)"
         className="aspect-[4/5] max-h-[30rem] w-full lg:absolute lg:inset-0 lg:aspect-auto lg:max-h-none"
         objectClassName="object-[50%_30%] lg:object-right"
-        layerClassName="max-lg:[mask-image:linear-gradient(to_bottom,transparent,black_25%,black_85%,transparent)]"
+        layerClassName="max-lg:[mask-image:linear-gradient(to_bottom,transparent,black_25%,black_85%,transparent)] lg:[mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
         overlayClassName="lg:bg-linear-to-r lg:from-ink/85 lg:via-ink/40 lg:via-50% lg:to-transparent lg:to-75%"
         controlClassName="top-6 right-6 md:right-10 lg:top-auto lg:right-20 lg:bottom-10"
+      />
+
+      {/* No border into the footer: the video fades out at the bottom and this
+          glow is the mirror of the footer's top glow (same width and colour at
+          the shared edge), so the two sections run together as one gradient. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-radial-[ellipse_70%_60%_at_80%_100%] from-wine/30 via-wine/8 via-45% to-transparent to-75%"
       />
 
       <Container className="relative z-10 flex flex-col items-start gap-8 md:py-12">
