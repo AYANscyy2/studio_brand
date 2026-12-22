@@ -387,6 +387,24 @@ export const paymentTerms = [
   { percent: 30, when: "before go-live" },
 ] as const satisfies readonly PaymentTerm[];
 
+/**
+ * Home "How it works": the payment split as one sentence. The percentages
+ * come from paymentTerms; `when` has one phrase per part, in the same order.
+ * "You pay 30% to start, 40% once you approve the design, and 30% before
+ * your store goes live. Nothing is due after that."
+ */
+type OnePhraseEach<T extends readonly unknown[]> = { readonly [K in keyof T]: string };
+
+export const paymentSentence: {
+  lead: string;
+  when: OnePhraseEach<typeof paymentTerms>;
+  after: string;
+} = {
+  lead: "You pay",
+  when: ["to start", "once you approve the design", "before your store goes live"],
+  after: "Nothing is due after that.",
+};
+
 export type Feature = {
   id: "products" | "variants" | "bag" | "checkout" | "whatsapp" | "alerts";
   title: string;

@@ -1687,6 +1687,15 @@ for ~600 ms the first time it played; heavy style work on every scroll.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Home payment as one sentence (Ayan's pick from the "Payment, one sentence" design): under the
+  "How it works" steps, the three wine bars become one `ScrubText` `<p>` ("You pay 30% to start, 40% once you
+  approve the design, and 30% before your store goes live. Nothing is due after that."). Percentages from
+  `paymentTerms`, wording in the new `paymentSentence` (`content/site.ts`); only the percentages are wine, the
+  last line `ink/60` (4.9:1). Epilogue 600, 1.8rem → 2.75rem from `lg`, max 1000px, left edge on the step card
+  and the Packages heading; 4rem above it (6.5rem from `lg`), then the normal section gap. `PaymentPlans` stays
+  for /creators. Lint + build pass. Checked 390/768/1440 normal, reduced motion and no JS: every word at
+  full strength without the scrub, a percentage never splits from its % sign (320–1440), same height in every
+  mode (no layout shift).
 - 2026-12-23 · Phone speed: the loader's intro is CSS from the first frame (transforms, opacity, a CSS counter;
   1.8 s on phones), GSAP only fades it and opens the moon; `whenLoaderGone()` holds the hero video and the
   load/font refresh until the opening is over. The problem slider animates only the layout on show (GSAP
