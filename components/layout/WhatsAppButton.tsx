@@ -1,10 +1,13 @@
 import { Reveal } from "@/components/motion";
 import { contact } from "@/content/site";
 
+/** The floating button's link; HeroLead sets data-hero-lead on it. */
+export const WHATSAPP_FLOAT = "[data-whatsapp-float]";
+
 /**
  * Floating WhatsApp chat button. Mobile only; desktop has it in the footer.
- * Fades away while the home hero's handle box is on screen (<html
- * data-hero-lead>, set by HeroLead), where it would cover the box's button.
+ * Fades away while a hero's handle box is on screen (data-hero-lead on the
+ * link, set by HeroLead), where it would cover the box's button.
  */
 export function WhatsAppButton() {
   return (
@@ -19,7 +22,8 @@ export function WhatsAppButton() {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
-        className="grid size-14 place-items-center rounded-full bg-wine text-ivory shadow-[0_10px_30px_-8px_rgba(14,14,14,0.45)] transition-[background-color,scale,opacity,visibility] duration-500 ease-kinetic hover:bg-wine-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink [:root[data-hero-lead]_&]:invisible [:root[data-hero-lead]_&]:scale-75 [:root[data-hero-lead]_&]:opacity-0"
+        data-whatsapp-float
+        className="grid size-14 place-items-center rounded-full bg-wine text-ivory shadow-[0_10px_30px_-8px_rgba(14,14,14,0.45)] transition-[background-color,scale,opacity,visibility] duration-500 ease-kinetic hover:bg-wine-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink data-hero-lead:invisible data-hero-lead:scale-75 data-hero-lead:opacity-0"
       >
         <WhatsAppIcon className="size-7" />
       </a>

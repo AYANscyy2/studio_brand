@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "./gsap";
-import { isMobileViewport } from "./env";
-import { useReducedMotion } from "./useMediaQuery";
-import { SCROLL_FOG_PRESET } from "./presets";
+import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
+import { MOBILE_MAX_WIDTH, SCROLL_FOG_PRESET } from "./presets";
 
 export type ScrollFogProps = {
   /** The hero band (one element). */
@@ -25,7 +24,9 @@ export type ScrollFogProps = {
  * sticks. The spacer is the hero's on-screen height (at most one screen); the
  * hero unsticks after it, scrolls away, and its video pauses.
  * The `.hero-stack ~ *` rule in globals.css lifts those sections above it.
- * Reduced motion and the server-rendered page scroll normally.
+ * Phones, reduced motion and the server-rendered page scroll normally: on a
+ * phone, a full-screen hero that stays put under the thumb feels stuck, and
+ * the fog, updated on every scroll frame, stuttered.
  */
 export function ScrollFog({ children }: ScrollFogProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -35,7 +36,8 @@ export function ScrollFog({ children }: ScrollFogProps) {
   // The hero's height in px; 0 until measured (server render: no pin).
   const [height, setHeight] = useState(0);
   const reducedMotion = useReducedMotion();
-  const pin = height > 0 && !reducedMotion;
+  const phone = useMediaQuery(`(max-width: ${MOBILE_MAX_WIDTH}px)`);
+  const pin = height > 0 && !reducedMotion && !phone;
 
   useEffect(() => {
     const band = stickyRef.current?.firstElementChild;
@@ -98,18 +100,6 @@ export function ScrollFog({ children }: ScrollFogProps) {
           },
         },
       });
-
-      // Phones: just the fade to black. Scaling the video band and moving the
-      // tall smoke layer every scroll frame is what made phones stutter.
-      if (isMobileViewport()) {
-        tl.fromTo(
-          q("[data-fog-veil]"),
-          { opacity: 0 },
-          { opacity: 1, ease: "power2.in" },
-          0,
-        );
-        return;
-      }
 
       // Only transform and opacity, so every frame is a compositor move of
       // ready-made layers (no blur: re-rendering the video each frame stutters).

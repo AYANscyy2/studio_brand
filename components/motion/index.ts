@@ -21,7 +21,7 @@
  * shorter and split by lines on mobile. Timings live in ./presets.
  * For one-off GSAP code, import { gsap, useGSAP, … } from "@/components/motion/gsap".
  */
-export { onLoaderDone, markLoaderDone } from "./loader-events";
+export { onLoaderDone, markLoaderDone, whenLoaderGone } from "./loader-events";
 export { RevealText, type RevealTextProps } from "./RevealText";
 export { Reveal, type RevealProps } from "./Reveal";
 export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";

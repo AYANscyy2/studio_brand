@@ -124,15 +124,23 @@ export function ProblemSlider() {
   const build = contextSafe((k: number) => {
     const root = rootRef.current;
     if (!root) return;
-    const q = (selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
+    // Only the layout on show (desktop and phone are both in the HTML; CSS
+    // hides one). GSAP reads a hidden element's transform by moving it into
+    // <html> and back, which restyles the whole page each time: on a phone,
+    // building the first niche froze the scroll for over half a second.
+    const q = (selector: string) =>
+      Array.from(root.querySelectorAll<HTMLElement>(selector)).filter((el) => el.getClientRects().length > 0);
     const pos = posRef.current;
     const to = { opacity: 1, y: 0, scale: 1 };
 
     const tl = gsap.timeline({ paused: true });
     const fade = { duration: P.photo.duration, ease: P.photo.ease };
     const move = () => apply(pos.value);
-    tl.to(q(`[data-photo="${k}"]`), { opacity: 1, ...fade }, P.photo.at)
-      .to(q(`[data-photo]:not([data-photo="${k}"])`), { opacity: 0, ...fade }, P.photo.at)
+    // Photos: opacity only (no transform to read), in both layouts, so the
+    // right one shows if the layout changes.
+    const photos = (selector: string) => root.querySelectorAll<HTMLElement>(selector);
+    tl.to(photos(`[data-photo="${k}"]`), { opacity: 1, ...fade }, P.photo.at)
+      .to(photos(`[data-photo]:not([data-photo="${k}"])`), { opacity: 0, ...fade }, P.photo.at)
       .to(pos, { value: 100, duration: P.close.duration, ease: P.close.ease, onUpdate: move }, P.close.at);
     P.dms.at.forEach((at, i) =>
       tl.fromTo(q(`[data-dm="${i}"]`), P.pop.from, { ...to, duration: P.pop.duration, ease: P.pop.ease }, at),

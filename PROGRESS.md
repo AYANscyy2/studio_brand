@@ -1205,6 +1205,75 @@ becomes a product page. Heading and the three points don't change.
 
 ---
 
+## Phase — Phone speed ✓ (2026-12-23)
+
+Reported on a real phone: slow, jittery while loading and while scrolling.
+Measured on an emulated mid-range Android (390×844, touch, 4× CPU, 4G-like):
+the loader kept the page untouchable for ~6.5 s and stuttered (its animation
+ran in JS, which waited for the bundle); the problem slider froze the scroll
+for ~600 ms the first time it played; heavy style work on every scroll.
+
+### Loader (same look, desktop same length)
+
+- [x] Intro (wordmark, count, moon, labels) is CSS from the first frame:
+  transforms and opacity, plus the count as a CSS counter on a registered
+  integer (`@property --d2a-loader-n`). Timings still from `LOADER_PRESET`;
+  phones play the intro at `MOBILE_DURATION_SCALE` (1.8 s instead of 2.4 s).
+- [x] JS waits for the intro to end and the fonts (≤ 1 s), then GSAP fades
+  it and opens the moon, as before. Code arriving late no longer skips it:
+  it opens at once.
+- [x] `whenLoaderGone()` (`loader-events.ts`): the hero video and the
+  load/font `ScrollTrigger.refresh()` wait until the opening has finished.
+
+### Scrolling
+
+- [x] Problem slider animates only the layout on show. GSAP measured the
+  hidden layout's DMs by moving each into `<html>`, which restyled ~1,700
+  elements each time (rule added to CLAUDE.md).
+- [x] No Lenis on touch screens (`pointer: fine` only): it didn't smooth
+  touch, and toggled classes on `<html>` at every scroll start and stop.
+- [x] Phones: heroes scroll normally (no `ScrollFog` hold or fog).
+- [x] WhatsApp button: `data-hero-lead` on the button itself (was `<html>`),
+  set by an IntersectionObserver (was `elementFromPoint` on every scroll).
+
+### Loading
+
+- [x] Hero loops start after the loader has gone, the page has loaded and
+  the browser is idle (poster = first frame, so nothing changes visibly).
+- [x] `d2a-*-preview-videos.zip` moved from `public/video/` to
+  `assets/video-sources/` (800 KB that was being published).
+
+### Offer
+
+- [x] Phones: at the prices the pill comes in instead of the popup (the
+  sheet stopped the scroll mid-page); it counts as seen, so the pill then
+  shows on every page as before. Desktop unchanged.
+- [x] Its code is fetched once the loader has gone and the page is idle.
+- [x] Touch screens: opening focuses the title, not the handle field (no
+  keyboard popping up over the offer).
+
+### Checks
+
+- [x] Loader, phone 4× CPU, before → after (2 runs): usable at 6.6 s → 4.4 s;
+  first motion ~0.5 s instead of after the bundle (~3 s); the only frame gaps
+  are the hold at 100 while the code loads. Frames at 390 and 1440 match the
+  old look.
+- [x] Home scroll, phone 4× CPU, top to bottom (2 runs): longest task
+  570–620 ms → none over 50 ms; style recalculation ~1.55 s → ~1.04 s.
+- [x] Lighthouse mobile (2 runs) before → after: home 81 → 83, main thread
+  7.8–8.1 s → 5.1 s; /pricing 85–86 → 86–87, 6.8–7.1 s → 4.6–4.9 s; LCP
+  2.4–2.5 s and CLS 0 unchanged.
+- [x] Offer: phone /pricing and home (nothing on arrival, pill at the
+  prices, no popup, pill on the next page), desktop popup at the prices with
+  focus in the field; pill tap → sheet in ~0.4 s at 4× CPU.
+- [x] Phone: no Lenis, no hero hold, WhatsApp button hides over the hero box
+  and comes back; desktop: Lenis and hero hold as before.
+- [x] Reduced motion and JS off at 390 and 1440: no loader, h1 visible, no
+  sideways scroll. No page errors.
+- [x] `npm run lint && npm run build` pass.
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - Final loader, chosen 15 Dec: "1D Moon phase count". The d2a wordmark sits above a moon; a 0 → 100 count waxes the moon from new to full while labels walk through d2a's process (FREE CONCEPT → DESIGN → BUILD → GO LIVE). Then the full moon turns into a window and opens onto the page.
@@ -1287,6 +1356,12 @@ becomes a product page. Heading and the three points don't change.
 
 ## Needs from Ayan
 
+- [ ] **Phone speed on a real phone** (2026-12-23): open d2astudio.in in a
+      private tab on an iPhone and an Android. The moon should start at once
+      and move smoothly; scrolling the home page top to bottom should never
+      catch. At the prices a "10% off" pill comes in at the bottom (no
+      popup); tap it: the sheet opens without the keyboard. Tell me if any
+      part still feels stuck, and where.
 - [ ] **Problem slider example prices** (2026-12-22): `problemExamples` in
       `content/site.ts` (₹1,899 kurta, ₹2,499 jhumkas, ₹799 serum, ₹1,250
       cake, ₹220 iced latte). They're labelled "for example"; change any
@@ -1612,6 +1687,16 @@ becomes a product page. Heading and the three points don't change.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Phone speed: the loader's intro is CSS from the first frame (transforms, opacity, a CSS counter;
+  1.8 s on phones), GSAP only fades it and opens the moon; `whenLoaderGone()` holds the hero video and the
+  load/font refresh until the opening is over. The problem slider animates only the layout on show (GSAP
+  measuring the hidden one restyled the whole page: a ~600 ms scroll freeze). No Lenis on touch; heroes scroll
+  normally on phones; the WhatsApp flag sits on the button (IntersectionObserver). Hero loops start after load,
+  when idle. Phones get the offer pill at the prices instead of the popup; dialog code prefetched; touch opens on
+  the title. Zips moved out of `public/`. CLAUDE.md: Lenis on `pointer: fine` only, `whenLoaderGone()`, no
+  transform tweens on `display: none` elements. Lint + build pass. Phone 4× CPU before → after: usable 6.6 → 4.4 s,
+  longest scroll task ~600 ms → under 50 ms; Lighthouse mobile home 81 → 83 (main thread 8 → 5.1 s), /pricing
+  85 → 87, LCP and CLS unchanged. Real phones still to try (Needs from Ayan).
 - 2026-12-22 · Problem slider: home "The problem" loses the Dukaan video for a before/after slider through
   the five niches (`components/home/ProblemSlider.tsx`). The same photo is a grey feed with DMs left of the line
   and a product page right of it; one GSAP timeline per niche (`PROBLEM_PRESET`), one line value that sets the

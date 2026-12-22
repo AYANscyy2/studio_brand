@@ -3,7 +3,7 @@
 import { ReactLenis, useLenis } from "lenis/react";
 import { useEffect } from "react";
 import { gsap, ScrollTrigger } from "@/components/motion/gsap";
-import { useReducedMotion } from "@/components/motion";
+import { usePointerFine, useReducedMotion } from "@/components/motion";
 import { useScrollRefresh } from "@/components/motion/useScrollRefresh";
 
 const lenisOptions = {
@@ -14,12 +14,14 @@ const lenisOptions = {
   gestureOrientation: "vertical",
   smoothWheel: true,
   wheelMultiplier: 1,
-  touchMultiplier: 2,
   infinite: false,
 } as const;
 
 /**
- * Lenis smooth scroll. Off under reduced motion (native scrolling).
+ * Lenis smooth scroll, for mouse and trackpad (`pointer: fine`). Off under
+ * reduced motion and on touch screens: phones scroll natively anyway (Lenis
+ * doesn't smooth touch here), and Lenis there only added work on every
+ * scroll, which made phones stutter.
  *
  * Lenis is mounted *next to* the page rather than around it, so turning it
  * on or off never remounts the page. Components still reach it through
@@ -27,11 +29,12 @@ const lenisOptions = {
  */
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   const reducedMotion = useReducedMotion();
+  const finePointer = usePointerFine();
   useScrollRefresh();
 
   return (
     <>
-      {!reducedMotion && <LenisRoot />}
+      {!reducedMotion && finePointer && <LenisRoot />}
       {children}
     </>
   );

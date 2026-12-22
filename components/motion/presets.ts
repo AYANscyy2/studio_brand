@@ -140,24 +140,45 @@ export const NAV_PRESET = {
  * First-visit moon loader (components/motion/Loader.tsx). Seconds on one
  * timeline, the same on phone and desktop.
  */
+/**
+ * GSAP eases as CSS cubic-béziers (the standard approximations), for the few
+ * animations the browser plays by itself, such as the loader's intro.
+ */
+export const CSS_EASE = {
+  /** power3.out */
+  out: "cubic-bezier(0.165, 0.84, 0.44, 1)",
+  /** power2.inOut */
+  inOut: "cubic-bezier(0.645, 0.045, 0.355, 1)",
+  /** power2.in */
+  in: "cubic-bezier(0.55, 0.055, 0.675, 0.19)",
+} as const;
+
+/**
+ * First-visit loader. The intro (wordmark, count, moon, labels) is plain CSS,
+ * so it starts with the first frame and runs smoothly even while the page's
+ * code is still loading. Times in seconds; phones play it at
+ * MOBILE_DURATION_SCALE. Once the intro has played and the fonts are in, GSAP
+ * fades it and opens the moon onto the page.
+ */
 export const LOADER_PRESET = {
   /** wordmark rises 10px and fades in */
-  wordmark: { at: 0, y: 10, duration: 0.75, ease: EASE.out },
-  /** count 00 → 100 and the moon waxes (one tween drives both) */
-  count: { at: 0.2, duration: 2.2, ease: "power2.inOut" },
+  wordmark: { at: 0, y: 10, duration: 0.75, ease: CSS_EASE.out },
+  /** count 00 → 100 and the moon waxes (one curve for both) */
+  count: { at: 0.2, duration: 2.2, ease: CSS_EASE.inOut },
   /** stage labels change at these times; GO LIVE stays */
   stages: [0.2, 0.75, 1.3, 1.85],
-  stageIn: { duration: 0.2, ease: EASE.out },
-  stageOut: { duration: 0.15, ease: "power2.in" },
-  /** if fonts aren't ready here, hold at 99 for up to fontWait */
-  fontCheck: 2.3,
+  stageIn: { duration: 0.2, ease: CSS_EASE.out },
+  stageOut: { duration: 0.15, ease: CSS_EASE.in },
+  /** after 100, wait at most this long for the fonts */
   fontWait: 1,
-  /** wordmark, count and label fade out */
-  fadeOut: { at: 2.5, duration: 0.3, ease: EASE.soft },
+  /** then: a beat at 100 before the fade */
+  hold: 0.1,
+  /** wordmark, count and label fade out (times from here on: after the hold) */
+  fadeOut: { at: 0, duration: 0.3, ease: EASE.soft },
   /** moon → window, markLoaderDone(), then the hole grows to the screen */
-  open: { at: 2.55, duration: 0.95, ease: EASE_KINETIC_GSAP },
+  open: { at: 0.05, duration: 0.95, ease: EASE_KINETIC_GSAP },
   /** the wine ring on the hole's edge fades out */
-  ring: { at: 3.1, duration: 0.4 },
+  ring: { at: 0.6, duration: 0.4 },
   /** safety net once the loader has started: finish no matter what */
   safetyMs: 6000,
 } as const;

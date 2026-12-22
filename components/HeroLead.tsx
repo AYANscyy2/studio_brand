@@ -9,6 +9,7 @@ import { Button } from "@/components/Button";
 import { InstagramIcon } from "@/components/InstagramIcon";
 import { Honeypot } from "@/components/form/FormParts";
 import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
+import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
 import { FORM_ENDPOINT } from "@/components/form/useFormSubmit";
 import { creatorLead, handleErrors, heroLead, type LeadCopy } from "@/content/site";
 import {
@@ -83,46 +84,21 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
     if (formRef.current) formRef.current.noValidate = true;
   }, []);
 
-  // While the box is showing, the floating WhatsApp button (phones) steps aside:
-  // it would cover the box's button. WhatsAppButton reads <html data-hero-lead>.
-  // "Showing" = on screen and not covered: <ScrollFog> holds the hero in place
-  // while the next section slides over it, so being in the viewport isn't enough.
+  // While the box is on screen, the floating WhatsApp button (phones only)
+  // steps aside: it would cover the box's button. On phones <ScrollFog> doesn't
+  // hold the hero, so on screen means showing. The flag goes on the button
+  // itself (WhatsAppButton), not on <html>, so it never restyles the page.
   useEffect(() => {
     const form = formRef.current;
-    const hero = form?.closest("section");
-    if (!form || !hero) return;
-    const root = document.documentElement;
-    let frame = 0;
-
-    const update = () => {
-      frame = 0;
-      const box = form.getBoundingClientRect();
-      let showing = box.bottom > 0 && box.top < window.innerHeight;
-      if (showing) {
-        const y = Math.min(Math.max(box.top + box.height / 2, 0), window.innerHeight - 1);
-        const hit = document.elementFromPoint(box.left + box.width / 2, y);
-        // Covered by something later in the page (the sections sliding over the hero).
-        const covered =
-          !!hit &&
-          !hero.contains(hit) &&
-          !!(hero.compareDocumentPosition(hit) & Node.DOCUMENT_POSITION_FOLLOWING);
-        showing = !covered;
-      }
-      if (showing) root.dataset.heroLead = "visible";
-      else delete root.dataset.heroLead;
-    };
-    const schedule = () => {
-      frame ||= requestAnimationFrame(update);
-    };
-
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    if (!form) return;
+    const button = () => document.querySelector<HTMLElement>(WHATSAPP_FLOAT);
+    const observer = new IntersectionObserver((entries) => {
+      button()?.toggleAttribute("data-hero-lead", entries[entries.length - 1].isIntersecting);
+    });
+    observer.observe(form);
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      delete root.dataset.heroLead;
+      observer.disconnect();
+      button()?.removeAttribute("data-hero-lead");
     };
   }, []);
 

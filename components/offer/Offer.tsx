@@ -6,17 +6,38 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
-import { OFFER_PRESET } from "@/components/motion";
+import { OFFER_PRESET, whenLoaderGone } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { LOADER_ATTR } from "@/components/motion/loader-events";
+import { MOBILE_MAX_WIDTH } from "@/components/motion/presets";
 import { offer } from "@/content/site";
 import { markSeen, type ShownBy } from "@/lib/offer";
 import type { OfferCloseReason } from "./OfferDialog";
 import { useOfferStatus } from "./useOffer";
 
-// Its code (and so its video) loads only when it's about to open.
-const OfferDialog = dynamic(() => import("./OfferDialog"), { ssr: false });
+// Not in the page's own bundle: its code is fetched once the page is idle
+// (warmUp), so opening it doesn't stall; its video loads only when it opens.
+const loadDialog = () => import("./OfferDialog");
+const OfferDialog = dynamic(loadDialog, { ssr: false });
+
+/** Phones: at the prices the pill comes in instead of the popup (a sheet over the page mid-scroll stops the scroll). */
+const PHONE_QUERY = `(max-width: ${MOBILE_MAX_WIDTH}px)`;
+
+/** Fetch the dialog's code once the loader has gone and the browser is idle. Returns the cleanup. */
+function warmUp(): () => void {
+  let idle = 0;
+  const hasIdle = typeof window.requestIdleCallback === "function";
+  const stop = whenLoaderGone(() => {
+    const load = () => void loadDialog().catch(() => {});
+    idle = hasIdle ? window.requestIdleCallback(load, { timeout: 4000 }) : window.setTimeout(load, 2000);
+  });
+  return () => {
+    stop();
+    if (hasIdle) window.cancelIdleCallback(idle);
+    else window.clearTimeout(idle);
+  };
+}
 
 /** The packages sections (/pricing, home, /creators): the popup opens by itself only here. */
 const ZONE = "[data-offer-zone]";
@@ -86,8 +107,10 @@ function armZones(fire: () => void): () => void {
  * Only with JS. For a visitor with no saved offer it opens by itself once
  * (then the 30-day seen flag), offer.delayMs after a packages section
  * ([data-offer-zone]) comes into view, and never while the loader is up or
- * the mobile menu is open. Closed without claiming, a wine pill reopens it
- * on any page until they claim or the 30 days pass. Claimed: no popup, no
+ * the mobile menu is open. On phones the pill comes in there instead (a
+ * sheet over the page mid-scroll stops the scroll), and it counts as seen.
+ * Closed without claiming, a wine pill reopens it on any page until they
+ * claim or the 30 days pass. Claimed: no popup, no
  * pill; the package prices show the 10% off (OfferSwap, OfferLine).
  */
 export function Offer() {
@@ -99,6 +122,8 @@ export function Offer() {
   const [loaderGone, setLoaderGone] = useState(false);
   /** A form is on screen on this page (keyed by page, so a new page starts uncovered). */
   const [coveredOn, setCoveredOn] = useState<string | null>(null);
+  /** A phone reached the prices: the pill, even if storage is blocked and "seen" can't be saved. */
+  const [phonePill, setPhonePill] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | "pill" | null>(null);
   const afterClose = useRef<OfferCloseReason>(undefined);
@@ -112,7 +137,14 @@ export function Offer() {
 
   useEffect(() => whenFree(false, () => setLoaderGone(true)), []);
 
-  // Opens by itself at a packages section: only for a new visitor, once the page is free.
+  // It may open on this visit (by itself or from the pill): have its code ready.
+  const mayOpen = status === "new" || status === "seen";
+  useEffect(() => {
+    if (mayOpen) return warmUp();
+  }, [mayOpen]);
+
+  // Opens by itself at a packages section (on a phone: the pill comes in):
+  // only for a new visitor, once the page is free.
   useEffect(() => {
     if (status !== "new" || shownThisVisit) return;
     let disarm = () => {};
@@ -122,6 +154,12 @@ export function Offer() {
       if (fired) return;
       fired = true;
       disarm();
+      if (window.matchMedia(PHONE_QUERY).matches) {
+        shownThisVisit = true;
+        markSeen();
+        setPhonePill(true);
+        return;
+      }
       // Fired with the mobile menu open: wait until it closes.
       waitForMenu = whenFree(true, () => {
         if (!shownThisVisit) open("auto");
@@ -154,7 +192,7 @@ export function Offer() {
   }, [pathname]);
 
   const covered = coveredOn === pathname;
-  const showPill = status === "seen" && openBy === null && loaderGone && !covered;
+  const showPill = (status === "seen" || (phonePill && status === "new")) && openBy === null && loaderGone && !covered;
 
   useGSAP(
     () => {

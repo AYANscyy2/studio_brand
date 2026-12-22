@@ -18,7 +18,7 @@ import { Button } from "@/components/Button";
 import { FormError, Honeypot } from "@/components/form/FormParts";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Input } from "@/components/Input";
-import { LoopVideo, OFFER_PRESET, useMediaQuery } from "@/components/motion";
+import { LoopVideo, OFFER_PRESET, useMediaQuery, usePointerFine } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { clients, offer } from "@/content/site";
@@ -72,10 +72,12 @@ export default function OfferDialog({ shownBy, onClose }: OfferDialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const handleRef = useRef<HTMLInputElement>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
   const expiresRef = useRef<HTMLInputElement>(null);
   const closing = useRef(false);
 
   const phone = useMediaQuery(PHONE_QUERY);
+  const finePointer = usePointerFine();
   const lenis = useLenis();
   const pathname = usePathname();
   const titleId = useId();
@@ -186,12 +188,15 @@ export default function OfferDialog({ shownBy, onClose }: OfferDialogProps) {
     return () => lenis?.start();
   }, [lenis]);
 
-  // Focus: the handle field, then the "applied" heading.
+  // Focus: the handle field, then the "applied" heading. On a touch screen
+  // the title instead: focusing the field would pop the keyboard up over the
+  // offer before they've read it.
   useEffect(() => {
-    (claimed ? doneRef.current : handleRef.current)?.focus({
+    const first = finePointer ? handleRef.current : titleRef.current;
+    (claimed ? doneRef.current : first)?.focus({
       preventScroll: true,
     });
-  }, [claimed, phone]);
+  }, [claimed, phone, finePointer]);
 
   // The lead reached the Sheet: keep the offer (every package price drops at once).
   useEffect(() => {
@@ -374,7 +379,7 @@ export default function OfferDialog({ shownBy, onClose }: OfferDialogProps) {
 
   const intro = (short: boolean) => (
     <>
-      <Title id={titleId} parts={popup.title} phone={phone} />
+      <Title id={titleId} parts={popup.title} headingRef={titleRef} phone={phone} />
       <p
         className={cn(
           "text-ink/75",

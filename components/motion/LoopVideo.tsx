@@ -3,7 +3,7 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { LoopVideoSet } from "@/content/videos";
-import { onLoaderDone } from "./loader-events";
+import { whenLoaderGone } from "./loader-events";
 import { cn } from "@/lib/utils";
 import { stepAttr, type SequenceStep } from "./sequence-context";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
@@ -24,7 +24,11 @@ export type LoopVideoProps = {
   controlClassName?: string;
   /** Hero: load the poster straight away instead of lazily. */
   priority?: boolean;
-  /** Hero: wait for the first-visit loader to open before loading and playing. */
+  /**
+   * Hero: load and play only once the first-visit loader has gone, the page
+   * has loaded and the browser is idle, so the video doesn't compete with the
+   * page's own code (on phones, mobile data) or make the opening stutter.
+   */
   afterLoader?: boolean;
   /**
    * Something else covers the video for now (the offer popup's store sketch):
@@ -39,6 +43,9 @@ export type LoopVideoProps = {
 };
 
 const noop = () => () => {};
+
+/** afterLoader: start at the latest this long after the page has loaded, idle or not. */
+const IDLE_TIMEOUT_MS = 1500;
 
 /** true when the visitor has data saver on (Chrome/Android only). */
 function saveDataOn(): boolean {
@@ -81,7 +88,25 @@ export function LoopVideo({
 
   const [ready, setReady] = useState(!afterLoader);
   useEffect(() => {
-    if (afterLoader) return onLoaderDone(() => setReady(true));
+    if (!afterLoader) return;
+    const hasIdle = typeof window.requestIdleCallback === "function";
+    let idle = 0;
+    const start = () => {
+      idle = hasIdle
+        ? window.requestIdleCallback(() => setReady(true), { timeout: IDLE_TIMEOUT_MS })
+        : window.setTimeout(() => setReady(true), 200);
+    };
+    const afterLoad = () => {
+      if (document.readyState === "complete") start();
+      else window.addEventListener("load", start, { once: true });
+    };
+    const stopWaiting = whenLoaderGone(afterLoad);
+    return () => {
+      stopWaiting();
+      window.removeEventListener("load", start);
+      if (hasIdle) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
   }, [afterLoader]);
 
   const active = (!afterLoader || ready) && near && !reducedMotion && !saveData && !paused;

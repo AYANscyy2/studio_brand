@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* The loader's count (Loader.tsx): an integer the browser can animate. */
+@property --d2a-loader-n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+
 @theme {
   /* Fonts (loaded in app/layout.tsx via next/font) */
   --font-serif: var(--font-fraunces);  /* logo + one italic accent word per page */
@@ -234,6 +241,70 @@ html[data-loader="pending"] .d2a-loader {
 @keyframes d2a-loader-failsafe {
   to {
     visibility: hidden;
+  }
+}
+
+/* The intro (Loader.tsx sets each part's animation from LOADER_PRESET). Only
+   transforms and opacity, which the browser animates off the main thread, so
+   they stay smooth while the page's code loads, plus the count, a CSS counter
+   on a registered integer. Phones play it at --l-phone-scale. */
+.d2a-loader {
+  --l-scale: 1;
+}
+@media (max-width: 767px) {
+  .d2a-loader {
+    --l-scale: var(--l-phone-scale, 1);
+  }
+}
+
+.d2a-loader-count {
+  counter-reset: d2a-loader-n var(--d2a-loader-n);
+}
+.d2a-loader-count::after {
+  content: counter(d2a-loader-n, decimal-leading-zero);
+}
+
+@keyframes d2a-loader-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--l-rise, 10px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes d2a-loader-count {
+  from {
+    --d2a-loader-n: 0;
+  }
+  to {
+    --d2a-loader-n: 100;
+  }
+}
+/* The ink disc slides left as the moon waxes. */
+@keyframes d2a-loader-wax {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes d2a-loader-stage-in {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes d2a-loader-stage-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(-100%);
   }
 }
 

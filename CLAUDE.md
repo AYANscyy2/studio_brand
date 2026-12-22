@@ -77,12 +77,21 @@ and framer-motion where it's already used.
   keyed on loader attributes.
 - `prefers-reduced-motion: reduce` → no loader, no cursor, no smooth scroll,
   text appears without the reveal, videos show their poster only.
-- Custom cursor only on `(pointer: fine)`; touch devices keep the normal one.
+- Custom cursor and Lenis only on `(pointer: fine)`; touch devices keep the
+  normal cursor and native scrolling.
 - Loader: short, first page of a session only (sessionStorage), never an
   overlay that blocks the page, and the navbar is visible from the first frame.
-  Anything that waits for it uses `onLoaderDone()` (`loader-events.ts`).
+  Anything that waits for it uses `onLoaderDone()` (`loader-events.ts`); heavy
+  work (starting a video, re-measuring the page) uses `whenLoaderGone()`, so
+  the opening stays smooth. Its intro is CSS (transforms and opacity only), so
+  it plays from the first frame while the page's code loads.
 - Sticky layouts use CSS `position: sticky`, not GSAP pinning. On mobile, keep
-  the reveals but make them shorter and cheaper (fewer split lines, no pinning).
+  the reveals but make them shorter and cheaper (fewer split lines, no pinning;
+  heroes scroll normally on phones).
+- Never tween transforms on an element hidden with `display: none` (e.g. the
+  unused one of two layouts that are both in the HTML): GSAP moves it into
+  `<html>` to measure it, which restyles the whole page each time. Animate only
+  the elements on show (`el.getClientRects().length > 0`).
 
 ## Videos
 

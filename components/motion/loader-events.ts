@@ -14,7 +14,7 @@
 export const LOADER_ATTR = "data-loader";
 export const LOADER_SEEN_KEY = "d2a-loader-seen";
 const doneEvent = "d2a:loader-done";
-/** If JS arrives later than this, skip the loader: the visitor has waited enough. */
+/** If the head script itself runs later than this (a slow page), no loader: the visitor has waited enough. */
 export const LOADER_LATE_START_MS = 4000;
 /** If the bundle never starts the loader, the head script gives up after this. */
 export const LOADER_FAILSAFE_MS = 6000;
@@ -45,6 +45,26 @@ export function onLoaderDone(callback: () => void) {
   }
   window.addEventListener(doneEvent, callback, { once: true });
   return () => window.removeEventListener(doneEvent, callback);
+}
+
+/**
+ * Run cb once the loader is completely gone, opening included (at once if
+ * there's none), for heavier work that would make the opening stutter:
+ * starting a video, re-measuring the page. Returns an unsubscribe function.
+ */
+export function whenLoaderGone(callback: () => void) {
+  const root = document.documentElement;
+  if (!root.hasAttribute(LOADER_ATTR)) {
+    callback();
+    return () => {};
+  }
+  const observer = new MutationObserver(() => {
+    if (root.hasAttribute(LOADER_ATTR)) return;
+    observer.disconnect();
+    callback();
+  });
+  observer.observe(root, { attributes: true, attributeFilter: [LOADER_ATTR] });
+  return () => observer.disconnect();
 }
 
 /**
