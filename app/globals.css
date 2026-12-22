@@ -43,6 +43,15 @@
     --banner-offset: var(--spacing-banner);
   }
 
+  /* The space the navbar takes at the top of the page. Over an ink hero
+     (<ScrollFog data-ink-hero>) it takes none: the hero runs behind it. */
+  :root {
+    --nav-offset: var(--spacing-nav);
+  }
+  :root:has([data-ink-hero]) {
+    --nav-offset: 0px;
+  }
+
   /* Set by the mobile menu while it's open (Lenis or not). */
   html.menu-open,
   html.offer-open {
@@ -103,7 +112,76 @@
 /* Heroes and the 404 fill exactly the first screen at page top: the screen
    minus the navbar and, where it shows, the announcement bar. */
 @utility min-h-first-screen {
-  min-height: calc(100svh - var(--spacing-nav) - var(--banner-offset));
+  min-height: calc(100svh - var(--nav-offset) - var(--banner-offset));
+}
+
+/* Navbar looks (components/layout/Navbar.tsx). The navbar sets data-look:
+   "top" (scrollY <= 8), "hero" (scrolled, the section after the hero hasn't
+   reached it yet) or "page" (over the sections after the hero). Before
+   JavaScript runs there's no data-look, which reads as "top".
+   - Ivory bar (default, and "page" on every page): ink text, the wine button.
+   - Over an ink hero ("top" and "hero"): see-through at the top, ink at 94%
+     once scrolled, a faint ivory line, ivory text, an outline button.
+   Unlayered, so these beat the utilities. */
+[data-nav] {
+  --nav-bg: var(--color-ivory);
+  --nav-line: transparent;
+  --nav-fg: var(--color-ink);
+  --nav-link: color-mix(in srgb, var(--color-ink) 75%, transparent);
+  --nav-active: var(--color-wine);
+  --nav-ring: var(--color-ink);
+  --nav-btn-bg: var(--color-wine);
+  --nav-btn-bg-hover: var(--color-wine-dark);
+  --nav-btn-border: var(--color-wine);
+  --nav-btn-border-hover: var(--color-wine-dark);
+  --nav-btn-fg: var(--color-ivory);
+  --nav-btn-fg-hover: var(--color-ivory);
+  --nav-logo-ink: 1;
+  --nav-logo-ivory: 0;
+}
+[data-nav][data-look="hero"],
+[data-nav][data-look="page"] {
+  --nav-line: color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+:root:has([data-ink-hero]) [data-nav]:not([data-look="page"]) {
+  --nav-bg: transparent;
+  --nav-line: color-mix(in srgb, var(--color-ivory) 16%, transparent);
+  --nav-fg: var(--color-ivory);
+  --nav-link: color-mix(in srgb, var(--color-ivory) 80%, transparent);
+  --nav-active: var(--color-wine-light);
+  --nav-ring: var(--color-ivory);
+  --nav-btn-bg: transparent;
+  --nav-btn-bg-hover: var(--color-ivory);
+  --nav-btn-border: color-mix(in srgb, var(--color-ivory) 50%, transparent);
+  --nav-btn-border-hover: var(--color-ivory);
+  --nav-btn-fg: var(--color-ivory);
+  --nav-btn-fg-hover: var(--color-ink);
+  --nav-logo-ink: 0;
+  --nav-logo-ivory: 1;
+}
+:root:has([data-ink-hero]) [data-nav][data-look="hero"] {
+  --nav-bg: color-mix(in srgb, var(--color-ink) 94%, transparent);
+}
+
+/* Over an ink hero the header takes no space: the hero starts under it. */
+:root:has([data-ink-hero]) [data-nav] {
+  margin-bottom: calc(-1 * var(--spacing-nav));
+}
+
+/* Hidden (scrolled away): look changes land at once, so a bar that slides
+   back in never fades through the wrong colours. */
+[data-nav][data-hidden="gone"],
+[data-nav][data-hidden="gone"] * {
+  transition-duration: 0s !important;
+}
+
+/* Without JavaScript nothing switches the looks, so over an ink hero the
+   header stays in the page flow and scrolls away with the hero instead of
+   sitting see-through over ivory. */
+@media (scripting: none) {
+  :root:has([data-ink-hero]) [data-nav] {
+    position: relative;
+  }
 }
 
 /* Keep the scrim aligned with the headline as the video plays and the text wraps. */

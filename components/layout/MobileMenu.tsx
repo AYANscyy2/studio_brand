@@ -18,6 +18,8 @@ type MobileMenuProps = {
   id: string;
   conceptHref: string;
   isOpen: boolean;
+  /** px from the top of the screen to the navbar, so the top row opens right over it. */
+  topOffset?: number;
   onClose: () => void;
   /** The hamburger, which gets focus back when the menu closes. */
   returnFocusRef: RefObject<HTMLButtonElement | null>;
@@ -32,7 +34,7 @@ const DESKTOP_QUERY = "(min-width: 64rem)";
  * the CTA and contact row. Modal: focus is trapped, Escape closes, focus goes
  * back to the hamburger.
  */
-export function MobileMenu({ id, conceptHref, isOpen, onClose, returnFocusRef }: MobileMenuProps) {
+export function MobileMenu({ id, conceptHref, isOpen, topOffset = 0, onClose, returnFocusRef }: MobileMenuProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -191,7 +193,11 @@ export function MobileMenu({ id, conceptHref, isOpen, onClose, returnFocusRef }:
         data-lenis-prevent
         className="flex h-full flex-col overflow-y-auto overscroll-contain bg-ink text-ivory"
       >
-        <Container className="flex h-nav shrink-0 items-center justify-between gap-6">
+        {/* Lines up with the navbar's row, so the logo and icon don't move. */}
+        <Container
+          className="flex h-nav shrink-0 items-center justify-between gap-6"
+          style={topOffset ? { marginTop: topOffset } : undefined}
+        >
           <Link
             href="/"
             onClick={onClose}

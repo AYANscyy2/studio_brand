@@ -1070,6 +1070,60 @@ Sheet.
 
 ---
 
+## Phase — Clear header ← NEXT (built 2026-12-22; one check open: "store." at 1024)
+
+Chosen by Ayan 22 Dec 2026 (canvas "d2a Studio header and hero directions",
+page "1 · Clear header, final"; replaces the notch idea). The solid ivory
+navbar sat on a dark hero, so the first screen looked cut in two. Now the
+navbar is see-through over ink heroes, the hero runs behind it to the top of
+the screen, and it turns ivory over the ivory sections. Hero layout and copy
+stay as they are.
+
+### Build
+
+- [x] Hero behind the navbar (home and every `PageHero` page): `data-ink-hero`
+  on `ScrollFog`'s root; `:root:has(...)` (as `--banner-offset`) gives the
+  header a `-var(--spacing-nav)` bottom margin, the hero
+  `100svh - var(--banner-offset)`, its content `--spacing-nav` more top
+  padding, and the pause button the same shift down. Pages without an ink
+  hero (404) keep the ivory bar. Pin, spacer and fog still line up.
+- [x] Navbar, three looks: top of page (scrollY ≤ 8) none + `ivory/16` line,
+  ivory logo/links/icon, outline button (`ivory/50`); scrolled over the hero
+  `ink` 94%, same line, ivory, outline; over the sections after the hero
+  ivory + `ink/10` line, ink, wine button. "Over the hero" = the next section
+  hasn't reached the navbar (from its position, not a fixed scroll number).
+  ~0.4 s cross-fade; stacked ivory/ink wordmarks, one announced. Hide/show,
+  drop-in and `focusin` unchanged. Current link `wine-light` over ink, `wine`
+  over ivory; focus rings ivory over ink, ink over ivory.
+- [x] JS off: see-through at the top from CSS alone, and the header goes back
+  to normal flow (not sticky) on these pages.
+- [x] Home headline from `lg`: `min(6.7vw, 11.2svh)`, 7rem cap, so "store."
+  stops short of the Spark shape. Phone and tablet sizes stay.
+- [x] Mobile menu: no redesign; logo and icon don't move on open/close
+  (also below the strip: the menu's top row now opens at the navbar's top).
+- [x] CLAUDE.md, Brand → Layout: the navbar's two looks.
+
+### Checks
+
+- [x] Home, /pricing, /creators at 390×844, 768×1024, 1366×650, 1440×900,
+  1920×1080. Home at 390 and 1440: top, scrolled up over the hero, scrolled
+  up over ivory.
+- [x] No ivory flash as the navbar hides on scroll down.
+- [x] Phones: the pause button never shows through behind the menu icon.
+- [ ] "store." clear of the Spark shape at 1024, 1366, 1440, 1920. Clear from
+  1280 up (1280×800, 1366×650/768, 1440×900, 1536×864, 1920×1080). At 1024
+  (×600 to ×768) it still runs into the shape: the video's crop puts the shape
+  further left there, and the hero is still one column. Waiting on Ayan (see
+  Needs from Ayan).
+- [x] /pricing: announcement strip and clear navbar together, no gap.
+- [x] First visit: the loader opens onto the new header, no ivory flash.
+- [x] Navbar text 4.5:1 in all three looks.
+- [x] Reduced motion (all three looks) and JavaScript off.
+- [x] CLS 0 on every hero page. `npm run lint && npm run build` pass. (The
+  404 shows 0.03 from the web fonts swapping in; not from this change.)
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - Final loader, chosen 15 Dec: "1D Moon phase count". The d2a wordmark sits above a moon; a 0 → 100 count waxes the moon from new to full while labels walk through d2a's process (FREE CONCEPT → DESIGN → BUILD → GO LIVE). Then the full moon turns into a window and opens onto the page.
@@ -1152,6 +1206,11 @@ Sheet.
 
 ## Needs from Ayan
 
+- [ ] **Home headline at 1024 wide** (2026-12-22, Clear header). With
+      `min(6.7vw, 11.2svh)` "store." is clear of the Spark shape from 1280 up,
+      but at 1024 (iPad landscape, small laptops) it still runs into it. Pick
+      one: (a) smaller from lg until xl (about 5.4vw), (b) nudge the video
+      right between lg and xl, or (c) leave 1024 as it is.
 - [ ] **Redeploy the Apps Script for the offer rework, before deploying
       the site** (2026-12-19). The new popup sends no code, so an older
       script refuses it and visitors see the error with WhatsApp and email.
@@ -1467,6 +1526,15 @@ Sheet.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-22 · Clear header: the navbar is see-through over ink heroes, the hero runs behind it to the top of
+  the screen (`data-ink-hero` on `ScrollFog`, `--nav-offset`, header margin), and it turns ivory over the ivory
+  sections. Three looks set by `data-look` on the header from the next section's position; colours are CSS
+  variables in `globals.css` ("Navbar looks"), so the first paint and JS-off are right. Stacked ivory/ink
+  wordmarks, `Button variant="nav"`, the line is an inset shadow (the header is exactly `--spacing-nav`),
+  looks change instantly while the bar is hidden. Without JS the header is in the page flow on ink-hero pages.
+  Home headline from lg `min(6.7vw, 11.2svh, 7rem)`. Mobile menu top row opens at the navbar's top. Lint + build
+  pass. Checked home, /pricing, /creators at 390, 768, 1366×650, 1440, 1920 (all three looks), contrast in each
+  look, menu positions, loader, reduced motion, JS off, CLS. Open: "store." still touches the Spark at 1024.
 - 2026-12-22 · Footer: same palette as the final CTA. Two decorative wine radial glows (`from-wine/30` top-right,
   carrying on from the CTA's receipt-video glow; `from-wine/10` bottom-left) behind the ink footer, CSS only, so
   it shows without JS and under reduced motion. Lint + build pass; home footer checked at 390 and 1440 (reduced motion).

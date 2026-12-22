@@ -30,7 +30,8 @@ export function Hero() {
         aria-labelledby="hero-title"
         className="relative isolate flex min-h-first-screen overflow-hidden bg-ink text-ivory"
       >
-        <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
+        {/* Runs behind the see-through navbar: its height on top of the padding. */}
+        <Container className="relative z-10 flex pt-[calc(var(--spacing-nav)+2.5rem)] pb-12 md:pt-[calc(var(--spacing-nav)+3.5rem)] md:pb-16">
           <div className="flex flex-1 flex-col justify-between gap-16">
             <Reveal
               as="span"
@@ -48,9 +49,10 @@ export function Hero() {
                 {...HERO_PRESET.heading}
                 // Sized so "turned into a store." stays on one line: 9.4vw on phones (at
                 // 10.5vw "store." took a third line below ~410px, pushing the handle box
-                // off short screens), 10.5vw on tablets, 9vw from lg, where the side
-                // padding grows. home-hero-title: the mobile scrim behind it (globals.css).
-                className="home-hero-title text-[clamp(2rem,9.4vw,7rem)] leading-[1] font-semibold tracking-[-0.04em] md:text-[clamp(2.5rem,10.5vw,7rem)] lg:text-[clamp(2.5rem,9vw,7rem)]"
+                // off short screens), 10.5vw on tablets. From lg, width and height both
+                // count (7rem cap), so "store." stops short of the Spark shape on the
+                // right. home-hero-title: the mobile scrim behind it (globals.css).
+                className="home-hero-title text-[clamp(2rem,9.4vw,7rem)] leading-[1] font-semibold tracking-[-0.04em] md:text-[clamp(2.5rem,10.5vw,7rem)] lg:text-[min(6.7vw,11.2svh,7rem)]"
               >
                 Your Instagram, <br className="hidden md:block" />
                 turned into a{" "}
@@ -118,7 +120,7 @@ export function Hero() {
           // the video's captions up, clear of the handle box (e.g. 1366×768).
           objectClassName="object-right-bottom portrait:object-top"
           overlayClassName="bg-linear-to-r from-ink/85 via-ink/35 via-45% to-transparent to-70% portrait:bg-linear-to-t portrait:from-ink portrait:from-35% portrait:via-ink/60 portrait:via-55% portrait:to-transparent portrait:to-80%"
-          controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
+          controlClassName="top-[calc(var(--spacing-nav)+1.75rem)] right-6 md:top-[calc(var(--spacing-nav)+2.5rem)] md:right-10 lg:right-20"
         />
       </RevealSequence>
     </ScrollFog>

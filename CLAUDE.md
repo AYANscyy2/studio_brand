@@ -129,6 +129,9 @@ client names or offer terms (put those in HTML over or beside it).
 - Layout: ivory pages with ink sections for hero, final CTA and footer.
   Full-screen heroes only on landing pages (home, /creators); every other page
   uses the compact `PageHero` so its real content shows in the first screen.
+  Over an ink hero the navbar is see-through with the ivory logo and an
+  outline button; over ivory sections it's an ivory bar with the ink logo and
+  the wine button.
 - Wine on ivory passes contrast. Wine on ink does not for body text: on dark
   sections, use wine only for large text, shapes or buttons with ivory text, or
   use the lighter `wine-light` tint that passes 4.5:1.

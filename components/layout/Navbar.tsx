@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Logo } from "@/components/Logo";
@@ -16,6 +16,9 @@ import { MobileMenu } from "./MobileMenu";
 
 const MENU_ID = "mobile-menu";
 
+/** scrollY at or under which the navbar has its "top" look. */
+const TOP_Y = 8;
+
 export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -27,6 +30,12 @@ export function Navbar() {
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const isMenuOpen = menuOpenOn === pathname;
   const closeMenu = useCallback(() => setMenuOpenOn(null), []);
+  // Where the navbar sat when the menu opened (below the announcement strip
+  // on most pages), so the menu's top row opens right over it.
+  const [menuTop, setMenuTop] = useState(0);
+
+  // Sets data-look; the hide-on-scroll code below calls it when the bar is back.
+  const updateLook = useRef<() => void>(() => {});
 
   useGSAP(
     (_, contextSafe) => {
@@ -39,20 +48,32 @@ export function Navbar() {
       let hidden = false;
       let lastY = window.scrollY;
 
+      // data-hidden: "going" while it slides up (the look holds still), then
+      // "gone" (look changes land at once, see globals.css).
       const show = contextSafe(() => {
         if (!hidden) return;
         hidden = false;
+        delete el.dataset.hidden;
+        updateLook.current();
         gsap.to(el, { yPercent: 0, ...NAV_PRESET.show, overwrite: "auto" });
       });
       const hide = contextSafe(() => {
         if (hidden) return;
         hidden = true;
-        gsap.to(el, { yPercent: -100, ...NAV_PRESET.hide, overwrite: "auto" });
+        el.dataset.hidden = "going";
+        gsap.to(el, {
+          yPercent: -100,
+          ...NAV_PRESET.hide,
+          overwrite: "auto",
+          onComplete: () => {
+            el.dataset.hidden = "gone";
+            updateLook.current();
+          },
+        });
       });
 
       const onScroll = () => {
         const y = window.scrollY;
-        el.toggleAttribute("data-scrolled", y > 8);
         if (entered && !reduced) {
           const delta = y - lastY;
           if (delta > NAV_PRESET.hideAfter && y > el.offsetHeight) hide();
@@ -90,16 +111,81 @@ export function Navbar() {
     { scope: navRef },
   );
 
+  // The look (globals.css, "Navbar looks"): "top" at the top of the page,
+  // "hero" while still over the ink hero, "page" once the section after it has
+  // reached the navbar. <ScrollFog> holds the hero still while that section
+  // slides over it, so this reads the section's position, not the scroll.
+  // Per page: the navbar stays mounted across routes.
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    const hero = document.querySelector<HTMLElement>("[data-ink-hero]");
+    const next = hero?.nextElementSibling ?? null;
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      // Sliding away: keep the colours it leaves with.
+      if (el.dataset.hidden === "going") return;
+      let look: "top" | "hero" | "page" = "page";
+      if (window.scrollY <= TOP_Y) look = "top";
+      else if (hero && (!next || next.getBoundingClientRect().top > el.offsetHeight)) look = "hero";
+      if (el.dataset.look !== look) el.dataset.look = look;
+    };
+    const schedule = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+
+    updateLook.current = update;
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      updateLook.current = () => {};
+    };
+  }, [pathname]);
+
+  const toggleMenu = () => {
+    if (isMenuOpen) {
+      setMenuOpenOn(null);
+      return;
+    }
+    setMenuTop(Math.max(0, Math.round(navRef.current?.getBoundingClientRect().top ?? 0)));
+    setMenuOpenOn(pathname);
+  };
+
   return (
     <>
+      {/* Colours come from the look variables in globals.css ("Navbar looks"). */}
       <header
         ref={navRef}
-        className="sticky top-0 z-50 border-b border-transparent bg-ivory transition-[border-color] duration-500 data-scrolled:border-ink/10"
+        data-nav
+        // The line is an inset shadow, not a border, so the header is exactly
+        // --spacing-nav tall and the hero behind it starts at the very top.
+        className="sticky top-0 z-50 bg-(--nav-bg) shadow-[inset_0_-1px_0_var(--nav-line)] transition-[background-color,box-shadow] duration-400"
       >
         <Container as="nav" aria-label="Main" className="flex h-nav items-center justify-between gap-6">
-          <Link href="/" aria-label="d2a Studio, home" className="rounded-sm focus-visible:outline-2 focus-visible:outline-ink">
-            {/* Pull the logo's clear space into the gutter so the glyphs line up with the page edge. */}
-            <Logo preload className="-ml-[0.55em] text-[1.6rem]" />
+          <Link
+            href="/"
+            aria-label="d2a Studio, home"
+            // Pull the logo's clear space into the gutter so the glyphs line up with the page edge.
+            className="-ml-[0.55em] grid rounded-sm text-[1.6rem] focus-visible:outline-2 focus-visible:outline-(--nav-ring)"
+          >
+            {/* Both wordmarks, stacked; the look fades between them. */}
+            <Logo
+              tone="ivory"
+              preload
+              className="col-start-1 row-start-1 opacity-(--nav-logo-ivory) transition-opacity duration-400"
+            />
+            <Logo
+              tone="ink"
+              preload
+              decorative
+              className="col-start-1 row-start-1 opacity-(--nav-logo-ink) transition-opacity duration-400"
+            />
           </Link>
 
           <ul className="hidden items-center gap-10 lg:flex">
@@ -111,10 +197,10 @@ export function Navbar() {
                     href={link.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative py-2 text-sm font-semibold transition-colors duration-500 ease-kinetic",
+                      "relative py-2 text-sm font-semibold transition-colors duration-400 ease-kinetic",
                       "after:absolute after:bottom-0 after:left-1/2 after:h-px after:w-0 after:bg-current after:transition-all after:duration-500 after:ease-kinetic",
-                      "hover:after:left-0 hover:after:w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink",
-                      active ? "text-wine after:left-0 after:w-full" : "text-ink/75 hover:text-ink",
+                      "hover:after:left-0 hover:after:w-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--nav-ring)",
+                      active ? "text-(--nav-active) after:left-0 after:w-full" : "text-(--nav-link) hover:text-(--nav-fg)",
                     )}
                   >
                     {link.label}
@@ -125,17 +211,17 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-2">
-            <Button href={conceptHref} size="sm" className="hidden lg:inline-flex">
+            <Button href={conceptHref} variant="nav" size="sm" className="hidden lg:inline-flex">
               {nav.cta.label}
             </Button>
             <button
               ref={menuButtonRef}
               type="button"
-              onClick={() => setMenuOpenOn(isMenuOpen ? null : pathname)}
+              onClick={toggleMenu}
               aria-expanded={isMenuOpen}
               aria-controls={MENU_ID}
               aria-label="Open menu"
-              className="-mr-3 grid size-12 place-items-center rounded-full text-ink focus-visible:outline-2 focus-visible:outline-ink lg:hidden"
+              className="-mr-3 grid size-12 place-items-center rounded-full text-(--nav-fg) transition-colors duration-400 focus-visible:outline-2 focus-visible:outline-(--nav-ring) lg:hidden"
             >
               <MenuIcon open={false} />
             </button>
@@ -147,6 +233,7 @@ export function Navbar() {
         id={MENU_ID}
         conceptHref={conceptHref}
         isOpen={isMenuOpen}
+        topOffset={menuTop}
         onClose={closeMenu}
         returnFocusRef={menuButtonRef}
       />

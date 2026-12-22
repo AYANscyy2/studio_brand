@@ -8,6 +8,8 @@ type LogoProps = {
   tone?: "ink" | "ivory";
   /** Preload the file: only for a logo that shows on first paint (navbar). */
   preload?: boolean;
+  /** A second copy stacked on the real one (the navbar's cross-fade): not announced. */
+  decorative?: boolean;
   className?: string;
 };
 
@@ -27,14 +29,23 @@ const art = {
  * at least 96px wide. The padding is the clear space. Never place the symbol
  * next to it.
  */
-export function Logo({ variant = "horizontal", tone = "ink", preload = false, className }: LogoProps) {
+export function Logo({
+  variant = "horizontal",
+  tone = "ink",
+  preload = false,
+  decorative = false,
+  className,
+}: LogoProps) {
   const { width, height } = art[variant];
 
   return (
-    <span className={cn("inline-flex p-[0.55em] leading-none select-none", className)}>
+    <span
+      aria-hidden={decorative || undefined}
+      className={cn("inline-flex p-[0.55em] leading-none select-none", className)}
+    >
       <Image
         src={`/brand/d2a-wordmark-${variant}-${tone}.webp`}
-        alt="d2a Studio"
+        alt={decorative ? "" : "d2a Studio"}
         width={width}
         height={height}
         preload={preload}

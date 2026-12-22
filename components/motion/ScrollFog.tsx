@@ -74,8 +74,9 @@ export function ScrollFog({ children }: ScrollFogProps) {
         scrollTrigger: {
           trigger: root,
           // From the moment the hero sticks: the very top of the page (the
-          // wrapper sits under the navbar), or, for a hero taller than the
-          // screen, once its bottom edge has scrolled into view.
+          // wrapper starts at the top, behind the see-through navbar, or under
+          // the announcement strip), or, for a hero taller than the screen,
+          // once its bottom edge has scrolled into view.
           start: () =>
             `top ${root.offsetTop + Math.min(0, parseFloat(getComputedStyle(sticky).top) || 0)}px`,
           end: () => `+=${spacer.offsetHeight * p.end}`,
@@ -137,8 +138,11 @@ export function ScrollFog({ children }: ScrollFogProps) {
   );
 
   return (
+    // data-ink-hero: the navbar goes see-through over this and the hero runs
+    // behind it to the top of the screen (globals.css, "Navbar looks").
     <div
       ref={rootRef}
+      data-ink-hero
       className={pin ? "hero-stack" : undefined}
       style={pin ? { marginBottom: `calc(-1 * min(${height}px, 100svh))` } : undefined}
     >

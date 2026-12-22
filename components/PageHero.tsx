@@ -57,7 +57,8 @@ export function PageHero({
         aria-labelledby={id}
         className="relative isolate flex min-h-first-screen overflow-hidden bg-ink text-ivory"
       >
-        <Container className="relative z-10 flex pt-10 pb-12 md:pt-14 md:pb-16">
+        {/* Runs behind the see-through navbar: its height on top of the padding. */}
+        <Container className="relative z-10 flex pt-[calc(var(--spacing-nav)+2.5rem)] pb-12 md:pt-[calc(var(--spacing-nav)+3.5rem)] md:pb-16">
           <div className="flex flex-1 flex-col justify-between gap-16">
             <Reveal
               as="span"
@@ -146,7 +147,7 @@ export function PageHero({
             // art drops behind the heading; lift it (the gap is under solid ink).
             objectClassName="object-center portrait:object-top md:portrait:-translate-y-[14%]"
             overlayClassName="bg-linear-to-t from-ink from-20% via-ink/60 via-45% to-transparent to-70% portrait:from-35% portrait:via-55% portrait:to-80%"
-            controlClassName="top-7 right-6 md:top-10 md:right-10 lg:right-20"
+            controlClassName="top-[calc(var(--spacing-nav)+1.75rem)] right-6 md:top-[calc(var(--spacing-nav)+2.5rem)] md:right-10 lg:right-20"
           />
         )}
       </RevealSequence>

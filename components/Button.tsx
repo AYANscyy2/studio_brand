@@ -3,8 +3,12 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 type StyleProps = {
-  /** primary: the one wine button. secondary: outline. */
-  variant?: "primary" | "secondary";
+  /**
+   * primary: the one wine button. secondary: outline. nav: the navbar's,
+   * wine over ivory and outline over an ink hero (colours from the navbar's
+   * look variables in globals.css; tone doesn't apply).
+   */
+  variant?: "primary" | "secondary" | "nav";
   /** Colour of the text around it: ink on ivory pages, ivory on ink sections. */
   tone?: "ink" | "ivory";
   size?: "md" | "sm";
@@ -48,6 +52,11 @@ const variants = {
   },
 } as const;
 
+const navVariant =
+  "border border-(--nav-btn-border) bg-(--nav-btn-bg) text-(--nav-btn-fg) " +
+  "hover:border-(--nav-btn-border-hover) hover:bg-(--nav-btn-bg-hover) hover:text-(--nav-btn-fg-hover) " +
+  "focus-visible:outline-(--nav-ring) duration-400";
+
 /** Class string for anything that should look like a button. */
 export function buttonClasses({
   variant = "primary",
@@ -55,7 +64,7 @@ export function buttonClasses({
   size = "md",
   className,
 }: Omit<StyleProps, "children">) {
-  return cn(base, sizes[size], variants[variant][tone], className);
+  return cn(base, sizes[size], variant === "nav" ? navVariant : variants[variant][tone], className);
 }
 
 /**
