@@ -112,7 +112,13 @@ and framer-motion where it's already used.
 - Scroll reveals are set up only when they come within half a screen
   (`whenNear`, `near.ts`), never all at once on load. One that's already on
   screen (a refresh halfway down) is left as painted, never hidden and
-  replayed.
+  replayed. The same for anything else that plays: a start frame is set
+  while it's still off screen (the problem slider), and nothing shows for a
+  moment and then goes (the offer pill waits for its first checks).
+- Whatever depends on the scroll position must be right on the first frame
+  of a refresh: the navbar's look is `html[data-nav-look]`, set by a head
+  script (`nav-look.ts`) before the page's code runs, then kept up to date
+  by the navbar.
 - Split text is put back once its reveal has played. A font face loading makes
   every still-split heading re-split at once, so a component that brings a new
   face (the offer popup's italic) loads it ahead, when the page is idle.

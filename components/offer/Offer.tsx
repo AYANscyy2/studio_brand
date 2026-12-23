@@ -145,15 +145,19 @@ export function Offer() {
   const lenis = useLenis();
   const [openBy, setOpenBy] = useState<ShownBy | null>(null);
   const [loaderGone, setLoaderGone] = useState(false);
-  /** A form is on screen on this page (keyed by page, so a new page starts uncovered). */
-  const [coveredOn, setCoveredOn] = useState<string | null>(null);
+  /**
+   * Whether a form is on screen, and on which page (so a new page starts
+   * uncovered). Null until first checked: the pill waits for it, so a refresh
+   * over a form (the home hero's handle box) never flashes it in and out.
+   */
+  const [cover, setCover] = useState<{ on: string; covered: boolean } | null>(null);
   /** A phone reached the prices: the pill, even if storage is blocked and "seen" can't be saved. */
   const [phonePill, setPhonePill] = useState(false);
   const phone = useMediaQuery(PHONE_QUERY);
   /** A packages section is on screen on this page (phones show the pill only then). */
   const [zoneOn, setZoneOn] = useState<string | null>(null);
-  /** Some of the footer is on screen: the pill fades out (it would cover the footer's button and ©). */
-  const [atFooter, setAtFooter] = useState(false);
+  /** Some of the footer is on screen: the pill fades out (it would cover the footer's button and ©). Null until first checked. */
+  const [atFooter, setAtFooter] = useState<boolean | null>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | "pill" | null>(null);
   const afterClose = useRef<OfferCloseReason>(undefined);
@@ -208,14 +212,18 @@ export function Offer() {
   // No pill over a form.
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll(HIDE_PILL));
-    if (targets.length === 0) return;
+    if (targets.length === 0) {
+      // Nothing to cover: say so on the next frame, as an observer would.
+      const frame = requestAnimationFrame(() => setCover({ on: pathname, covered: false }));
+      return () => cancelAnimationFrame(frame);
+    }
     const visible = new Set<Element>();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) visible.add(entry.target);
         else visible.delete(entry.target);
       }
-      setCoveredOn(visible.size > 0 ? pathname : null);
+      setCover({ on: pathname, covered: visible.size > 0 });
     });
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
@@ -225,7 +233,10 @@ export function Offer() {
   // page change scrolls to the top, which reports it off screen again.
   useEffect(() => {
     const footer = document.querySelector(FOOTER_SCENE);
-    if (!footer) return;
+    if (!footer) {
+      const frame = requestAnimationFrame(() => setAtFooter(false));
+      return () => cancelAnimationFrame(frame);
+    }
     const observer = new IntersectionObserver(([entry]) => setAtFooter(entry.isIntersecting));
     observer.observe(footer);
     return () => observer.disconnect();
@@ -248,10 +259,17 @@ export function Offer() {
     return () => observer.disconnect();
   }, [phone, pathname]);
 
-  const covered = coveredOn === pathname;
+  const covered = cover?.on === pathname && cover.covered;
+  // Both checks have reported at least once (a frame after the page's code runs).
+  const checked = cover !== null && atFooter !== null;
   const atPrices = !phone || zoneOn === pathname;
   const showPill =
-    (status === "seen" || (phonePill && status === "new")) && openBy === null && loaderGone && !covered && atPrices;
+    (status === "seen" || (phonePill && status === "new")) &&
+    openBy === null &&
+    loaderGone &&
+    checked &&
+    !covered &&
+    atPrices;
 
   // One floating button at a time: the WhatsApp button (phones) steps aside for the pill.
   useEffect(() => {
@@ -318,7 +336,7 @@ export function Offer() {
         >
           {/* At the footer: faded out and inert (no clicks, not focusable), back on scrolling up. */}
           <div
-            inert={atFooter}
+            inert={atFooter === true}
             className={cn(
               "transition-[opacity,visibility] duration-500 ease-kinetic",
               atFooter && "invisible opacity-0",

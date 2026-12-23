@@ -14,11 +14,9 @@ import { nav } from "@/content/site";
 import { cn, isActivePath } from "@/lib/utils";
 import { MenuIcon } from "./MenuIcon";
 import { MobileMenu } from "./MobileMenu";
+import { navLook, setNavLook } from "./nav-look";
 
 const MENU_ID = "mobile-menu";
-
-/** scrollY at or under which the navbar has its "top" look. */
-const TOP_Y = 8;
 
 export function Navbar() {
   const navRef = useRef<HTMLElement>(null);
@@ -35,7 +33,7 @@ export function Navbar() {
   // on most pages), so the menu's top row opens right over it.
   const [menuTop, setMenuTop] = useState(0);
 
-  // Sets data-look; the hide-on-scroll code below calls it when the bar is back.
+  // Sets the look; the hide-on-scroll code below calls it when the bar is back.
   const updateLook = useRef<() => void>(() => {});
 
   useGSAP(
@@ -115,26 +113,20 @@ export function Navbar() {
     { scope: navRef },
   );
 
-  // The look (globals.css, "Navbar looks"): "top" at the top of the page,
-  // "hero" while still over the ink hero, "page" once the section after it has
-  // reached the navbar. <ScrollFog> holds the hero still while that section
-  // slides over it, so this reads the section's position, not the scroll.
-  // Per page: the navbar stays mounted across routes.
+  // The look (nav-look.ts; html[data-nav-look], which the head script has
+  // already set for the first frame). Per page: the navbar stays mounted
+  // across routes.
   useEffect(() => {
     const el = navRef.current;
     if (!el) return;
     const hero = document.querySelector<HTMLElement>("[data-ink-hero]");
-    const next = hero?.nextElementSibling ?? null;
     let frame = 0;
 
     const update = () => {
       frame = 0;
       // Sliding away: keep the colours it leaves with.
       if (el.dataset.hidden === "going") return;
-      let look: "top" | "hero" | "page" = "page";
-      if (window.scrollY <= TOP_Y) look = "top";
-      else if (hero && (!next || next.getBoundingClientRect().top > el.offsetHeight)) look = "hero";
-      if (el.dataset.look !== look) el.dataset.look = look;
+      setNavLook(navLook(el, hero));
     };
     const schedule = () => {
       frame ||= requestAnimationFrame(update);

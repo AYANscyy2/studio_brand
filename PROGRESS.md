@@ -1571,6 +1571,32 @@ should rise word by word with a smooth ease. Measured on the built site
 - [x] `npm run lint && npm run build` pass.
 - [ ] Real phone and laptop (Needs from Ayan).
 
+### Follow-up (2026-12-24): navbar, problem slider and pill on refresh
+
+Reported by Ayan on the dev server: after a refresh halfway down home, the
+navbar showed only the wine "2", the problem slider jumped, and in the hero
+the "10% off" pill showed for a moment and went.
+
+- [x] Navbar: before the page's code ran there was no look, which reads as
+  the see-through hero look (ivory text on ivory). The look is now
+  `html[data-nav-look]`, set by a head script on the first frame
+  (`components/layout/nav-look.ts`, shared rule `navLook`), at once (no
+  0.4 s colour fade); the navbar keeps it up to date as before.
+- [x] Problem slider: its first run hid the painted DMs and product the
+  moment it came on screen. Now its start frame is set while it's still
+  below the screen (600px ahead) and it plays once a third is on screen;
+  already on screen at load, the painted frame holds ~2 s (as a run does),
+  then the next niche plays.
+- [x] Offer pill: waits until the form and footer checks have reported once
+  (a frame), so it never shows over the hero's handle box and goes again.
+- [x] Checks: home, /pricing, /about, /contact, /creators at several scroll
+  positions at 390 and 1440: the look on the first frame matches the one
+  after the code runs. No hydration warnings (dev). Slider: on screen
+  already in its start frame, no visible-then-hidden DMs (desktop and
+  phone). Refresh in the hero: no pill; at the prices: the pill fades in
+  once and stays. The 56 checks from this phase still pass. Lint + build
+  pass.
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -1658,7 +1684,10 @@ should rise word by word with a smooth ease. Measured on the built site
 - [ ] **Refresh on a real phone and laptop** (2026-12-23): open any page,
       scroll halfway and refresh, then click between pages. Nothing should
       blink or freeze; the hero words rise one by one, and the headings on
-      screen stay put after a refresh. Tell me where anything still catches.
+      screen stay put after a refresh. The navbar should be the ivory bar
+      from the first frame, the problem slider should hold its picture
+      (then move on), and the "10% off" pill should never flash in the
+      hero. Tell me where anything still catches.
 - [x] **The PDF in `public/`** (2026-12-23): an untracked PDF sat in
       `public/`, which `npm run build` copies into the site. Removed (moved
       to the Trash) at Ayan's request; never committed.
@@ -2005,6 +2034,11 @@ should rise word by word with a smooth ease. Measured on the built site
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-24 · Refresh follow-up (Ayan, dev server): navbar showed only the "2" after a refresh halfway down,
+  the problem slider jumped, and the pill flashed in the hero. Navbar look moved to `html[data-nav-look]`, set by a
+  head script on the first frame, at once (`nav-look.ts`). Slider: start frame set off screen; already on screen,
+  the painted frame holds, then the next niche. Pill waits for its first form/footer checks. Checked at 390 and
+  1440 on dev and the build; the 56 checks pass. Lint + build pass.
 - 2026-12-23 · Smooth refresh and page changes. Root cause of the freezes: state inside CSS `:has()` (form pills,
   prefix and hero box rings) made every element insert restyle the whole page, and SplitText inserts hundreds at
   hydration. Now sibling / peer / focus-within selectors. Scroll reveals set up only near the screen (`whenNear`)

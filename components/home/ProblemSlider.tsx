@@ -27,6 +27,9 @@ import { cn } from "@/lib/utils";
 const examples = niches.map((niche) => ({ niche, ...problemExamples[niche] }));
 const noop = () => () => {};
 
+/** Seconds a run holds its finished frame before the next niche (after the last product line is in). */
+const HOLD = P.next - (P.product.at + 3 * P.product.stagger + P.product.duration);
+
 function valueText(pos: number) {
   if (pos === 50) return "Half feed, half store";
   if (pos >= 100) return "All feed";
@@ -57,7 +60,7 @@ export function ProblemSlider() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
   const posRef = useRef({ value: P.rest as number });
   // Autoplay is on until the visitor pauses or drags. `started`: the first
-  // run waits for the box to be on screen.
+  // run has been set up (near the screen); it plays once the box is on screen.
   const autoplayRef = useRef(true);
   const startedRef = useRef(false);
   const inViewRef = useRef(false);
@@ -170,6 +173,22 @@ export function ProblemSlider() {
     sync();
   });
 
+  // Already on screen when the page loads (a refresh halfway down): what's
+  // painted is the first niche's finished frame, so hold it as a run would,
+  // then go on to the next niche. Replaying the first one would blank it.
+  const hold = contextSafe(() => {
+    const tl = gsap.timeline({ paused: true });
+    tl.call(
+      () => {
+        if (autoplayRef.current) void select(1 % examples.length);
+      },
+      undefined,
+      HOLD,
+    );
+    tlRef.current = tl;
+    sync();
+  });
+
   // Reduced motion: the new niche appears at once, the line stays where it is.
   const showAtOnce = contextSafe((k: number) => {
     const root = rootRef.current;
@@ -254,7 +273,11 @@ export function ProblemSlider() {
     sync();
   }
 
-  // Load the other photos near the screen; start and pause with the box on screen.
+  // Near the screen: load the other photos and get the first run ready.
+  // Coming up from below, its start frame is set while it's still off
+  // screen (setting it in view blanked the painted frame); already on
+  // screen, the painted frame holds (hold). Runs play and pause with the box
+  // on screen (sync).
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
@@ -263,9 +286,14 @@ export function ProblemSlider() {
 
     const nearObserver = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        setNear(true);
+        const entry = entries.find((e) => e.isIntersecting);
+        if (!entry) return;
         nearObserver.disconnect();
+        setNear(true);
+        if (startedRef.current || !autoplayRef.current || prefersReducedMotion()) return;
+        startedRef.current = true;
+        if (entry.boundingClientRect.top < window.innerHeight) hold();
+        else void select(0);
       },
       { rootMargin: P.loadMargin },
     );
@@ -273,11 +301,6 @@ export function ProblemSlider() {
       (entries) => {
         entries.forEach((entry) => seen.set(entry.target, entry.intersectionRatio >= P.startShare - 0.01));
         inViewRef.current = [...seen.values()].some(Boolean);
-        if (inViewRef.current && !startedRef.current && autoplayRef.current && !prefersReducedMotion()) {
-          startedRef.current = true;
-          void select(0);
-          return;
-        }
         sync();
       },
       { threshold: [0, P.startShare - 0.01, P.startShare] },

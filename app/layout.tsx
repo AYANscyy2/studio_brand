@@ -7,6 +7,7 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { navLookHeadScript } from "@/components/layout/nav-look";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion/Loader";
 import { introHeadScript, loaderHeadScript } from "@/components/motion/loader-events";
@@ -74,7 +75,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      // The head scripts may add data-loader, data-intro and data-offer before React hydrates.
+      // The head scripts may add data-loader, data-intro, data-nav-look(-instant) and data-offer before React hydrates.
       suppressHydrationWarning
       className={`${fraunces.variable} ${frauncesUpright.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
@@ -82,6 +83,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
         {/* The hero waits hidden until its animation is ready (no blink on refresh). */}
         <script dangerouslySetInnerHTML={{ __html: introHeadScript }} />
+        {/* The navbar's look from the first frame (a refresh halfway down: the ivory bar). */}
+        <script dangerouslySetInnerHTML={{ __html: navLookHeadScript }} />
         {/* A saved first-visit offer: the 10%-off prices from the first frame. */}
         <script dangerouslySetInnerHTML={{ __html: offerHeadScript }} />
       </head>

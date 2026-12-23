@@ -148,10 +148,11 @@
   min-height: calc(100svh - var(--nav-offset) - var(--banner-offset));
 }
 
-/* Navbar looks (components/layout/Navbar.tsx). The navbar sets data-look:
+/* Navbar looks (components/layout/nav-look.ts). html[data-nav-look] is
    "top" (scrollY <= 8), "hero" (scrolled, the section after the hero hasn't
-   reached it yet) or "page" (over the sections after the hero). Before
-   JavaScript runs there's no data-look, which reads as "top".
+   reached it yet) or "page" (over the sections after the hero). A head
+   script sets it for the first frame, then the navbar keeps it up to date.
+   Without JavaScript there's none, which reads as "top".
    - Ivory bar (default, and "page" on every page): ink text, the wine button.
    - Over an ink hero ("top" and "hero"): see-through at the top, ink at 94%
      once scrolled, a faint ivory line, ivory text, an outline button.
@@ -172,11 +173,11 @@
   --nav-logo-ink: 1;
   --nav-logo-ivory: 0;
 }
-[data-nav][data-look="hero"],
-[data-nav][data-look="page"] {
+:root[data-nav-look="hero"] [data-nav],
+:root[data-nav-look="page"] [data-nav] {
   --nav-line: color-mix(in srgb, var(--color-ink) 10%, transparent);
 }
-:root:has([data-ink-hero]) [data-nav]:not([data-look="page"]) {
+:root:has([data-ink-hero]):not([data-nav-look="page"]) [data-nav] {
   --nav-bg: transparent;
   --nav-line: color-mix(in srgb, var(--color-ivory) 16%, transparent);
   --nav-fg: var(--color-ivory);
@@ -192,7 +193,7 @@
   --nav-logo-ink: 0;
   --nav-logo-ivory: 1;
 }
-:root:has([data-ink-hero]) [data-nav][data-look="hero"] {
+:root:has([data-ink-hero])[data-nav-look="hero"] [data-nav] {
   --nav-bg: color-mix(in srgb, var(--color-ink) 94%, transparent);
 }
 
@@ -202,9 +203,12 @@
 }
 
 /* Hidden (scrolled away): look changes land at once, so a bar that slides
-   back in never fades through the wrong colours. */
+   back in never fades through the wrong colours. The same for the looks the
+   head script sets before the page's code runs (nav-look.ts). */
 [data-nav][data-hidden="gone"],
-[data-nav][data-hidden="gone"] * {
+[data-nav][data-hidden="gone"] *,
+:root[data-nav-instant] [data-nav],
+:root[data-nav-instant] [data-nav] * {
   transition-duration: 0s !important;
 }
 
