@@ -330,18 +330,27 @@ export const PROBLEM_PRESET = {
 } as const;
 
 /**
- * Footer eclipse (components/layout/FooterScene.tsx). One timeline tied to
- * the scroll (0 = the sky's top reaches the bottom of the screen, 1 = the
- * sky's bottom does). The moon rises from this share of the sky's height
- * below its place, easing into it; phones (below lg) rise less. The call to
- * action stays invisible while it rises, then comes in piece by piece.
- * `scrub` is the catch-up in seconds, so it glides instead of following
- * each wheel step. The ring's slow drift is CSS (eclipse-drift in globals.css).
+ * Footer eclipse (components/layout/FooterScene.tsx).
+ * - Rise, tied to the scroll (0 = the sky's top reaches the bottom of the
+ *   screen, 1 = the sky's bottom does): the moon rises from this share of
+ *   the sky's height below its place; phones (below lg) rise less. `scrub`
+ *   is the catch-up in seconds, so it glides instead of following each
+ *   wheel step.
+ * - Text: invisible while the moon rises, then played (not scrubbed, which
+ *   looked choppy with a wheel) once the sky's `text.start` point reaches
+ *   the bottom of the screen: logo, headline lines (through their masks, as
+ *   heading words rise everywhere), buttons, one after another. Scrolling
+ *   back above that point plays it back out.
+ * The ring's slow drift is CSS (eclipse-drift in globals.css).
  */
 export const FOOTER_PRESET = {
-  rise: { desktop: 0.34, phone: 0.15, ease: "power2.out" },
-  /** Logo, headline lines, buttons: the first starts at `at`, the next `step` later, each takes `duration` (the last ends at 1). */
-  text: { at: 0.5, step: 0.08, duration: 0.18, y: 24, ease: "power2.out" },
+  rise: { desktop: 0.34, phone: 0.15, ease: "power1.out" },
+  text: {
+    start: "70% bottom",
+    line: { from: { yPercent: 110 }, duration: TEXT_PRESETS.words.duration + 0.2, ease: EASE.rise },
+    fade: { from: { opacity: 0, y: 20 }, duration: 0.8, ease: EASE.out },
+    stagger: 0.1,
+  },
   scrub: 0.8,
   /** From Tailwind's lg the desktop layout and rise apply; below it, the phone ones. */
   desktopQuery: "(min-width: 64rem)",

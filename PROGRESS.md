@@ -1304,9 +1304,10 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
 - [x] Motion: rise tied to the scroll (`FOOTER_PRESET`: 34% from `lg`, 15%
   below, easing into place, scrub smoothed 0.8 s), done when the sky's
   bottom reaches the screen's bottom. The call to action is invisible while
-  the moon rises; then, still with the scroll, the logo, each headline line
-  (through its own mask) and each button come in one after another (Ayan,
-  2026-12-23; replaces `RevealText` / `Reveal` here); tabbing into it shows
+  the moon rises; once it's nearly in place (sky 70% up the screen) the
+  logo, each headline line (through its own mask) and each button play in,
+  one after another, and play back out above that point (Ayan, 2026-12-23;
+  tied to the scroll it looked choppy with a wheel). Tabbing into it shows
   it all at once. Drift: CSS, ±16°, 24 s each way, paused off screen.
   Reduced motion / no JS: still, in place.
 - [x] Offer pill fades out and is `inert` while the footer is on screen;
@@ -1754,6 +1755,10 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Footer felt choppy. Not the frame rate (real-GPU window: ~60 fps through the footer, reflection
+  included): each text piece was tied to ~120px of scroll, so every wheel notch jumped it a step. Now only the moon is
+  scrubbed (gentler ease); the logo, headline lines and buttons play in as a timed sequence once the moon is nearly
+  in place, and back out on scrolling up. Lint + build pass.
 - 2026-12-23 · Footer: the call to action comes in piece by piece with the scroll: logo, "Ready to sell", "beyond the
   DMs?" (each line rising through a mask), then each button, from halfway through the rise to its end. Final layout
   unchanged at 390 and 1440; focus, reduced motion and no JS show it all. 4× CPU: no frame over 33 ms. Lint + build pass.
