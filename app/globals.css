@@ -329,7 +329,7 @@ html[data-loader="pending"] .d2a-loader {
     --moon-r: min(37.5vw, calc(var(--sky-h) * 0.765), 680px);
     --moon-y: var(--sky-h);
     --flare-size: 300px;
-    --cta-size: min(86px, calc(var(--moon-r) * 0.1593)); /* 86px at 1440 */
+    --cta-size: min(92px, calc(var(--moon-r) * 0.1704)); /* 92px at 1440 */
   }
 }
 .footer-sky {

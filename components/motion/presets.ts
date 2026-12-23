@@ -338,9 +338,9 @@ export const PROBLEM_PRESET = {
  *   wheel step.
  * - Text: invisible while the moon rises, then played (not scrubbed, which
  *   looked choppy with a wheel) once the sky's `text.start` point reaches
- *   the bottom of the screen: logo, headline lines (through their masks, as
- *   heading words rise everywhere), buttons, one after another. Scrolling
- *   back above that point plays it back out.
+ *   the bottom of the screen: headline lines (through their masks, as
+ *   heading words rise everywhere), then buttons, one after another. It
+ *   plays once per visit to the page and stays when you scroll back up.
  * The ring's slow drift is CSS (eclipse-drift in globals.css).
  */
 export const FOOTER_PRESET = {

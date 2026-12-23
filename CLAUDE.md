@@ -168,6 +168,8 @@ client names or offer terms (put those in HTML over or beside it).
 - Wordmark (`components/Logo.tsx`, the kit's artwork): "d2a" in Fraunces with
   a swash italic "2" in Wine, plus "STUDIO" in Manrope with wide tracking.
   Minimum 96px wide. Clear space = height of the "a".
+- The giant "d2a" in the footer is the one place the name appears without
+  STUDIO. It comes from the inline SVG in `FooterName.tsx`.
 - Symbol (crescent moon + upward arrow forming a "d") is for favicon and
   Instagram only; never next to the wordmark.
 - Logo files: `assets/d2a-logo-kit/` (wordmark, symbol, social, web icons;

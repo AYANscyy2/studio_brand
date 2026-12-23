@@ -17,10 +17,10 @@ export const FOOTER_SCENE = "[data-footer-scene]";
  *   scroll (smoothed), done when the sky's bottom edge reaches the bottom of
  *   the screen. Transform only, only on the moons on show (the reflection is
  *   hidden below lg). Phones rise less.
- * - Call to action: invisible while the moon rises; as it settles the logo,
- *   each headline line and each button play in, one after another (opacity,
- *   not visibility, so they stay reachable by keyboard; :focus-within shows
- *   them all).
+ * - Call to action: invisible while the moon rises; as it settles each
+ *   headline line and each button play in, one after another, once per
+ *   visit to the page (opacity, not visibility, so they stay reachable by
+ *   keyboard; :focus-within shows them all).
  *   None of this under reduced motion or without JS: all in place.
  * - On screen: data-on-screen runs the ring's CSS drift (paused otherwise),
  *   and data-at-footer hides the floating WhatsApp button, which would
@@ -71,13 +71,13 @@ export function FooterScene({ className, children }: { className?: string; child
         }
 
         // The call to action, once the moon is nearly in place: played, one
-        // piece after another; back out when you scroll back above it.
+        // piece after another, and only once (it stays when you scroll back).
         const cta = footer.querySelector("[data-footer-cta]");
         if (!cta) return;
         const items = gsap.utils.toArray<HTMLElement>("[data-cta-item], [data-cta-line], [data-cta-buttons] > *", cta);
         const tl = gsap.timeline({
           paused: true,
-          scrollTrigger: { trigger: sky, start: text.start, toggleActions: "play none none reverse" },
+          scrollTrigger: { trigger: sky, start: text.start, once: true },
         });
         items.forEach((el, i) => {
           const { from, ...tween } = el.hasAttribute("data-cta-line") ? text.line : text.fade;

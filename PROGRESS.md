@@ -1333,6 +1333,53 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
 - [x] CLS scrolling home top to bottom: 0.0009 (1440), 0 (390).
 - [x] `npm run lint && npm run build` pass.
 
+## Phase — Footer: giant name below the horizon (B) ✓ (2026-12-23)
+
+The floor under the horizon grows into a giant "d2a", lit from above by the
+moon's glow. The small logo inside the moon goes; the name is the footer's
+one logo and its home link. Design: canvas "Bigger footer, B" (chosen by
+Ayan 2026-12-23).
+
+### Build
+
+- [x] `components/layout/FooterName.tsx`: the wordmark's three paths as an
+  inline SVG (d and a in ivory, the swash 2 in wine, path order kept), faded
+  by a mask from the top down. One `Link` to `/` around it ("d2a Studio,
+  home"); its focus ring is never cut off.
+- [x] Moon: logo removed; headline 92px at 1440 (`--cta-size`), 40px at
+  390, starting 296px / 222px down the sky (34px / 28px to the buttons).
+- [x] Floor from `lg`: links on one row 66px below the horizon (18px, 32px
+  gaps, 80px sides; 15px, 20px gaps, 48px sides at 1024–1279). The name sits
+  174px below the horizon, footer width minus 40px each side, at most
+  1840px wide; the footer ends at 79% of its height; © and Terms 24px from
+  the bottom.
+- [x] 768–1023: links side by side, the name cut at 79% too (whole, it made
+  the footer ~1,475px at 1023). Below 768: pages + Terms in two columns, a
+  thin line, contacts, then the whole name (width minus 12px each side), ©
+  18px from the bottom.
+- [x] Light: the glow spreads below the horizon (wider below `lg`), under
+  the reflection and the text; the bottom fades to Ink (130px, 84px below
+  `lg`).
+- [x] Motion: the name stays still; the rise still ends as the horizon
+  reaches the bottom of the screen. The call to action now plays once per
+  visit to the page and stays when you scroll back up (Ayan, 2026-12-23).
+- [x] CLAUDE.md: the giant name is the one place "d2a" appears without
+  STUDIO.
+
+### Checks
+
+- [x] Screenshots: home at 360, 390, 768, 1023, 1024, 1366×650, 1440, 2560;
+  /concept and the 404 at 390 and 1440. No sideways scroll anywhere.
+- [x] 1366×650: headline 73px on two lines, buttons 92px above the horizon,
+  clear of the ring (no change needed).
+- [x] © and Terms ≥ 7.6:1 against the brightest part of the name behind
+  them. Pill and WhatsApp hidden all through the footer, back on scroll up.
+- [x] Text plays once at 390 and 1440: still in place after scrolling up
+  and back down.
+- [x] Reduced motion and JS off: all visible. CLS ≤ 0.001. 4× CPU: no frame
+  over 33 ms; real GPU: none over 25 ms.
+- [x] `npm run lint && npm run build` pass.
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -1755,6 +1802,11 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Footer: giant name below the horizon (B). An inline-SVG "d2a" (`FooterName.tsx`) fills the floor,
+  faded from the top and lit by the moon's glow; it's the footer's one home link. Logo removed from the moon,
+  headline 92px at 1440. Name cut at 79% of its height from 768 (whole below). The call to action now plays once
+  and stays on scrolling back up. Checked 360–2560, 1366×650, reduced motion, no JS, contrast, 4× CPU, CLS.
+  Lint + build pass.
 - 2026-12-23 · Footer felt choppy. Not the frame rate (real-GPU window: ~60 fps through the footer, reflection
   included): each text piece was tied to ~120px of scroll, so every wheel notch jumped it a step. Now only the moon is
   scrubbed (gentler ease); the logo, headline lines and buttons play in as a timed sequence once the moon is nearly
