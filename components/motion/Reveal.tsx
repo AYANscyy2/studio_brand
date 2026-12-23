@@ -3,7 +3,8 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { gsap, useGSAP } from "./gsap";
 import { isMobileViewport, prefersReducedMotion } from "./env";
-import { onLoaderDone } from "./loader-events";
+import { whenNear } from "./near";
+import { loaderWaiting, onLoaderDone } from "./loader-events";
 import { elementVars, onceTrigger } from "./reveal-core";
 import { stepAttr, useInSequence } from "./sequence-context";
 import type { ElementVariant } from "./presets";
@@ -53,18 +54,29 @@ export function Reveal({
   const Tag = as as ElementType;
 
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const el = ref.current;
-      if (!el || inSequence || prefersReducedMotion()) return;
+      if (!el || !contextSafe || inSequence || prefersReducedMotion()) return;
       if (trigger === "scroll" && variant === "fade" && !from) return;
 
       const v = elementVars(variant, isMobileViewport(), { duration, ease, delay, from, fromMobile });
 
-      const tween = gsap.fromTo(el, v.from, {
-        ...v.to,
-        paused: trigger === "loader",
-        scrollTrigger: trigger === "scroll" ? onceTrigger(el, start ?? v.start) : undefined,
-      });
+      // On scroll: built once it's near the screen, left alone if it's
+      // already on screen (near.ts).
+      if (trigger === "scroll") {
+        return whenNear(
+          el,
+          contextSafe(() => {
+            gsap.fromTo(el, v.from, { ...v.to, scrollTrigger: onceTrigger(el, start ?? v.start) });
+          }),
+        );
+      }
+
+      // "loader": plays as the first-visit loader opens. Without the loader (a
+      // refresh, a later page) it's simply there, as it was painted, rather
+      // than vanishing and coming back (the floating WhatsApp button).
+      if (trigger === "loader" && !loaderWaiting()) return;
+      const tween = gsap.fromTo(el, v.from, { ...v.to, paused: trigger === "loader" });
       if (trigger === "loader") return onLoaderDone(() => tween.play());
     },
     { scope: ref },

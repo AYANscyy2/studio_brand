@@ -48,6 +48,21 @@ export function onLoaderDone(callback: () => void) {
 }
 
 /**
+ * When a hero's opening plays: as the loader opens if it's showing,
+ * otherwise (a refresh, another page) two frames from now, so the work that
+ * follows hydration (measuring, refreshing triggers) lands on frames that
+ * still show the start state, not on the first moves. Returns a cancel
+ * function.
+ */
+export function onHeroStart(callback: () => void) {
+  if (loaderWaiting()) return onLoaderDone(callback);
+  let frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(callback);
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
+/**
  * Run cb once the loader is completely gone, opening included (at once if
  * there's none), for heavier work that would make the opening stutter:
  * starting a video, re-measuring the page. Returns an unsubscribe function.
@@ -66,6 +81,36 @@ export function whenLoaderGone(callback: () => void) {
   observer.observe(root, { attributes: true, attributeFilter: [LOADER_ATTR] });
   return () => observer.disconnect();
 }
+
+/**
+ * Hero opening, on <html data-intro>, on every full page load (motion
+ * allowed). Without it a refresh painted the hero, then hid it once the code
+ * ran (0.15–0.25 s later on a phone) and played it in: a blink. Now the
+ * head script sets data-intro before the first paint and the hero's pieces
+ * wait hidden (globals.css: RevealSequence steps and [data-intro-hold]).
+ * RevealSequence calls markIntroReady() as soon as it has set their GSAP
+ * start states, in the same frame. If the code never runs, the script's own
+ * failsafe shows everything after INTRO_FAILSAFE_MS; with JavaScript off it
+ * never runs, so nothing is hidden. Client-side page changes don't need it
+ * (nothing is painted before the code runs).
+ */
+export const INTRO_ATTR = "data-intro";
+export const INTRO_FAILSAFE_MS = 3000;
+
+/** The hero has set its own start states: show what was waiting. */
+export function markIntroReady() {
+  document.documentElement.removeAttribute(INTRO_ATTR);
+}
+
+/** Inline script for <head>, before the first paint (see INTRO_ATTR). */
+export const introHeadScript = `(() => {
+  try {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    root.setAttribute("${INTRO_ATTR}", "");
+    setTimeout(() => root.removeAttribute("${INTRO_ATTR}"), ${INTRO_FAILSAFE_MS});
+  } catch {}
+})();`;
 
 /**
  * Inline script for <head>: runs before first paint and decides whether the

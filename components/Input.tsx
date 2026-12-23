@@ -1,4 +1,4 @@
-import { useId, type ComponentProps, type ComponentPropsWithoutRef, type ReactNode } from "react";
+import { Fragment, useId, type ComponentProps, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { CircleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -192,12 +192,14 @@ export function Input({
       )}
       {prefix ? (
         // The outline moves to the wrapper so it goes round the prefix too.
-        <div className="group/prefix flex rounded-2xl has-focus:outline-2 has-focus:outline-offset-2 has-focus:outline-wine">
+        // focus-within, never has-focus: a state inside :has() makes Chromium
+        // restyle the whole page on every DOM change (CLAUDE.md, Motion).
+        <div className="group/prefix flex rounded-2xl focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-wine">
           <span
             aria-hidden="true"
             className={cn(
               "grid h-14 place-items-center rounded-l-2xl border border-r-0 border-ink/50 pl-4 text-base text-ink/70",
-              "transition-colors duration-300 group-hover/prefix:border-ink/80 group-has-focus/prefix:border-ink",
+              "transition-colors duration-300 group-hover/prefix:border-ink/80 group-focus-within/prefix:border-ink",
               error && "border-error",
             )}
           >
@@ -279,6 +281,9 @@ export function Textarea({
   );
 }
 
+/** The option value that opens a <Choices> group's `other` field. */
+export const CHOICE_OTHER = "other";
+
 type ChoicesProps = {
   legend: string;
   name: string;
@@ -289,8 +294,8 @@ type ChoicesProps = {
   required?: boolean;
   error?: string;
   missing?: string;
-  /** Shown under the options, e.g. a field that opens for one of them. */
-  children?: ReactNode;
+  /** A field under the options that opens while the CHOICE_OTHER option is picked. */
+  other?: ReactNode;
   className?: string;
 };
 
@@ -299,6 +304,12 @@ type ChoicesProps = {
  * move between them and the browser checks `required` without JS.
  * With `multiple`, checkboxes: HTML can't say "at least one of these", so the
  * fieldset is marked `data-required-group` and useFormSubmit checks it.
+ *
+ * Each input sits right before its pill (a <label for>), and the `other`
+ * field after them all, so the checked and focus looks and the field opening
+ * are plain sibling selectors, in CSS, so they work without JS too. Not
+ * :has(:checked): a state inside :has() makes Chromium restyle the whole page
+ * on every DOM change, which froze the page while headings were split.
  */
 export function Choices({
   legend,
@@ -308,7 +319,7 @@ export function Choices({
   required,
   error,
   missing,
-  children,
+  other,
   className,
 }: ChoicesProps) {
   const id = useId();
@@ -324,31 +335,42 @@ export function Choices({
         {legend}
         {!required && <span className="font-normal text-ink/70"> (optional)</span>}
       </legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((option) => (
-          <label
-            key={option.value}
-            className={cn(
-              "relative inline-flex h-11 cursor-pointer items-center rounded-full border border-ink/50 px-4 text-[15px] font-medium select-none",
-              "transition-[background-color,border-color,color] duration-300 ease-kinetic hover:border-ink",
-              "has-checked:border-ink has-checked:bg-ink has-checked:text-ivory",
-              "has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wine",
-              error && "border-error",
-            )}
-          >
-            <input
-              type={multiple ? "checkbox" : "radio"}
-              name={name}
-              value={option.value}
-              required={multiple ? undefined : required}
-              data-missing={missing}
-              className="sr-only"
-            />
-            {option.label}
-          </label>
-        ))}
+      {/* relative: the visually hidden inputs are placed here, at the first pill. */}
+      <div className="relative flex flex-wrap gap-2">
+        {options.map((option) => {
+          const optionId = `${id}-${option.value}`;
+          return (
+            <Fragment key={option.value}>
+              <input
+                id={optionId}
+                type={multiple ? "checkbox" : "radio"}
+                name={name}
+                value={option.value}
+                required={multiple ? undefined : required}
+                data-missing={missing}
+                className="sr-only"
+              />
+              <label
+                htmlFor={optionId}
+                className={cn(
+                  "inline-flex h-11 cursor-pointer items-center rounded-full border border-ink/50 px-4 text-[15px] font-medium select-none",
+                  "transition-[background-color,border-color,color] duration-300 ease-kinetic hover:border-ink",
+                  error && "border-error",
+                  "[input:checked+&]:border-ink [input:checked+&]:bg-ink [input:checked+&]:text-ivory",
+                  "[input:focus-visible+&]:outline-2 [input:focus-visible+&]:outline-offset-2 [input:focus-visible+&]:outline-wine",
+                )}
+              >
+                {option.label}
+              </label>
+            </Fragment>
+          );
+        })}
+        {other && (
+          // A row of its own under the pills: 8px row gap + 12px = the 20px it had.
+          // The selector spells CHOICE_OTHER out: Tailwind only sees literal class names.
+          <div className="hidden basis-full pt-3 [input[value=other]:checked~&]:block">{other}</div>
+        )}
       </div>
-      {children}
       <FieldError id={errorId}>{error}</FieldError>
     </fieldset>
   );

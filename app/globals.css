@@ -234,6 +234,16 @@
   }
 }
 
+/* Hero opening (INTRO_ATTR in components/motion/loader-events.ts): from the
+   first paint until the hero has set its own GSAP start states, its pieces
+   wait hidden, so a refresh never shows the hero and then blinks it out.
+   GSAP's inline start states take over in the same frame. Never hidden
+   without JavaScript (the head script doesn't run) and shown after 3 s if
+   the code never arrives (the script's failsafe). */
+html[data-intro] :is([data-reveal-step], [data-intro-hold]) {
+  opacity: 0;
+}
+
 /* First-visit loader (components/motion/Loader.tsx). Only shown when the
    inline head script set html[data-loader] (first page of the session, motion
    allowed); without JavaScript it's never set, so the page is never covered.

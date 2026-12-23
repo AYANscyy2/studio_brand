@@ -7,6 +7,7 @@ import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Logo } from "@/components/Logo";
 import { NAV_PRESET, onLoaderDone } from "@/components/motion";
+import { loaderWaiting } from "@/components/motion/loader-events";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { nav } from "@/content/site";
@@ -87,9 +88,12 @@ export function Navbar() {
       // Keyboard users tabbing into a hidden nav get it back.
       el.addEventListener("focusin", show);
 
-      // Drops in as the first-visit loader opens; at once on every later page.
+      // Drops in as the first-visit loader opens. Without the loader (a
+      // refresh, a later page) it's simply there, as it was painted: hiding it
+      // to drop it in again made every refresh blink.
       let stopWaiting = () => {};
-      if (!reduced) {
+      if (!loaderWaiting()) entered = true;
+      else if (!reduced) {
         const { from, ...enter } = NAV_PRESET.enter;
         const tween = gsap.fromTo(el, from, {
           yPercent: 0,

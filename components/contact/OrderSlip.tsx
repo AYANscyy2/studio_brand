@@ -8,7 +8,7 @@ import { useFormSubmit } from "@/components/form/useFormSubmit";
 import { Input, Textarea } from "@/components/Input";
 import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
 import { Logo } from "@/components/Logo";
-import { NIGHT_PRESET, onLoaderDone } from "@/components/motion";
+import { NIGHT_PRESET, onHeroStart } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { OfferField } from "@/components/offer/OfferField";
@@ -69,7 +69,7 @@ export function OrderSlip({ className }: { className?: string }) {
       );
       const finish = () => tween.progress(1);
       root.addEventListener("focusin", finish);
-      const stopWaiting = onLoaderDone(() => tween.play());
+      const stopWaiting = onHeroStart(() => tween.play());
       return () => {
         stopWaiting();
         root.removeEventListener("focusin", finish);
@@ -146,6 +146,8 @@ export function OrderSlip({ className }: { className?: string }) {
   return (
     <Paper
       ref={rootRef}
+      // Waits hidden from the first paint until the drop's start is set (globals.css, data-intro).
+      data-intro-hold
       tone="slip"
       className={cn("w-full", className)}
       paperClassName="relative flex flex-col px-[26px] pt-[26px] pb-[34px] lg:px-[48px] lg:pt-[48px] lg:pb-[56px]"

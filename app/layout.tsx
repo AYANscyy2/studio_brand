@@ -9,7 +9,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion/Loader";
-import { loaderHeadScript } from "@/components/motion/loader-events";
+import { introHeadScript, loaderHeadScript } from "@/components/motion/loader-events";
 import { offerHeadScript } from "@/lib/offer";
 import { Offer } from "@/components/offer/Offer";
 import { studio } from "@/content/site";
@@ -74,12 +74,14 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      // The head scripts may add data-loader and data-offer before React hydrates.
+      // The head scripts may add data-loader, data-intro and data-offer before React hydrates.
       suppressHydrationWarning
       className={`${fraunces.variable} ${frauncesUpright.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: loaderHeadScript }} />
+        {/* The hero waits hidden until its animation is ready (no blink on refresh). */}
+        <script dangerouslySetInnerHTML={{ __html: introHeadScript }} />
         {/* A saved first-visit offer: the 10%-off prices from the first frame. */}
         <script dangerouslySetInnerHTML={{ __html: offerHeadScript }} />
       </head>

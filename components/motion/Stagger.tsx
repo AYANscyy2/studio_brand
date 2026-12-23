@@ -3,6 +3,7 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { gsap, useGSAP } from "./gsap";
 import { isMobileViewport, prefersReducedMotion, scaleDuration } from "./env";
+import { whenNear } from "./near";
 import { onceTrigger } from "./reveal-core";
 import { STAGGER_PRESETS, type StaggerVariant } from "./presets";
 
@@ -34,21 +35,27 @@ export function Stagger({
   const Tag = as as ElementType;
 
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const el = ref.current;
-      if (!el || el.children.length === 0 || prefersReducedMotion() || variant === "fade") return;
+      if (!el || !contextSafe || el.children.length === 0 || prefersReducedMotion() || variant === "fade") return;
 
       const p = STAGGER_PRESETS[variant];
       const mobile = isMobileViewport();
-      gsap.fromTo(el.children, p.from, {
-        opacity: 1,
-        y: 0,
-        duration: scaleDuration(duration ?? p.duration, mobile),
-        stagger: stagger ?? p.stagger,
-        ease: p.ease,
-        delay,
-        scrollTrigger: onceTrigger(el, start ?? p.start),
-      });
+      // Built once it's near the screen, left alone if it's already on screen (near.ts).
+      return whenNear(
+        el,
+        contextSafe(() => {
+          gsap.fromTo(el.children, p.from, {
+            opacity: 1,
+            y: 0,
+            duration: scaleDuration(duration ?? p.duration, mobile),
+            stagger: stagger ?? p.stagger,
+            ease: p.ease,
+            delay,
+            scrollTrigger: onceTrigger(el, start ?? p.start),
+          });
+        }),
+      );
     },
     { scope: ref },
   );

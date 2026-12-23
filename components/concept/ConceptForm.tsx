@@ -5,19 +5,17 @@ import { Button } from "@/components/Button";
 import { FormError, FormGroup as Group, FormSent, Honeypot } from "@/components/form/FormParts";
 import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
-import { Choices, Input, Textarea } from "@/components/Input";
+import { CHOICE_OTHER, Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { OfferField, OfferNoted } from "@/components/offer/OfferField";
 import { freeConcept, handleErrors, niches, priceRanges } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle, isHandle } from "@/lib/forms";
 import { ConceptPreview } from "./ConceptPreview";
 
-/** The niche option that opens a "What do you sell?" field. */
-const OTHER = "other";
-
 const nicheOptions = [
   ...niches.map((niche) => ({ value: niche, label: niche })),
-  { value: OTHER, label: "Something else" },
+  // Opens the `other` field for their own words.
+  { value: CHOICE_OTHER, label: "Something else" },
 ];
 const priceOptions = priceRanges.map((range) => ({ value: range, label: range }));
 
@@ -140,10 +138,8 @@ export function ConceptForm() {
             required
             missing="Please pick what you sell."
             error={errors.niche}
-            className="group/niche"
-          >
-            {/* Opens for "Something else", in CSS, so it works without JS too. */}
-            <div className="mt-2 hidden group-has-[[value=other]:checked]/niche:block">
+            // Opens for "Something else", in CSS, so it works without JS too.
+            other={
               <Input
                 label="Tell us what you sell"
                 name="nicheOther"
@@ -151,8 +147,8 @@ export function ConceptForm() {
                 maxLength={100}
                 error={errors.nicheOther}
               />
-            </div>
-          </Choices>
+            }
+          />
           <Choices
             legend="Typical product price"
             name="priceRange"

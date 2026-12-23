@@ -5,19 +5,17 @@ import { Button } from "@/components/Button";
 import { FormError, FormGroup, FormSent, Honeypot } from "@/components/form/FormParts";
 import { HandleCheck, tidyHandleInput } from "@/components/form/handle";
 import { useFormSubmit } from "@/components/form/useFormSubmit";
-import { Choices, Input, Textarea } from "@/components/Input";
+import { CHOICE_OTHER, Choices, Input, Textarea } from "@/components/Input";
 import { Reveal } from "@/components/motion";
 import { OfferField, OfferNoted } from "@/components/offer/OfferField";
 import { creatorConcept, creatorWork, followerBands, handleErrors } from "@/content/site";
 import { HANDLE_INPUT_MAX, INSTAGRAM_PATTERN, PHONE_PATTERN, cleanHandle } from "@/lib/forms";
 import { CreatorPreview } from "./CreatorPreview";
 
-/** The "What do you do?" option that opens a field for their own words. */
-const OTHER = "other";
-
 const workOptions = [
   ...creatorWork.map((work) => ({ value: work.value, label: work.value })),
-  { value: OTHER, label: "Something else" },
+  // Opens the `other` field for their own words.
+  { value: CHOICE_OTHER, label: "Something else" },
 ];
 const bandOptions = followerBands.map((band) => ({ value: band, label: band }));
 
@@ -118,10 +116,8 @@ export function CreatorForm() {
             required
             missing="Please pick at least one."
             error={errors.work}
-            className="group/work"
-          >
-            {/* Opens for "Something else", in CSS, so it works without JS too. */}
-            <div className="mt-2 hidden group-has-[[value=other]:checked]/work:block">
+            // Opens for "Something else", in CSS, so it works without JS too.
+            other={
               <Input
                 label="Tell us what you do"
                 name="workOther"
@@ -129,8 +125,8 @@ export function CreatorForm() {
                 maxLength={100}
                 error={errors.workOther}
               />
-            </div>
-          </Choices>
+            }
+          />
           <Input
             label="Domain you’d like"
             name="domain"

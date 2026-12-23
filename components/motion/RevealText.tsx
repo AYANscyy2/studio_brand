@@ -3,7 +3,8 @@
 import { useRef, type ComponentPropsWithoutRef, type ElementType, type ReactNode } from "react";
 import { gsap, SplitText, useGSAP } from "./gsap";
 import { isMobileViewport, prefersReducedMotion } from "./env";
-import { onceTrigger, textMode, textSplitVars, textTargets, textVars } from "./reveal-core";
+import { whenNear } from "./near";
+import { onceTrigger, textSplitVars, textTargets, textVars } from "./reveal-core";
 import { stepAttr, useInSequence } from "./sequence-context";
 import type { TextSplit } from "./presets";
 
@@ -51,33 +52,37 @@ export function RevealText({
   const Tag = as as ElementType;
 
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const el = ref.current;
-      if (!el || inSequence || prefersReducedMotion() || split === "lines") return;
+      if (!el || !contextSafe || inSequence || prefersReducedMotion() || split === "lines") return;
 
       const mobile = isMobileViewport();
-      const mode = textMode(split, mobile);
 
-      // autoSplit re-splits after fonts load / on resize and keeps the
-      // returned animation's progress, so lines always match the layout.
-      SplitText.create(el, {
-        ...textSplitVars(mode, el),
-        autoSplit: true,
-        onSplit(self) {
-          const targets = textTargets(self, mode);
-          const v = textVars(split, mobile, { duration, stagger, ease, delay, from });
+      // Split only once it's near the screen (near.ts); left alone if it's
+      // already on screen, so a refresh halfway down never makes it blink.
+      const build = contextSafe(() => {
+        // autoSplit re-splits after fonts load / on resize and keeps the
+        // returned animation's progress, so lines always match the layout.
+        SplitText.create(el, {
+          ...textSplitVars(split, el),
+          autoSplit: true,
+          onSplit(self) {
+            const targets = textTargets(self, split);
+            const v = textVars(split, mobile, { duration, stagger, ease, delay, from });
 
-          return gsap.fromTo(targets, v.from, {
-            ...v.to,
-            scrollTrigger: onceTrigger(el, start ?? v.start),
-            // One-shot: once it has played, put the text back as it was (as
-            // <RevealSequence> does). Played headings then never re-split,
-            // which every heading did at once when any font face loaded (a
-            // ~0.5 s freeze as the offer popup's italic came in).
-            onComplete: () => self.revert(),
-          });
-        },
+            return gsap.fromTo(targets, v.from, {
+              ...v.to,
+              scrollTrigger: onceTrigger(el, start ?? v.start),
+              // One-shot: once it has played, put the text back as it was (as
+              // <RevealSequence> does). Played headings then never re-split,
+              // which every heading did at once when any font face loaded (a
+              // ~0.5 s freeze as the offer popup's italic came in).
+              onComplete: () => self.revert(),
+            });
+          },
+        });
       });
+      return whenNear(el, build);
     },
     { scope: ref },
   );

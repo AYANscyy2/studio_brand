@@ -35,10 +35,12 @@ function settled(from: gsap.TweenVars): gsap.TweenVars {
 
 /* ---------- text ---------- */
 
-/** On mobile we always split by lines only: fewer elements, cheaper. */
-export function textMode(split: TextSplit, mobile: boolean): TextSplit {
-  return mobile ? "lines" : split;
-}
+/**
+ * Headings split by words on every screen (phones too: they used to rise as
+ * whole lines). Splitting is cheap as long as no stylesheet rule has a state
+ * inside :has() (see CLAUDE.md, Motion), and scroll headings are split only
+ * once they're near the screen (near.ts).
+ */
 
 /**
  * aria "auto" puts the text in an aria-label and hides the pieces, but

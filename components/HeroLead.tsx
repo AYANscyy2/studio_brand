@@ -179,11 +179,13 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
         {copy.label}
       </p>
 
-      {/* Phones: the box, then a full-width button. sm+: the button sits inside one pill. */}
+      {/* Phones: the box, then a full-width button. sm+: the button sits inside one pill.
+          The focus ring goes round the box on phones and the pill from sm (each is the
+          ring's positioned parent at its size; see the ring after the input). */}
       <div
         className={
-          "flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:border sm:bg-ivory/[0.04] sm:p-2 sm:pl-5 " +
-          "transition-[border-color,outline-color] duration-300 ease-kinetic sm:has-[input:focus-visible]:outline-2 sm:has-[input:focus-visible]:outline-offset-2 sm:has-[input:focus-visible]:outline-wine-light " +
+          "flex flex-col gap-3 sm:relative sm:flex-row sm:items-center sm:gap-2 sm:rounded-full sm:border sm:bg-ivory/[0.04] sm:p-2 sm:pl-5 " +
+          "transition-[border-color] duration-300 ease-kinetic " +
           (error ? "sm:border-wine-light" : "sm:border-ivory/25 sm:hover:border-ivory/50")
         }
       >
@@ -191,8 +193,7 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
             Instagram icon and "Your Instagram handle" above "@ yourbrand". */}
         <div
           className={
-            "flex h-14 min-w-0 items-center gap-3 rounded-full border bg-ivory/[0.04] px-5 sm:flex-1 sm:border-0 sm:bg-transparent sm:px-0 " +
-            "has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-wine-light sm:has-[input:focus-visible]:outline-none " +
+            "relative flex h-14 min-w-0 items-center gap-3 rounded-full border bg-ivory/[0.04] px-5 sm:static sm:flex-1 sm:border-0 sm:bg-transparent sm:px-0 " +
             (error ? "border-wine-light" : "border-ivory/25")
           }
         >
@@ -221,7 +222,15 @@ export function HeroLead({ lane = "brand" }: { lane?: LeadLane }) {
                 aria-describedby={error ? `${errorId} ${noteId}` : noteId}
                 onInput={onInput}
                 // 18px text: no zoom on iOS. Placeholder ivory/55 is 5.9:1 on ink.
-                className="h-6 min-w-0 flex-1 bg-transparent text-lg leading-6 text-ivory outline-none placeholder:text-ivory/55"
+                className="peer h-6 min-w-0 flex-1 bg-transparent text-lg leading-6 text-ivory outline-none placeholder:text-ivory/55"
+              />
+              {/* The focus ring, over the box's (phones) or the pill's (sm+) border edge.
+                  A sibling of the input, not :has(input:focus-visible) on the box: a
+                  state inside :has() makes Chromium restyle the whole page on every
+                  DOM change. */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-px rounded-full outline-offset-2 outline-wine-light peer-focus-visible:outline-2"
               />
             </div>
           </div>

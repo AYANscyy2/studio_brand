@@ -17,11 +17,16 @@
  *   <StepVideo>                 short square clip: plays once, holds its last frame ("How it works")
  *   <Immerse>                   a card that opens to a full-bleed panel as you scroll
  *
+ *   whenNear()                  build a scroll reveal once it's near the screen; skip it if it's on screen
+ *   onHeroStart()               when a hero's opening plays (with the loader, or two frames in)
+ *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
- * shorter and split by lines on mobile. Timings live in ./presets.
+ * shorter on mobile, headings by words on every screen. Scroll reveals are
+ * built only near the screen (whenNear). Timings live in ./presets.
  * For one-off GSAP code, import { gsap, useGSAP, … } from "@/components/motion/gsap".
  */
-export { onLoaderDone, markLoaderDone, whenLoaderGone } from "./loader-events";
+export { onLoaderDone, onHeroStart, markLoaderDone, whenLoaderGone } from "./loader-events";
+export { whenNear } from "./near";
 export { RevealText, type RevealTextProps } from "./RevealText";
 export { Reveal, type RevealProps } from "./Reveal";
 export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";

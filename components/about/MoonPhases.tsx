@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { NIGHT_PRESET, onLoaderDone } from "@/components/motion";
+import { NIGHT_PRESET, onHeroStart } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { about } from "@/content/site";
@@ -28,7 +28,7 @@ export function MoonPhases({ className }: { className?: string }) {
       if (prefersReducedMotion()) return;
       const { from, ...vars } = NIGHT_PRESET.moons;
       const tween = gsap.fromTo("[data-moon]", { opacity: from }, { opacity: 1, ...vars, paused: true });
-      return onLoaderDone(() => tween.play());
+      return onHeroStart(() => tween.play());
     },
     { scope: ref },
   );
@@ -50,6 +50,8 @@ export function MoonPhases({ className }: { className?: string }) {
               <source type="image/avif" srcSet={`/moon/moon-${i + 1}.avif`} />
               <img
                 data-moon
+                // Waits hidden from the first paint until the dim start is set (globals.css, data-intro).
+                data-intro-hold
                 src={`/moon/moon-${i + 1}.webp`}
                 alt=""
                 width={480}

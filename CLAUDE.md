@@ -74,7 +74,18 @@ and framer-motion where it's already used.
   load.
 - Set hidden start states inside GSAP (`gsap.from` / `fromTo`), never in CSS,
   so content is still visible if JavaScript fails. Never hide content with CSS
-  keyed on loader attributes.
+  keyed on loader attributes. One exception: the hero's sequence steps
+  (`[data-reveal-step]`, `[data-intro-hold]`) are hidden from the first paint
+  by `html[data-intro]`. A head script sets it (not under reduced motion) and
+  clears it after 3 s on its own; `RevealSequence` clears it as soon as its
+  timeline is built. This way a refresh never paints the hero and then blinks
+  it away to replay it.
+- No state inside `:has()` (`:has(:focus)`, `:has(:checked)`,
+  `:has(:focus-visible)`, even nested in `:is()`). Chromium then restyles the
+  whole page (~1,700 elements) every time an element is inserted, and SplitText
+  inserts hundreds at once: refresh and page changes froze for 0.6–2.6 s. Use
+  `focus-within:`, `peer-*:` or a sibling selector (`[input:checked+&]:`).
+  Attribute-only `:root:has([data-…])` is fine.
 - `prefers-reduced-motion: reduce` → no loader, no cursor, no smooth scroll,
   text appears without the reveal, videos show their poster only.
 - Custom cursor and Lenis only on `(pointer: fine)`; touch devices keep the
@@ -87,11 +98,21 @@ and framer-motion where it's already used.
   it plays from the first frame while the page's code loads. No number: the
   waxing moon is the progress (a counter stalls while the page loads). The hero
   starts rising just before the moon opens, so it never opens onto an empty hero.
+  With no loader (a refresh, a later page), the hero starts two frames after
+  it's built (`onHeroStart`), so its first frames aren't lost in hydration.
+  The navbar drop-in and `Reveal trigger="loader"` (the WhatsApp button) play
+  only behind the loader; without it they're simply there.
 - Calm, quick reveals, so nothing on screen waits to appear. On scroll only
   headings (words), images and cards move, in under a second, starting as they
   come on screen (`presets.ts`). Paragraphs, list items, links and buttons are
   simply there: `Reveal` "fade", `RevealText` "lines" and `Stagger` "fade" don't
   animate on scroll (they still play inside a hero's `RevealSequence`).
+  Big text rises word by word with `EASE.rise` (power3.out): 0.9 s a word,
+  0.05 s apart (hero: 1 s, 0.07 s apart).
+- Scroll reveals are set up only when they come within half a screen
+  (`whenNear`, `near.ts`), never all at once on load. One that's already on
+  screen (a refresh halfway down) is left as painted, never hidden and
+  replayed.
 - Split text is put back once its reveal has played. A font face loading makes
   every still-split heading re-split at once, so a component that brings a new
   face (the offer popup's italic) loads it ahead, when the page is idle.
@@ -99,8 +120,8 @@ and framer-motion where it's already used.
   On phones, one floating button at a time (WhatsApp, or the offer pill at the
   prices).
 - Sticky layouts use CSS `position: sticky`, not GSAP pinning. On mobile, keep
-  the reveals but make them shorter and cheaper (fewer split lines, no pinning;
-  heroes scroll normally on phones).
+  the reveals but make them shorter and cheaper (headings still split by
+  words, set up near the screen; no pinning; heroes scroll normally on phones).
 - Never tween transforms on an element hidden with `display: none` (e.g. the
   unused one of two layouts that are both in the HTML): GSAP moves it into
   `<html>` to measure it, which restyles the whole page each time. Animate only

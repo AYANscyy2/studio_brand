@@ -1502,6 +1502,75 @@ Ayan 2026-12-23).
   over 33 ms; real GPU: none over 25 ms.
 - [x] `npm run lint && npm run build` pass.
 
+## Phase — Smooth refresh and page changes ✓ (2026-12-23)
+
+Reported: the site jitters on refresh and freezes in many places; big text
+should rise word by word with a smooth ease. Measured on the built site
+(phone: 390×844, touch, 4× CPU; desktop: 1440×900).
+
+### What was wrong
+
+- A state inside CSS `:has()` (the concept/creator pills' checked and focus
+  looks, the "Something else" field, the @ prefix ring, the hero box ring)
+  made Chromium restyle the whole page (~1,700 elements) on every element
+  insert. SplitText inserts hundreds at hydration: 0.6–2.6 s frozen on
+  refresh and on every page change.
+- Every scroll reveal on the page was split and set up at hydration, in one
+  long task; a refresh halfway down hid the headings on screen and replayed
+  them.
+- The hero was painted, then hidden by GSAP and replayed (a blink); the
+  navbar dropped in and the WhatsApp button popped on every refresh, not
+  only behind the loader.
+- /about and /contact: the heading's "-=0.5" start put it before the
+  timeline, so it was mostly done on the first frame (popped in).
+
+### Build
+
+- [x] `Input.tsx`: `Choices` pills are a sibling input + label
+  (`[input:checked+&]`, `[input:focus-visible+&]`); the "other" field is an
+  `other` prop shown by `[input[value=other]:checked~&]`
+  (`CHOICE_OTHER`, used by `ConceptForm` and `CreatorForm`). Prefix ring via
+  `focus-within`. `HeroLead`: ring from a `peer` span.
+- [x] `motion/near.ts` (`whenNear`): one shared IntersectionObserver;
+  `RevealText`, `Reveal`, `Stagger`, `ScrubText` and the footer's call to
+  action are set up only within half a screen (`NEAR_PRESET`), and skipped
+  when already on screen.
+- [x] Headings split by words on every screen (no lines on phones); words
+  0.9 s, 0.05 s apart; hero 1 s, 0.07 s apart; `EASE.rise` power4 → power3.
+  Footer call to action rises by words too, then reverts.
+- [x] `html[data-intro]` (head script, 3 s failsafe, not under reduced
+  motion) hides the hero steps from the first paint; `RevealSequence`
+  clears it once built. `MoonPhases` and `OrderSlip` hold with
+  `data-intro-hold`.
+- [x] `onHeroStart`: behind the loader as before; otherwise the hero starts
+  two frames after it's built. A relative first step starts at 0.
+- [x] Navbar drop-in and `Reveal trigger="loader"` only behind the loader.
+- [x] CLAUDE.md Motion rules updated (no state in `:has()`, `whenNear`,
+  `data-intro`, `onHeroStart`, word timings).
+
+### Checks
+
+- [x] Refresh, time frozen (long tasks over 50 ms), before → after: home
+  desktop 825 → 0 ms (4× CPU: 3,425 → 207 ms); phone: home 2,100 → 168,
+  /pricing 1,314 → 184, /creators 2,629 → 261, /about 834 → 224, /contact
+  294 → 151, /concept 219 → 118, a case study 351 → 52 ms. CLS 0 everywhere.
+- [x] Page changes by link: phone /pricing → home 1,652 → 291 ms, home →
+  /pricing 1,764 → 149 ms; desktop /pricing → home 746 → 99 ms.
+- [x] Scrolling top to bottom (home and /creators on phone, home on
+  desktop): no long tasks.
+- [x] Hero hidden from the first frame, then words rise on steady ~16 ms
+  frames; /about and /contact rise instead of popping. Navbar and WhatsApp
+  button steady on refresh; first visit with the loader unchanged.
+- [x] Mid-page refresh never hides on-screen headings; headings below rise
+  by words and revert. Pills: checked look, keyboard ring, "Something else"
+  opens and closes; creators "other"; @ prefix ring; hero box ring for the
+  field, not the button.
+- [x] Reduced motion and JS off on /, /about, /contact, /pricing at 390 and
+  1440: all visible. Bundle blocked: the hero shows after 3 s. No page
+  errors.
+- [x] `npm run lint && npm run build` pass.
+- [ ] Real phone and laptop (Needs from Ayan).
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -1586,6 +1655,14 @@ Ayan 2026-12-23).
 
 ## Needs from Ayan
 
+- [ ] **Refresh on a real phone and laptop** (2026-12-23): open any page,
+      scroll halfway and refresh, then click between pages. Nothing should
+      blink or freeze; the hero words rise one by one, and the headings on
+      screen stay put after a refresh. Tell me where anything still catches.
+- [ ] **The PDF in `public/`** (2026-12-23): an untracked PDF sits in
+      `public/`. It isn't committed, but `npm run build` copies everything in
+      `public/` into the site, so a deploy from this folder would publish it.
+      Move it out of `public/` unless it's meant to be on the site.
 - [ ] **/contact test message on a preview deploy** (2026-12-23): send the
       order slip once with your own details. It should reach MongoDB
       (`enquiries`), the Sheet and business@d2astudio.in, exactly as the old
@@ -1929,6 +2006,14 @@ Ayan 2026-12-23).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Smooth refresh and page changes. Root cause of the freezes: state inside CSS `:has()` (form pills,
+  prefix and hero box rings) made every element insert restyle the whole page, and SplitText inserts hundreds at
+  hydration. Now sibling / peer / focus-within selectors. Scroll reveals set up only near the screen (`whenNear`)
+  and skipped when already on screen; headings rise by words everywhere (0.9 s, power3.out), footer too. Hero
+  hidden from the first paint (`data-intro`, 3 s failsafe) so a refresh no longer blinks it; navbar and WhatsApp
+  stay still unless behind the loader; /about and /contact headings rise instead of popping. Refresh frozen time,
+  phone 4× CPU: home 2,100 → 168 ms, /creators 2,629 → 261 ms; page changes ~1.7 s → ~0.15–0.3 s. CLS 0. Reduced
+  motion, no JS, bundle blocked: all visible. Lint + build pass. Real devices still to try (Needs from Ayan).
 - 2026-12-23 · Footer: giant name below the horizon (B). An inline-SVG "d2a" (`FooterName.tsx`) fills the floor,
   faded from the top and lit by the moon's glow; it's the footer's one home link. Logo removed from the moon,
   headline 92px at 1440. Name cut at 79% of its height from 768 (whole below). The call to action now plays once

@@ -18,27 +18,37 @@ export const EASE_KINETIC = [0.7, 0, 0.3, 1] as const;
 export const EASE_KINETIC_GSAP = "kinetic";
 
 export const EASE = {
-  /** heading words rising through line masks */
-  rise: "power4.out",
+  /** heading words rising through line masks: a soft start and a long,
+      gentle landing (power4.out at 0.7 s read as a snap) */
+  rise: "power3.out",
   /** paragraph lines, fades, images */
   out: "power3.out",
   /** what the old "cubic-bezier(...)" strings actually rendered as */
   soft: "power1.out",
 } as const;
 
-/** Below this width reveals get shorter and cheaper (matches the old `innerWidth < 768`). */
+/** Below this width reveals get shorter (matches the old `innerWidth < 768`). */
 export const MOBILE_MAX_WIDTH = 767;
 /** Durations on mobile are multiplied by this. */
 export const MOBILE_DURATION_SCALE = 0.75;
 
+/**
+ * Scroll reveals (near.ts) are built (text split, start state set, trigger
+ * made) once they're within this share of a screen below the window, not
+ * all at once as the page starts. Anything already on screen then is left
+ * as it was painted.
+ */
+export const NEAR_PRESET = { ahead: 0.5 } as const;
+
 export type TextSplit = "words" | "lines";
 
 export const TEXT_PRESETS = {
-  /** Headings: words rise through line masks, quickly, as they come on screen. */
+  /** Headings: words rise through line masks as they come on screen, on
+      every screen size (phones too). */
   words: {
     from: { yPercent: 110, opacity: 0 },
-    duration: 0.7,
-    stagger: 0.035,
+    duration: 0.9,
+    stagger: 0.05,
     ease: EASE.rise,
     start: "top 95%",
   },
@@ -75,8 +85,8 @@ export const ELEMENT_PRESETS = {
   backdrop: {
     from: { opacity: 0, scale: 1.08 },
     duration: 1.4,
-    // The hero text's ease, so the video comes in at the same pace as the words.
-    ease: EASE.soft,
+    // The hero heading's ease, so the video comes in at the same pace as the words.
+    ease: EASE.rise,
     start: "top 85%",
   },
 } as const;
@@ -109,7 +119,7 @@ const HERO_FROM = { yPercent: 100, opacity: 0 };
 export const HERO_PRESET = {
   // Quick: the hero is the first thing on the page, so it's in place in about a second.
   delay: 0,
-  heading: { from: HERO_FROM, duration: 0.8, stagger: 0.08, ease: EASE.soft, position: "-=0.5" },
+  heading: { from: HERO_FROM, duration: 1.0, stagger: 0.07, ease: EASE.rise, position: "-=0.5" },
   intro: { from: HERO_FROM, duration: 0.6, stagger: 0.06, ease: EASE.soft, position: "-=0.6" },
   actions: { position: "-=0.4" },
   video: {
@@ -338,8 +348,8 @@ export const PROBLEM_PRESET = {
  *   wheel step.
  * - Text: invisible while the moon rises, then played (not scrubbed, which
  *   looked choppy with a wheel) once the sky's `text.start` point reaches
- *   the bottom of the screen: headline lines (through their masks, as
- *   heading words rise everywhere), then buttons, one after another. It
+ *   the bottom of the screen: each headline line's words (through the
+ *   line's mask, as heading words rise everywhere), then buttons. It
  *   plays once per visit to the page and stays when you scroll back up.
  * The ring's slow drift is CSS (eclipse-drift in globals.css).
  */
@@ -347,7 +357,8 @@ export const FOOTER_PRESET = {
   rise: { desktop: 0.34, phone: 0.15, ease: "power1.out" },
   text: {
     start: "70% bottom",
-    line: { from: { yPercent: 110 }, duration: TEXT_PRESETS.words.duration + 0.2, ease: EASE.rise },
+    /** each headline line's words, through the line's mask */
+    line: { from: { yPercent: 110 }, duration: TEXT_PRESETS.words.duration + 0.2, stagger: TEXT_PRESETS.words.stagger, ease: EASE.rise },
     fade: { from: { opacity: 0, y: 20 }, duration: 0.8, ease: EASE.out },
     stagger: 0.1,
   },
