@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Reveal, Stagger } from "@/components/motion";
-import { clients } from "@/content/site";
+import { clients, ownBuildLabel, ownBuilds, type OwnBuild } from "@/content/site";
 import type { CaseStudy } from "@/types/project";
 import { formatHost } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -12,10 +12,12 @@ type CaseStudyGridProps = {
   headingAs?: "h2" | "h3";
   /** Show only these clients (e.g. ["unplan"] on /creators). Default: all. */
   slugs?: string[];
+  /** Add d2a's own builds after the clients (/work only): labelled, no case study. */
+  withOwnBuilds?: boolean;
   className?: string;
 };
 
-export function CaseStudyGrid({ headingAs, slugs, className }: CaseStudyGridProps) {
+export function CaseStudyGrid({ headingAs, slugs, withOwnBuilds, className }: CaseStudyGridProps) {
   const shown = slugs ? clients.filter((client) => slugs.includes(client.slug)) : clients;
 
   return (
@@ -28,6 +30,12 @@ export function CaseStudyGrid({ headingAs, slugs, className }: CaseStudyGridProp
           </li>
         );
       })}
+      {withOwnBuilds &&
+        ownBuilds.map((build, index) => (
+          <li key={build.slug} className="min-w-0">
+            <OwnTile build={build} index={shown.length + index} headingAs={headingAs} />
+          </li>
+        ))}
     </Stagger>
   );
 }
@@ -123,5 +131,47 @@ function Tile({ client, index, wide, headingAs: Heading = "h3" }: TileProps) {
         </div>
       </div>
     </Link>
+  );
+}
+
+type OwnTileProps = {
+  build: OwnBuild;
+  index: number;
+  headingAs?: "h2" | "h3";
+};
+
+/** One of d2a's own builds: the same card, but not a link (no case study yet). */
+function OwnTile({ build, index, headingAs: Heading = "h3" }: OwnTileProps) {
+  const { image } = build;
+
+  return (
+    <article className="flex h-full flex-col gap-5 rounded-3xl bg-ink/[0.04] p-4 sm:gap-6 sm:p-6">
+      <Reveal
+        variant="image"
+        className="relative aspect-square w-full overflow-hidden rounded-2xl bg-ink/10 sm:aspect-[16/10]"
+      >
+        <picture>
+          <source type="image/avif" srcSet={`${image.src}.avif`} width={image.width} height={image.height} />
+          <img
+            src={`${image.src}.webp`}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover object-left-top"
+          />
+        </picture>
+      </Reveal>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-baseline justify-between gap-4 text-sm font-semibold text-ink/70">
+          <span>{String(index + 1).padStart(2, "0")}</span>
+          <span className="text-right">{ownBuildLabel}</span>
+        </div>
+        <Heading className="mt-4 text-3xl tracking-[-0.03em] lg:text-4xl">{build.name}</Heading>
+        <p className="mt-3 max-w-xl text-ink/75">{build.summary}</p>
+      </div>
+    </article>
   );
 }

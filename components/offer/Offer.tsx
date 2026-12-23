@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { AT_WORK_ATTR, isAtWork } from "@/components/layout/floats";
 import { FOOTER_SCENE } from "@/components/layout/FooterScene";
 import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
 import { OFFER_PRESET, useMediaQuery, whenLoaderGone } from "@/components/motion";
@@ -102,7 +103,11 @@ function armZones(fire: () => void): () => void {
   };
   const restart = () => {
     stop();
-    if (inView.size > 0) timer = window.setTimeout(fire, offer.delayMs);
+    // Never mid-flight (the home work section's dark stage): the next scroll starts the wait again.
+    if (inView.size > 0)
+      timer = window.setTimeout(() => {
+        if (!isAtWork()) fire();
+      }, offer.delayMs);
   };
   const observer = new IntersectionObserver(
     (entries) => {
@@ -335,10 +340,16 @@ export function Offer() {
           className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 bg-transparent md:bottom-8 md:left-8 md:translate-x-0"
         >
           {/* At the footer: faded out and inert (no clicks, not focusable), back on scrolling up. */}
+          {/* Also while the home work flight's dark fills the screen (data-at-work, floats.ts):
+              set here if it comes in mid-flight, then by the flight. */}
           <div
+            ref={(el) => {
+              el?.toggleAttribute(AT_WORK_ATTR, isAtWork());
+            }}
+            data-offer-float
             inert={atFooter === true}
             className={cn(
-              "transition-[opacity,visibility] duration-500 ease-kinetic",
+              "transition-[opacity,visibility] duration-500 ease-kinetic data-at-work:invisible data-at-work:opacity-0",
               atFooter && "invisible opacity-0",
             )}
           >

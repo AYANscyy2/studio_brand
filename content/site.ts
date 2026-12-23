@@ -905,6 +905,278 @@ export const clients: CaseStudy[] = [
   },
 ];
 
+/**
+ * An image in public/work/flight, named without its extension: each one
+ * ships as .avif and .webp (the ring: .webp only). width and height are its
+ * real pixel size.
+ */
+export type FlightImage = { src: string; width: number; height: number };
+
+// The flight's helpers are marked free of side effects, so the bundler drops their data from
+// every client bundle (it reaches the flight as props from the server: WorkFlight.tsx).
+/*#__NO_SIDE_EFFECTS__*/
+const flightImage = (name: string, width: number, height: number): FlightImage => ({
+  src: `/work/flight/${name}`,
+  width,
+  height,
+});
+
+/** "Our own build": Godhuli and Visus are d2a's own builds, never shown as clients. */
+export const ownBuildLabel = "Our own build";
+
+export type OwnBuild = {
+  slug: string;
+  name: string;
+  /** One line: what it is. */
+  summary: string;
+  /** Its home page (the /work card). */
+  image: FlightImage & { alt: string };
+};
+
+/** d2a's own builds, on /work after the clients. Not clients: never in `clients` or on /creators. */
+const godhuliSummary = "A jewellery store lit by the hour.";
+
+export const ownBuilds: OwnBuild[] = [
+  {
+    slug: "godhuli",
+    name: "Godhuli",
+    summary: godhuliSummary,
+    image: {
+      ...flightImage("godhuli/home", 1374, 859),
+      alt: "Godhuli’s jewellery store homepage: “Gold for the wedding hour.” over a gold jhumka.",
+    },
+  },
+  {
+    slug: "visus",
+    name: "Visus",
+    summary: "Fourteen guided eye checks in the browser.",
+    image: {
+      ...flightImage("visus/home", 1333, 817),
+      alt: "Visus’s homepage: “Quick eye checks, right in your browser.” beside a large eye.",
+    },
+  },
+];
+
+
+/**
+ * A piece that flies past on the way to a project (components/home/WorkFlight.tsx):
+ * x, y = where it sits off the path (px at the design size), depth = how far
+ * along the path, then its size and corner radius. Farthest first, so nearer
+ * ones cover them.
+ */
+export type FlightPiece = {
+  image: FlightImage;
+  x: number;
+  y: number;
+  depth: number;
+  width: number;
+  height: number;
+  corner: number;
+};
+
+type PieceRow = [image: FlightImage, x: number, y: number, depth: number, width: number, height: number, corner: number];
+/*#__NO_SIDE_EFFECTS__*/
+const pieces = (rows: PieceRow[]): FlightPiece[] =>
+  rows.map(([image, x, y, depth, width, height, corner]) => ({ image, x, y, depth, width, height, corner }));
+
+/** A project in the home work flight. */
+export type WorkFlightProject = {
+  name: string;
+  line: string;
+  /** The desktop home page; `homeSmall` below 900px wide. */
+  home: FlightImage;
+  homeSmall: FlightImage;
+  /** The home page's next screen: the desktop page scrolls on to it at the stop. None: a shorter stop. */
+  second?: FlightImage;
+  phone: FlightImage;
+  pieces: { desktop: FlightPiece[]; phone: FlightPiece[] };
+  /** The case study. Empty: no button. */
+  href: string;
+};
+
+const godhuli = {
+  lagnaPhoto: flightImage("godhuli/photo-lagna", 700, 700),
+  choker: flightImage("godhuli/photo-choker", 529, 260),
+  grid: flightImage("godhuli/product-grid", 960, 600),
+  lagnaPage: flightImage("godhuli/lagna-page", 960, 600),
+  goldenHour: flightImage("godhuli/photo-golden-hour", 458, 609),
+  product: flightImage("godhuli/product-page", 960, 600),
+};
+const creamery = {
+  second: flightImage("bombay-creamery/home-2", 960, 600),
+  taste: flightImage("bombay-creamery/taste-page", 960, 600),
+  scoopsPhoto: flightImage("bombay-creamery/photo-scoops", 700, 700),
+  scoopsPage: flightImage("bombay-creamery/scoops-page", 960, 600),
+  tubs: flightImage("bombay-creamery/tubs", 760, 479),
+};
+const unplan = {
+  second: flightImage("unplan/home-2", 960, 600),
+  mountain: flightImage("unplan/photo-mountain", 388, 242),
+  headline: flightImage("unplan/headline", 760, 148),
+  travellers: flightImage("unplan/travellers", 700, 700),
+};
+
+/**
+ * The home "Sites we've built" flight: three to five projects, in this
+ * order. The others wait on the wall at the end (`workWall`).
+ */
+export const workFlight: WorkFlightProject[] = [
+  {
+    name: "Godhuli",
+    line: `${godhuliSummary} ${ownBuildLabel}.`,
+    home: flightImage("godhuli/home", 1374, 859),
+    homeSmall: flightImage("godhuli/home-small", 900, 563),
+    second: flightImage("godhuli/home-2", 960, 600),
+    phone: flightImage("godhuli/phone", 485, 992),
+    pieces: {
+      desktop: pieces([
+        [godhuli.lagnaPhoto, -610, -120, 900, 380, 380, 20],
+        [godhuli.choker, 640, -190, 420, 520, 256, 20],
+        [godhuli.grid, -690, 170, 240, 560, 350, 20],
+        [godhuli.lagnaPage, -40, -520, -60, 720, 450, 20],
+        [godhuli.goldenHour, 610, 150, -420, 380, 505, 20],
+        [godhuli.product, -700, -120, -640, 620, 388, 20],
+      ]),
+      phone: pieces([
+        [godhuli.choker, -110, 240, 420, 260, 128, 14],
+        [godhuli.lagnaPhoto, 130, -230, 60, 200, 200, 14],
+        [godhuli.product, 120, 235, -360, 290, 181, 14],
+        [godhuli.goldenHour, -120, -250, -640, 190, 253, 14],
+      ]),
+    },
+    // TODO(ayan): a case-study page or the live link for Godhuli. Empty: no button.
+    href: "",
+  },
+  {
+    name: "Bombay Creamery",
+    line: "Partner and distributor enquiries for an ice-cream brand.",
+    home: flightImage("bombay-creamery/home", 1600, 1000),
+    homeSmall: flightImage("bombay-creamery/home-small", 900, 562),
+    second: creamery.second,
+    phone: flightImage("bombay-creamery/phone", 485, 992),
+    pieces: {
+      desktop: pieces([
+        [creamery.taste, 700, 90, 560, 600, 375, 20],
+        [creamery.scoopsPhoto, -620, 170, 280, 430, 430, 20],
+        [creamery.scoopsPage, 30, -520, -20, 700, 438, 20],
+        [creamery.second, 690, -170, -380, 620, 388, 20],
+        [creamery.tubs, -690, -90, -640, 620, 391, 20],
+      ]),
+      phone: pieces([
+        [creamery.taste, -110, 245, 460, 280, 175, 14],
+        [creamery.scoopsPhoto, 125, -235, 100, 200, 200, 14],
+        [creamery.second, 110, 240, -340, 290, 181, 14],
+        [creamery.tubs, -90, -250, -640, 300, 189, 14],
+      ]),
+    },
+    href: "/work/bombay-creamery",
+  },
+  {
+    name: "Unplan",
+    line: "Creator-led group trips, with search, host dashboard and chat.",
+    home: flightImage("unplan/home", 1600, 1000),
+    homeSmall: flightImage("unplan/home-small", 900, 562),
+    second: unplan.second,
+    phone: flightImage("unplan/phone", 600, 1200),
+    pieces: {
+      desktop: pieces([
+        [unplan.mountain, 640, -200, 620, 420, 264, 18],
+        [unplan.second, -710, 120, 260, 620, 388, 20],
+        [unplan.headline, 20, -440, -60, 760, 148, 16],
+        [unplan.travellers, 620, 90, -420, 430, 430, 20],
+        [unplan.mountain, -650, -190, -640, 500, 314, 18],
+      ]),
+      phone: pieces([
+        [unplan.headline, 90, 250, 440, 290, 56, 12],
+        [unplan.second, -100, -240, 80, 290, 181, 14],
+        [unplan.travellers, -110, 225, -360, 200, 200, 14],
+        [unplan.mountain, 100, -250, -640, 270, 170, 14],
+      ]),
+    },
+    href: "/work/unplan",
+  },
+];
+
+/** The flight's own words. The wall's button opens /work. */
+export const workFlightText = {
+  title: "Sites we’ve built.",
+  button: "Read the case study",
+  skip: "Skip to all our work",
+  end: {
+    title: "And there’s more.",
+    line: "Every site we’ve built, with the story behind each one.",
+    button: "See all work",
+    href: "/work",
+  },
+} as const;
+
+/** A poster on the wall: its wine version and its real colours (public/work/flight/posters). */
+export type WallPoster = { wine: FlightImage; real: FlightImage };
+
+/*#__NO_SIDE_EFFECTS__*/
+const poster = (name: string): WallPoster => ({
+  wine: flightImage(`posters/${name}-wine`, 420, 560),
+  real: flightImage(`posters/${name}`, 420, 560),
+});
+
+/** A poster that flies past on the way to the wall: x, y off the path (px), its distance in front of the wall, its width. */
+export type PassingPoster = { poster: WallPoster; x: number; y: number; ahead: number; width: number };
+
+type PassRow = [name: string, x: number, y: number, ahead: number, width: number];
+/*#__NO_SIDE_EFFECTS__*/
+const passing = (rows: PassRow[]): PassingPoster[] =>
+  rows.map(([name, x, y, ahead, width]) => ({ poster: poster(name), x, y, ahead, width }));
+
+/*#__NO_SIDE_EFFECTS__*/
+const posters = (names: string[]) => names.map(poster);
+
+/**
+ * The wall of posters at the end of the flight, in columns (7 on desktop,
+ * 3 on phones), top to bottom. Add a project = add its posters here.
+ */
+export const workWall: Record<"desktop" | "phone", { columns: WallPoster[][]; passing: PassingPoster[] }> = {
+  desktop: {
+    columns: [
+      posters(["unplan-2", "godhuli-5", "bombay-creamery-1", "godhuli-10"]),
+      posters(["godhuli-2", "unplan-phone", "visus-1", "bombay-creamery-4"]),
+      posters(["bombay-creamery-2", "godhuli-1", "zharnyx-phone", "unplan-5"]),
+      posters(["godhuli-4", "godhuli-8", "godhuli-6", "bombay-creamery-5"]),
+      posters(["godhuli-phone", "bombay-creamery-3", "godhuli-7", "unplan-1"]),
+      posters(["visus-2", "godhuli-9", "zharnyx-1", "bombay-creamery-phone"]),
+      posters(["godhuli-3", "unplan-4", "visus-phone", "unplan-3"]),
+    ],
+    passing: passing([
+      ["godhuli-1", -600, -190, 1900, 240],
+      ["bombay-creamery-2", 620, 150, 1680, 250],
+      ["visus-1", 470, -280, 1450, 220],
+      ["unplan-1", -520, 250, 1250, 230],
+      ["godhuli-3", -720, -200, 1060, 230],
+      ["zharnyx-1", 700, 120, 900, 220],
+    ]),
+  },
+  phone: {
+    columns: [
+      posters(["godhuli-2", "unplan-phone", "visus-1", "bombay-creamery-4"]),
+      posters(["godhuli-phone", "bombay-creamery-3", "godhuli-7", "unplan-1"]),
+      posters(["godhuli-3", "zharnyx-1", "visus-phone", "bombay-creamery-1"]),
+    ],
+    passing: passing([
+      ["godhuli-1", -150, -230, 1850, 150],
+      ["bombay-creamery-2", 160, 230, 1550, 150],
+      ["unplan-1", -170, 210, 1250, 140],
+      ["visus-1", 170, -230, 950, 140],
+    ]),
+  },
+};
+
+/** The lit ring round the "See all work" button (WebP only). */
+export const workRing = flightImage("ring", 1200, 1200);
+
+/** The flight's data reaches its client code as props from the server, so none of it is in the shared bundle. */
+export type WorkFlightText = typeof workFlightText;
+export type WorkWall = typeof workWall;
+export type WorkRing = typeof workRing;
+
 export type FaqItem = { question: string; answer: string };
 
 // Every answer restates the 2026 rate card.

@@ -27,6 +27,12 @@
   --color-night: #40253a;       /* the glow at the heart of the sky */
   --color-night-deep: #27191f;  /* the sky halfway out (then Ink) */
   --color-paper: #fbf6ee;       /* the order slip on /contact. Error red 6.1:1, ink/65 5.9:1 on it */
+  /* Home work flight only (components/home/WorkFlight.tsx, WorkStill.tsx) */
+  --color-bezel: #1b191a;       /* the phones' frame */
+  --color-poster: #1b0d15;      /* a wall poster's frame before its picture is in */
+  --color-wine-bright: #b65a82; /* the "See all work" moon: its lit side */
+  --color-wine-deep: #8f3f61;   /* … its shaded side */
+  --color-rim: #f8e0c9;         /* the round window's lit edge */
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
@@ -47,6 +53,12 @@
    home hero shows its whole video frame instead of cropping the left side off,
    which would slide the Spark shape behind the headline (components/home/Hero.tsx). */
 @custom-variant hero-fit (@media (width >= 64rem) and (width < 80rem) and (orientation: landscape) and (max-aspect-ratio: 16 / 9));
+
+/* The home work flight runs only with JavaScript and motion allowed; else the
+   still layout (WORK_FLIGHT_PRESET.query). flight-wide: its desktop layout
+   (900px and wider, wider than tall); the phone layout otherwise. */
+@custom-variant flight (@media (scripting: enabled) and (prefers-reduced-motion: no-preference));
+@custom-variant flight-wide (@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 900px) and (orientation: landscape));
 
 @layer base {
   :root {
@@ -402,6 +414,168 @@ html[data-loader="pending"] .d2a-loader {
 .footer-scene [data-footer-cta]:focus-within :is([data-cta-item], [data-cta-line], [data-cta-buttons] > *) {
   opacity: 1 !important;
   transform: none !important;
+}
+
+/* Home work flight (components/home/WorkFlight.tsx; its motion is in
+   work-flight/engine.ts) and its still layout (WorkStill.tsx). Plain ink,
+   one warm light behind each desktop screen; the gradients and sizes are
+   the approved design's. In the components layer, so utilities win. */
+
+/* A refresh mid-flight: the plain ink stage from the first frame, and no
+   floating buttons while it fills the screen, until the engine takes over
+   (work-flight/dark.ts). Outside the layers, to beat `invisible`. */
+html[data-flight-dark] [data-f-stage] {
+  visibility: visible;
+}
+html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@layer components {
+  .flight-mid {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    will-change: transform, opacity;
+  }
+  .flight-title {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+  /* The one warm light behind each desktop screen: its falloff, stop by stop
+     (copied from the design: warm white at the heart, a peach haze at the edge). */
+  .flight-halo {
+    background: radial-gradient(
+      closest-side,
+      rgb(255 248 236 / 0.9) 0%,
+      rgb(251 238 225 / 0.8302) 0.9%,
+      rgb(248 228 213 / 0.6922) 2.92%,
+      rgb(244 218 201 / 0.5335) 5.81%,
+      rgb(240 208 189 / 0.3836) 9.47%,
+      rgb(236 198 178 / 0.2588) 13.84%,
+      rgb(232 187 166 / 0.1646) 18.87%,
+      rgb(228 177 154 / 0.0989) 24.53%,
+      rgb(224 167 142 / 0.0563) 30.78%,
+      rgb(222 160 134 / 0.0304) 37.6%,
+      rgb(222 160 134 / 0.0156) 44.98%,
+      rgb(222 160 134 / 0.0076) 52.89%,
+      rgb(222 160 134 / 0.0035) 61.32%,
+      rgb(222 160 134 / 0.0015) 70.26%,
+      rgb(222 160 134 / 0.0006) 79.69%,
+      rgb(222 160 134 / 0.0002) 89.61%,
+      rgb(222 160 134 / 0) 100%
+    );
+  }
+  /* Ink all round the wall, lit only round the button. */
+  .flight-night {
+    background: radial-gradient(
+      closest-side,
+      transparent 0,
+      color-mix(in srgb, var(--color-ink) 3%, transparent) 5%,
+      color-mix(in srgb, var(--color-ink) 16%, transparent) 9%,
+      color-mix(in srgb, var(--color-ink) 42%, transparent) 13%,
+      color-mix(in srgb, var(--color-ink) 72%, transparent) 17.5%,
+      color-mix(in srgb, var(--color-ink) 92%, transparent) 22%,
+      var(--color-ink) 27%
+    );
+  }
+  /* The still wall's version: lit round the button, ink at the edges. */
+  .flight-still-night {
+    background: radial-gradient(
+      ellipse 62% 72% at 50% 42%,
+      transparent 0,
+      color-mix(in srgb, var(--color-ink) 45%, transparent) 55%,
+      var(--color-ink) 100%
+    );
+  }
+  /* Under "And there's more." */
+  .flight-floor {
+    background: linear-gradient(
+      to top,
+      var(--color-ink) 12%,
+      color-mix(in srgb, var(--color-ink) 90%, transparent) 32%,
+      color-mix(in srgb, var(--color-ink) 50%, transparent) 62%,
+      transparent
+    );
+  }
+  .flight-dot {
+    background: radial-gradient(circle at 62% 30%, var(--color-wine-bright), var(--color-wine) 45%, var(--color-wine-deep));
+  }
+  /* The round window's edge: a disc just larger than the window. */
+  .flight-disc {
+    background: linear-gradient(215deg, var(--color-rim), var(--color-wine-light) 45%, var(--color-wine));
+  }
+  /* The wall: perspective here, each column moved on its own (preserve-3d made posters vanish). */
+  .flight-wall {
+    position: absolute;
+    left: 50%;
+    top: 47%;
+    width: 0;
+    height: 0;
+    perspective: 1600px;
+    perspective-origin: 0 0;
+  }
+  .flight-col {
+    position: absolute;
+    left: -118px;
+    top: -670px;
+    width: 236px;
+    transform-origin: 118px 670px;
+  }
+  /* The columns drift (and the ring turns) only while the wall is on screen: [data-run]. */
+  .flight-track {
+    animation: flight-rise 80s linear infinite paused;
+    will-change: transform;
+  }
+  .flight-track-down {
+    animation-direction: reverse;
+  }
+  .flight-turn {
+    animation: flight-turn 90s linear infinite paused;
+  }
+  [data-run] .flight-track,
+  [data-run] .flight-turn {
+    animation-play-state: running;
+  }
+  .flight-poster {
+    position: relative;
+    width: 236px;
+    height: 315px;
+    margin: 0 0 20px;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--color-poster);
+  }
+  .flight-poster img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .flight-real {
+    opacity: 0;
+    transition: opacity 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .flight-poster[data-on] .flight-real {
+    opacity: 1;
+  }
+}
+
+@keyframes flight-rise {
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+@keyframes flight-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* Lenis Smooth Scroll */

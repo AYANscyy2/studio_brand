@@ -369,6 +369,36 @@ export const FOOTER_PRESET = {
 } as const;
 
 /**
+ * Home work flight (components/home/WorkFlight.tsx). The path, positions and
+ * per-layout numbers are in components/home/work-flight/layout.ts (copied
+ * from the approved design); these are the loop's own timings.
+ */
+export const WORK_FLIGHT_PRESET = {
+  /** The flight runs only here; otherwise the still layout. Same rule as the `flight:` variant in globals.css. */
+  query: "(scripting: enabled) and (prefers-reduced-motion: no-preference)",
+  /** The phone layout: below 900px wide, or taller than wide. Else desktop (`flight-wide:`). */
+  phoneQuery: "(width < 900px), (orientation: portrait)",
+  /** Touch (no Lenis): the view follows the scroll by this share of the distance each frame. */
+  glide: 0.14,
+  /** The mouse tilt follows the pointer by this share each frame. */
+  mouse: 0.08,
+  /** Pointing at the button eases in and out by this share each frame. */
+  hover: 0.14,
+  /** The round window opens in this long (ms). */
+  openMs: 1500,
+  /** Project 1's images (and the flight's code) load when the section is this many screens away. */
+  loadAhead: 1.5,
+  /** Touch: resizes that change only the height by less than this (px: the address bar) are ignored. */
+  addressBar: 120,
+  /** Without a mouse, one poster at a time shows its real colours: the first after this long (ms), then every `wakeEvery`, each for `wakeFor`. */
+  wakeFirst: 900,
+  wakeEvery: 1500,
+  wakeFor: 4200,
+  /** After pointing at the button, they start again this long (ms) later. */
+  wakeAfterBloom: 1800,
+} as const;
+
+/**
  * Night heroes on /about and /contact. Each plays once, after the loader,
  * beside the hero's own RevealSequence, the same on phone and desktop.
  * - moons: the five phases light up in order (opacity only).

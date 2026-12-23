@@ -128,6 +128,8 @@ and framer-motion where it's already used.
 - Sticky layouts use CSS `position: sticky`, not GSAP pinning. On mobile, keep
   the reveals but make them shorter and cheaper (headings still split by
   words, set up near the screen; no pinning; heroes scroll normally on phones).
+  Exception to "no pinning" on phones: the home work section uses a sticky
+  stage on every screen size.
 - Never tween transforms on an element hidden with `display: none` (e.g. the
   unused one of two layouts that are both in the HTML): GSAP moves it into
   `<html>` to measure it, which restyles the whole page each time. Animate only
@@ -159,6 +161,8 @@ client names or offer terms (put those in HTML over or beside it).
 - Real content only: no invented team members, stats, testimonials, awards or
   projects. The only clients are Bombay Creamery, Unplan and Zharnyx. Show
   client results only once Ayan says the client has approved them.
+- Godhuli and Visus are d2a's own builds. They're always labelled "Our own
+  build", never shown as clients.
 - The problem slider shows example products, always labelled "for example".
   They are not clients.
 - No crossed-out prices, fake urgency or countdowns. Prices are final with no
@@ -188,6 +192,8 @@ client names or offer terms (put those in HTML over or beside it).
   uses the compact `PageHero` so its real content shows in the first screen.
   /about and /contact have their own night heroes (moon phases, order slip)
   instead of `PageHero`.
+  The home work section (`WorkFlight`): plain ink, one warm light behind the
+  screen. No dots, borders, progress bars or coloured glows.
   Over an ink hero the navbar is see-through with the ivory logo and an
   outline button; over ivory sections it's an ivory bar with the ink logo and
   the wine button.

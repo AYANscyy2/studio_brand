@@ -35,7 +35,7 @@ export default function WorkPage() {
 
       <Section as="div">
         <Container>
-          <CaseStudyGrid headingAs="h2" />
+          <CaseStudyGrid headingAs="h2" withOwnBuilds />
         </Container>
       </Section>
       {/* After the first case study (CaseStudyGrid marks it). */}

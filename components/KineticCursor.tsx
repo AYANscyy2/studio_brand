@@ -7,6 +7,8 @@ import { usePointerFine, useReducedMotion } from "@/components/motion";
 /**
  * Custom cursor: a wine dot that follows the mouse on a spring and grows over
  * links and buttons (with an optional label from data-cursor="…").
+ * data-cursor-plain keeps the small dot over an element with its own hover
+ * look (the home work wall's "See all work" moon), so it never covers its label.
  * Only on a precise pointer and when motion is allowed; touch keeps the
  * normal cursor.
  */
@@ -39,7 +41,7 @@ function Cursor() {
     const handleHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const interactive = target.closest("button, a, input, textarea, select, [data-cursor]");
-      setIsHovering(Boolean(interactive));
+      setIsHovering(Boolean(interactive) && !interactive?.hasAttribute("data-cursor-plain"));
       setCursorText(interactive?.getAttribute("data-cursor") ?? "");
     };
 

@@ -7,7 +7,7 @@ import { Packages } from "@/components/home/Packages";
 import { Problem } from "@/components/home/Problem";
 import { Process } from "@/components/home/Process";
 import { WhatYouGet } from "@/components/home/WhatYouGet";
-import { Work } from "@/components/home/Work";
+import { AfterWork, Work } from "@/components/home/Work";
 import { Marquee } from "@/components/motion";
 import { niches, studio } from "@/content/site";
 import { openGraphBase, twitterBase } from "@/lib/metadata";
@@ -30,7 +30,10 @@ export default function Home() {
       <Process />
       <Packages />
       <Work />
-      <WhatYouGet />
+      {/* Slides up over the end of the work flight. */}
+      <AfterWork>
+        <WhatYouGet />
+      </AfterWork>
       <FreeConcept />
       <Faq />
     </>

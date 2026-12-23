@@ -1597,6 +1597,102 @@ the "10% off" pill showed for a moment and went.
   once and stays. The 56 checks from this phase still pass. Lint + build
   pass.
 
+## Phase — Work flight ✓ (2026-12-24; real-phone check open)
+
+The home "Sites we've built" cards become a scroll flight through our work.
+The title sits on ivory; scrolling flies into the dot of the "i" in "built"
+and the dark opens inside it. Then three projects (Godhuli, Bombay Creamery,
+Unplan): real pages and photos of each fly past, its desktop and phone
+versions land together with one warm light behind them, the words stand
+beside them (swapping sides each time) and the desktop page scrolls on by one
+screen. At the end a light opens over a wall of posters with a round "See
+all work" button; clicking it opens /work through a growing round window.
+Design: canvas "d2a Work section, 8 directions", page "Final" (desktop and
+phone), chosen by Ayan 2026-12-24. The reference's numbers and maths are
+copied, not re-tuned.
+
+### Build
+
+- [x] Content (`content/site.ts`): `workFlight` (name, line, home, second
+  screen, phone, pieces for desktop and phone, optional `href`; 3–5
+  projects, a project with no second screen gets a shorter stop),
+  `workWall` (poster columns, wine + real colour), `ownBuilds` (Godhuli,
+  Visus). Godhuli is our own build, never a client; its `href` is empty
+  (`TODO(ayan)`) and its button hidden. No results or numbers. The
+  helpers are marked side-effect free, so none of this data is in any
+  client bundle: it reaches the flight as props from the server.
+- [x] `components/home/WorkFlight.tsx` (server: the frame, box height and
+  title, right before any code runs) in `Work.tsx`; in
+  `components/home/work-flight/`: `FlightControl.tsx` (the only part in the
+  first load: the links and a watch on the section), `Stage.tsx` and
+  `engine.ts` (loaded ~1.5 screens ahead), `layout.ts` (the numbers),
+  `dark.ts` (first frame of a refresh mid-flight). `WorkStill.tsx` for
+  reduced motion and no JS. Card grid, intro and button off the home page
+  (`CaseStudyGrid` stays for /work and /creators). `id="work"` kept.
+- [x] Tall box (`len`, in `svh`) with one CSS-sticky stage; the next section
+  starts a screen early and slides up over the dark with rounded top
+  corners (40px desktop, 28px phone). Stage layers 100lvh on a 100svh
+  layout, so no ivory strip when a phone's address bar hides (real phone
+  still to see: Needs from Ayan).
+- [x] Two layouts (phone below 900px or portrait, desktop otherwise), only
+  one rendered; measured on resize only (touch: height-only changes under
+  120px ignored); the dot measured again once Epilogue has loaded. A
+  resize or rotation keeps your place in the flight (also across the
+  layout switch).
+- [x] Motion: `p` from one ScrollTrigger, styles written to refs in one
+  `paint()`, no React state while scrolling, nothing running when still
+  (except the wall's CSS drift and one poster at a time). Lenis position as
+  is; touch adds the 14% glide. Only transform, opacity, visibility and
+  clip-path change. Mouse tilt and the bloom only on fine pointers.
+- [x] "See all work": a real link; a plain click opens the round window
+  (1.5 s) onto ink, then /work. Prefetched when the wall comes on screen;
+  never flashes the old page; Back returns to the wall, window closed.
+- [x] /work shows all five: Godhuli and Visus added as "Our own build",
+  no case-study link, kept out of `clients` and off /creators.
+- [x] Images: `<picture>` AVIF then WebP (ring WebP only), `home-small`
+  below 900px, width and height set. Loaded in order (project 1 ~1.5
+  screens ahead, each next one at the stop before it, wine posters and ring
+  at the last project, real colours once the wall is on screen), decoded
+  before they show. Nothing with the first screen; LCP unchanged. Targets:
+  first project < 300 KB, section < 1.4 MB desktop / 900 KB phone.
+- [x] The offer pill and WhatsApp button fade out and can't be focused
+  while the dark fills the screen; the offer popup never opens mid-flight.
+- [x] Reduced motion / no JS: title on ivory, then the three projects on ink
+  one under another, then a still wall with the button (layout chosen in
+  CSS: `(scripting: enabled) and (prefers-reduced-motion: no-preference)`).
+- [x] Accessibility: a list of the three projects (h3, line, link), then the
+  "See all work" link; alt text on the desktop and phone shots, decorative
+  pieces hidden; "Skip to all our work" before the stage. The list is
+  always in the page (the flight's own words are its picture); Tab moves
+  through it and the flight goes to each project, its button ringed.
+- [x] CLAUDE.md: the three new rules (sticky stage exception, own builds,
+  work section look).
+
+### Checks
+
+- [x] 360×560, 390×664, 390×844, 430×932, 768×1024, 1024×768, 1280×800,
+  1366×650, 1440×900, 1920×1080; 390 and 1440 at the reference's eight
+  stops, next to the pictures: they match.
+- [x] The dark opens exactly from the dot, on both layouts (within a pixel
+  at 390, 1440 and 1920), also before Epilogue has loaded.
+- [x] "Creamery" clear of the phone and the edge at 360 and 390 (17–19px
+  and 22–26px); the button fits at 1024 (56px inside the screen).
+- [x] Posters reach both edges at every size.
+- [x] Fast scroll to the end and back, resize mid-flight, rotate, reload
+  halfway: always the right picture, never an empty frame. A refresh
+  mid-flight is plain ink from the first frame until the code runs.
+- [x] Click, Back, click again; also on a slow connection (window holds ink
+  until /work is ready). Ctrl/middle click open a new tab.
+- [x] `/#work` lands on the title.
+- [x] "How it works" and everything after still trigger at the right place
+  (same as before the change).
+- [x] 4× CPU: steady while scrolling (real GPU: 60 fps at 390, 1440 and
+  1920, no long tasks), idle when still. Images in order.
+- [x] Lighthouse mobile before and after: LCP and CLS no worse (LCP
+  6.0 s vs 5.9–6.0 s on the same machine, CLS 0).
+- [x] Keyboard only; reduced motion; JavaScript off.
+- [x] `npm run lint && npm run build` pass.
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -1681,6 +1777,19 @@ the "10% off" pill showed for a moment and went.
 
 ## Needs from Ayan
 
+- [ ] **Godhuli: a case study or the live link** (2026-12-24): its
+      "Read the case study" button is hidden until `href` in `workFlight`
+      (`content/site.ts`, `TODO(ayan)`) has one. Godhuli and Visus are
+      shown as "Our own build", never as clients.
+- [ ] **OK from Unplan and Zharnyx** (2026-12-24): their pages are on the
+      home work wall's posters (and Unplan in the flight). Confirm both are
+      happy to have their pages shown.
+- [ ] **The work flight on a real phone and laptop** (2026-12-24): scroll
+      the home page through "Sites we've built" to the wall and on. It
+      should fly smoothly; on a phone, when the address bar hides, no
+      ivory strip should show under the dark. Turn the phone sideways
+      mid-flight: you should stay on the same project. Tap "See all work":
+      the round window opens, then /work; Back returns to the wall.
 - [ ] **Refresh on a real phone and laptop** (2026-12-23): open any page,
       scroll halfway and refresh, then click between pages. Nothing should
       blink or freeze; the hero words rise one by one, and the headings on
@@ -2034,6 +2143,18 @@ the "10% off" pill showed for a moment and went.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-24 · Work flight (from Ayan's design pack, chosen 2026-12-24). Home "Sites we've built" is now a scroll
+  flight: into the dot of the "i", Godhuli, Bombay Creamery and Unplan (desktop + phone, one warm light, words
+  swapping sides), then the poster wall and "See all work" opening /work through a round window. Reference numbers
+  and maths copied; 390 and 1440 match the eight reference pictures. Built as a server frame, a small client control,
+  and the stage + engine loaded ~1.5 screens ahead, with the data as props from the server (no flight data in any
+  client bundle), so mobile LCP is unchanged (6.0 s vs 5.9–6.0 s). Godhuli and Visus on /work as "Our own build".
+  Also: a list of the projects for screen readers and the keyboard (Tab flies to each), a refresh mid-flight is ink
+  from the first frame (`dark.ts`), resize/rotation keep your place, the custom cursor stays a dot over the moon
+  (`data-cursor-plain`), and the offer popup waits until you're out of the flight. Budgets: first project 190 KB,
+  desktop 1.30 MB, phone 0.85 MB. Real GPU at 4× CPU: 60 fps. The design pack, prompt and reference were deleted
+  and never committed. `npm run build` failed twice with a Turbopack "next/font/google queries" error and passed
+  each time on rerun (looks like a cache flake). Lint + build pass. No phase is marked next.
 - 2026-12-24 · Refresh follow-up (Ayan, dev server): navbar showed only the "2" after a refresh halfway down,
   the problem slider jumped, and the pill flashed in the hero. Navbar look moved to `html[data-nav-look]`, set by a
   head script on the first frame, at once (`nav-look.ts`). Slider: start frame set off screen; already on screen,
