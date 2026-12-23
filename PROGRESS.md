@@ -1659,10 +1659,9 @@ should rise word by word with a smooth ease. Measured on the built site
       scroll halfway and refresh, then click between pages. Nothing should
       blink or freeze; the hero words rise one by one, and the headings on
       screen stay put after a refresh. Tell me where anything still catches.
-- [ ] **The PDF in `public/`** (2026-12-23): an untracked PDF sits in
-      `public/`. It isn't committed, but `npm run build` copies everything in
-      `public/` into the site, so a deploy from this folder would publish it.
-      Move it out of `public/` unless it's meant to be on the site.
+- [x] **The PDF in `public/`** (2026-12-23): an untracked PDF sat in
+      `public/`, which `npm run build` copies into the site. Removed (moved
+      to the Trash) at Ayan's request; never committed.
 - [ ] **/contact test message on a preview deploy** (2026-12-23): send the
       order slip once with your own details. It should reach MongoDB
       (`enquiries`), the Sheet and business@d2astudio.in, exactly as the old
