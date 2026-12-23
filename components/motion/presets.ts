@@ -334,13 +334,14 @@ export const PROBLEM_PRESET = {
  * the scroll (0 = the sky's top reaches the bottom of the screen, 1 = the
  * sky's bottom does). The moon rises from this share of the sky's height
  * below its place, easing into it; phones (below lg) rise less. The call to
- * action stays invisible while it rises and fades up from `text.at`.
+ * action stays invisible while it rises, then comes in piece by piece.
  * `scrub` is the catch-up in seconds, so it glides instead of following
  * each wheel step. The ring's slow drift is CSS (eclipse-drift in globals.css).
  */
 export const FOOTER_PRESET = {
   rise: { desktop: 0.34, phone: 0.15, ease: "power2.out" },
-  text: { at: 0.7, y: 24, ease: "power2.out" },
+  /** Logo, headline lines, buttons: the first starts at `at`, the next `step` later, each takes `duration` (the last ends at 1). */
+  text: { at: 0.5, step: 0.08, duration: 0.18, y: 24, ease: "power2.out" },
   scrub: 0.8,
   /** From Tailwind's lg the desktop layout and rise apply; below it, the phone ones. */
   desktopQuery: "(min-width: 64rem)",

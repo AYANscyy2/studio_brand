@@ -1304,8 +1304,10 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
 - [x] Motion: rise tied to the scroll (`FOOTER_PRESET`: 34% from `lg`, 15%
   below, easing into place, scrub smoothed 0.8 s), done when the sky's
   bottom reaches the screen's bottom. The call to action is invisible while
-  the moon rises and fades up over the last 30% (Ayan, 2026-12-23; replaces
-  `RevealText` / `Reveal` here); tabbing into it shows it at once. Drift: CSS, ±16°, 24 s each way, paused off screen.
+  the moon rises; then, still with the scroll, the logo, each headline line
+  (through its own mask) and each button come in one after another (Ayan,
+  2026-12-23; replaces `RevealText` / `Reveal` here); tabbing into it shows
+  it all at once. Drift: CSS, ±16°, 24 s each way, paused off screen.
   Reduced motion / no JS: still, in place.
 - [x] Offer pill fades out and is `inert` while the footer is on screen;
   the WhatsApp button hides on `data-at-footer` (its own attribute).
@@ -1752,6 +1754,9 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Footer: the call to action comes in piece by piece with the scroll: logo, "Ready to sell", "beyond the
+  DMs?" (each line rising through a mask), then each button, from halfway through the rise to its end. Final layout
+  unchanged at 390 and 1440; focus, reduced motion and no JS show it all. 4× CPU: no frame over 33 ms. Lint + build pass.
 - 2026-12-23 · Footer: text hidden while the moon rises, fading up (opacity + 24px) over the last 30% of the rise, on
   the same scroll timeline; the moon eases into place and the scrub glides (0.8 s) instead of following each wheel
   step. Keyboard focus inside shows it at once; reduced motion / no JS: all in place. 4× CPU: no frame over 33 ms.

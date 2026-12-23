@@ -371,9 +371,9 @@ html[data-loader="pending"] .d2a-loader {
   }
 }
 
-/* The call to action fades in as the moon settles (FooterScene); tabbing
-   into it before then shows it at once. */
-.footer-scene [data-footer-cta]:focus-within {
+/* The call to action comes in piece by piece as the moon settles
+   (FooterScene); tabbing into it before then shows it all at once. */
+.footer-scene [data-footer-cta]:focus-within :is([data-cta-item], [data-cta-line], [data-cta-buttons] > *) {
   opacity: 1 !important;
   transform: none !important;
 }

@@ -36,18 +36,25 @@ export function Footer() {
         <div data-footer-cta className="absolute inset-x-5 top-[calc(var(--moon-y)_-_var(--moon-r))] bottom-0 flex flex-col items-center justify-center gap-6 pb-4 text-center lg:gap-[30px]">
           <Link
             href="/"
+            data-cta-item
             aria-label={`${studio.name}, home`}
             className="inline-flex rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ivory"
           >
             {/* 116px wide on phones, 132px from lg (the wordmark is 2.64:1, 1.5em tall). */}
             <Logo tone="ivory" decorative className="-m-[0.55em] text-[29.3px] lg:text-[33.4px]" />
           </Link>
+          {/* Each line rises through its own mask (FooterScene); the padding keeps the descenders in it. */}
           <h2 className="text-(length:--cta-size) leading-none font-semibold tracking-[-0.04em]">
-            {footerCta.title[0]}
-            <br />
-            {footerCta.title[1]}
+            {footerCta.title.map((line, i) => (
+              <span key={line} className="-mb-[0.12em] block overflow-hidden pb-[0.12em]">
+                <span data-cta-line className="block">
+                  {line}
+                </span>
+                {i < footerCta.title.length - 1 && " "}
+              </span>
+            ))}
           </h2>
-          <div className="flex w-70 flex-col gap-3 sm:w-auto sm:flex-row">
+          <div data-cta-buttons className="flex w-70 flex-col gap-3 sm:w-auto sm:flex-row">
             <FooterConceptLink />
             <Button href={contact.whatsapp.urlWithMessage} {...external} variant="secondary" tone="ivory">
               <WhatsAppIcon className="size-5" />

@@ -17,8 +17,10 @@ export const FOOTER_SCENE = "[data-footer-scene]";
  *   scroll (smoothed), done when the sky's bottom edge reaches the bottom of
  *   the screen. Transform only, only on the moons on show (the reflection is
  *   hidden below lg). Phones rise less. The call to action is invisible
- *   while the moon rises and fades up as it settles (opacity, not
- *   visibility, so it stays reachable by keyboard; :focus-within shows it).
+ *   while the moon rises; as it settles, the logo, each headline line and
+ *   each button come into view one after another, still with the scroll
+ *   (opacity, not visibility, so they stay reachable by keyboard;
+ *   :focus-within shows them all).
  *   None of this under reduced motion or without JS: all in place.
  * - On screen: data-on-screen runs the ring's CSS drift (paused otherwise),
  *   and data-at-footer hides the floating WhatsApp button, which would
@@ -63,9 +65,20 @@ export function FooterScene({ className, children }: { className?: string; child
         if (moons.length > 0) {
           tl.fromTo(moons, { yPercent: shift * 100 }, { yPercent: 0, ease: rise.ease, duration: 1 }, 0);
         }
-        if (cta) {
-          tl.fromTo(cta, { opacity: 0, y: text.y }, { opacity: 1, y: 0, ease: text.ease, duration: 1 - text.at }, text.at);
-        }
+        // Then, one after another as you scroll: the logo, each headline
+        // line (rising through its mask), each button.
+        const items = cta
+          ? gsap.utils.toArray<HTMLElement>("[data-cta-item], [data-cta-line], [data-cta-buttons] > *", cta)
+          : [];
+        items.forEach((el, i) => {
+          const line = el.hasAttribute("data-cta-line");
+          tl.fromTo(
+            el,
+            line ? { yPercent: 105 } : { opacity: 0, y: text.y },
+            { ...(line ? { yPercent: 0 } : { opacity: 1, y: 0 }), ease: text.ease, duration: text.duration },
+            text.at + i * text.step,
+          );
+        });
         // Keep the timeline 0 → 1 even if one part is missing.
         tl.set({}, {}, 1);
       });
