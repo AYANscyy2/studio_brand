@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils";
  */
 export function Eclipse({ className }: { className?: string }) {
   return (
-    <div aria-hidden="true" data-eclipse-rise className={cn("pointer-events-none absolute inset-0", className)}>
+    <div aria-hidden="true" data-eclipse-rise className={cn("pointer-events-none absolute inset-0 will-change-transform", className)}>
       <div className="absolute top-[calc(var(--moon-y)_-_var(--moon-r))] left-[calc(50%_-_var(--moon-r))] size-[calc(var(--moon-r)_*_2)] rounded-full bg-ink" />
       <div className="eclipse-drift absolute top-[calc(var(--moon-y)_-_var(--ring-side)_/_2)] left-[calc(50%_-_var(--ring-side)_/_2)] size-(--ring-side)">
         <picture>

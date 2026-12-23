@@ -14,9 +14,12 @@ export const FOOTER_SCENE = "[data-footer-scene]";
  * The footer element and its motion (the scene itself is in Footer.tsx).
  *
  * - Rise: as the sky comes into view the moon rises into place, tied to the
- *   scroll, done when the sky's bottom edge reaches the bottom of the screen.
- *   Transform only, only on the moons on show (the reflection is hidden
- *   below lg). Phones rise less. None under reduced motion or without JS.
+ *   scroll (smoothed), done when the sky's bottom edge reaches the bottom of
+ *   the screen. Transform only, only on the moons on show (the reflection is
+ *   hidden below lg). Phones rise less. The call to action is invisible
+ *   while the moon rises and fades up as it settles (opacity, not
+ *   visibility, so it stays reachable by keyboard; :focus-within shows it).
+ *   None of this under reduced motion or without JS: all in place.
  * - On screen: data-on-screen runs the ring's CSS drift (paused otherwise),
  *   and data-at-footer hides the floating WhatsApp button, which would
  *   cover the buttons and links here.
@@ -52,16 +55,19 @@ export function FooterScene({ className, children }: { className?: string; child
         const moons = gsap.utils
           .toArray<HTMLElement>("[data-eclipse-rise]", footer)
           .filter((el) => el.getClientRects().length > 0);
-        if (moons.length === 0) return;
-        gsap.fromTo(
-          moons,
-          { yPercent: shift * 100 },
-          {
-            yPercent: 0,
-            ease: "none",
-            scrollTrigger: { trigger: sky, start: "top bottom", end: "bottom bottom", scrub: true },
-          },
-        );
+        const cta = footer.querySelector("[data-footer-cta]");
+        const { rise, text } = FOOTER_PRESET;
+        const tl = gsap.timeline({
+          scrollTrigger: { trigger: sky, start: "top bottom", end: "bottom bottom", scrub: FOOTER_PRESET.scrub },
+        });
+        if (moons.length > 0) {
+          tl.fromTo(moons, { yPercent: shift * 100 }, { yPercent: 0, ease: rise.ease, duration: 1 }, 0);
+        }
+        if (cta) {
+          tl.fromTo(cta, { opacity: 0, y: text.y }, { opacity: 1, y: 0, ease: text.ease, duration: 1 - text.at }, text.at);
+        }
+        // Keep the timeline 0 → 1 even if one part is missing.
+        tl.set({}, {}, 1);
       });
       return () => mm.revert();
     },

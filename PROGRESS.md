@@ -1302,8 +1302,10 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
   `#creator-concept` on /creators (Lenis when on) and focuses the section;
   opens /concept everywhere else.
 - [x] Motion: rise tied to the scroll (`FOOTER_PRESET`: 34% from `lg`, 15%
-  below), done when the sky's bottom reaches the screen's bottom; text uses
-  `RevealText` / `Reveal`. Drift: CSS, ±16°, 24 s each way, paused off screen.
+  below, easing into place, scrub smoothed 0.8 s), done when the sky's
+  bottom reaches the screen's bottom. The call to action is invisible while
+  the moon rises and fades up over the last 30% (Ayan, 2026-12-23; replaces
+  `RevealText` / `Reveal` here); tabbing into it shows it at once. Drift: CSS, ±16°, 24 s each way, paused off screen.
   Reduced motion / no JS: still, in place.
 - [x] Offer pill fades out and is `inert` while the footer is on screen;
   the WhatsApp button hides on `data-at-footer` (its own attribute).
@@ -1750,6 +1752,10 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Footer: text hidden while the moon rises, fading up (opacity + 24px) over the last 30% of the rise, on
+  the same scroll timeline; the moon eases into place and the scrub glides (0.8 s) instead of following each wheel
+  step. Keyboard focus inside shows it at once; reduced motion / no JS: all in place. 4× CPU: no frame over 33 ms.
+  Lint + build pass.
 - 2026-12-23 · Footer: the eclipse (9B). One scene replaces FinalCta + footer on every page (404 too): moon rising
   over a horizon, call to action inside it, links on the floor over a reflection (from lg). New `Eclipse`,
   `FooterScene`, `FooterConceptLink`; sizes from the moon's radius in `globals.css`; new sky tokens; `footerCta`

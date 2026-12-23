@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Logo } from "@/components/Logo";
-import { Reveal, RevealText } from "@/components/motion";
 import { contact, footerCta, nav, socials, studio } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { CurrentYear } from "./CurrentYear";
@@ -34,7 +33,7 @@ export function Footer() {
       <div data-footer-sky className="footer-sky relative h-(--sky-h) overflow-hidden">
         <Eclipse />
         {/* Centred in the moon on show: from the ring's top down to the horizon. */}
-        <div className="absolute inset-x-5 top-[calc(var(--moon-y)_-_var(--moon-r))] bottom-0 flex flex-col items-center justify-center gap-6 pb-4 text-center lg:gap-[30px]">
+        <div data-footer-cta className="absolute inset-x-5 top-[calc(var(--moon-y)_-_var(--moon-r))] bottom-0 flex flex-col items-center justify-center gap-6 pb-4 text-center lg:gap-[30px]">
           <Link
             href="/"
             aria-label={`${studio.name}, home`}
@@ -43,22 +42,18 @@ export function Footer() {
             {/* 116px wide on phones, 132px from lg (the wordmark is 2.64:1, 1.5em tall). */}
             <Logo tone="ivory" decorative className="-m-[0.55em] text-[29.3px] lg:text-[33.4px]" />
           </Link>
-          <RevealText
-            as="h2"
-            split="words"
-            className="text-(length:--cta-size) leading-none font-semibold tracking-[-0.04em]"
-          >
+          <h2 className="text-(length:--cta-size) leading-none font-semibold tracking-[-0.04em]">
             {footerCta.title[0]}
             <br />
             {footerCta.title[1]}
-          </RevealText>
-          <Reveal className="flex w-70 flex-col gap-3 sm:w-auto sm:flex-row">
+          </h2>
+          <div className="flex w-70 flex-col gap-3 sm:w-auto sm:flex-row">
             <FooterConceptLink />
             <Button href={contact.whatsapp.urlWithMessage} {...external} variant="secondary" tone="ivory">
               <WhatsAppIcon className="size-5" />
               {footerCta.whatsappLabel}
             </Button>
-          </Reveal>
+          </div>
         </div>
       </div>
 

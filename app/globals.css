@@ -371,6 +371,13 @@ html[data-loader="pending"] .d2a-loader {
   }
 }
 
+/* The call to action fades in as the moon settles (FooterScene); tabbing
+   into it before then shows it at once. */
+.footer-scene [data-footer-cta]:focus-within {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 /* Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {
