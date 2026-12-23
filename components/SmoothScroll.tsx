@@ -8,7 +8,8 @@ import { useScrollRefresh } from "@/components/motion/useScrollRefresh";
 
 const lenisOptions = {
   autoRaf: false, // driven by GSAP's ticker below, so Lenis and ScrollTrigger share one clock
-  duration: 1.2,
+  // Short glide: the page follows the wheel closely and settles quickly.
+  duration: 0.9,
   easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   orientation: "vertical",
   gestureOrientation: "vertical",

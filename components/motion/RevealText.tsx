@@ -29,7 +29,8 @@ export type RevealTextProps = {
 /**
  * Text that reveals by words or lines. Server-rendered fully visible; the
  * hidden state is set by GSAP, so without JS (or with reduced motion) the
- * text is simply there.
+ * text is simply there. On scroll only headings ("words") move; paragraphs
+ * ("lines") are simply there, and rise only inside a hero's <RevealSequence>.
  */
 export function RevealText({
   as = "div",
@@ -52,7 +53,7 @@ export function RevealText({
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || inSequence || prefersReducedMotion()) return;
+      if (!el || inSequence || prefersReducedMotion() || split === "lines") return;
 
       const mobile = isMobileViewport();
       const mode = textMode(split, mobile);
@@ -69,6 +70,11 @@ export function RevealText({
           return gsap.fromTo(targets, v.from, {
             ...v.to,
             scrollTrigger: onceTrigger(el, start ?? v.start),
+            // One-shot: once it has played, put the text back as it was (as
+            // <RevealSequence> does). Played headings then never re-split,
+            // which every heading did at once when any font face loaded (a
+            // ~0.5 s freeze as the offer popup's italic came in).
+            onComplete: () => self.revert(),
           });
         },
       });

@@ -84,7 +84,20 @@ and framer-motion where it's already used.
   Anything that waits for it uses `onLoaderDone()` (`loader-events.ts`); heavy
   work (starting a video, re-measuring the page) uses `whenLoaderGone()`, so
   the opening stays smooth. Its intro is CSS (transforms and opacity only), so
-  it plays from the first frame while the page's code loads.
+  it plays from the first frame while the page's code loads. No number: the
+  waxing moon is the progress (a counter stalls while the page loads). The hero
+  starts rising just before the moon opens, so it never opens onto an empty hero.
+- Calm, quick reveals, so nothing on screen waits to appear. On scroll only
+  headings (words), images and cards move, in under a second, starting as they
+  come on screen (`presets.ts`). Paragraphs, list items, links and buttons are
+  simply there: `Reveal` "fade", `RevealText` "lines" and `Stagger` "fade" don't
+  animate on scroll (they still play inside a hero's `RevealSequence`).
+- Split text is put back once its reveal has played. A font face loading makes
+  every still-split heading re-split at once, so a component that brings a new
+  face (the offer popup's italic) loads it ahead, when the page is idle.
+- Nothing pops up mid-scroll: the offer popup waits until scrolling has stopped.
+  On phones, one floating button at a time (WhatsApp, or the offer pill at the
+  prices).
 - Sticky layouts use CSS `position: sticky`, not GSAP pinning. On mobile, keep
   the reveals but make them shorter and cheaper (fewer split lines, no pinning;
   heroes scroll normally on phones).

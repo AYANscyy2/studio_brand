@@ -1,12 +1,5 @@
 @import "tailwindcss";
 
-/* The loader's count (Loader.tsx): an integer the browser can animate. */
-@property --d2a-loader-n {
-  syntax: "<integer>";
-  inherits: false;
-  initial-value: 0;
-}
-
 @theme {
   /* Fonts (loaded in app/layout.tsx via next/font) */
   --font-serif: var(--font-fraunces);  /* logo + one italic accent word per page */
@@ -106,6 +99,13 @@
       z-index: 1;
       background-color: var(--color-ivory);
     }
+  }
+
+  /* The scrollbar's space is always kept, so locking the scroll (offer
+     popup, mobile menu, loader) never makes the page jump sideways or
+     re-wrap (where scrollbars take space, as on Windows). */
+  html {
+    scrollbar-gutter: stable;
   }
 
   body {
@@ -246,8 +246,8 @@ html[data-loader="pending"] .d2a-loader {
 
 /* The intro (Loader.tsx sets each part's animation from LOADER_PRESET). Only
    transforms and opacity, which the browser animates off the main thread, so
-   they stay smooth while the page's code loads, plus the count, a CSS counter
-   on a registered integer. Phones play it at --l-phone-scale. */
+   they stay smooth while the page's code loads. Phones play it at
+   --l-phone-scale. */
 .d2a-loader {
   --l-scale: 1;
 }
@@ -255,13 +255,6 @@ html[data-loader="pending"] .d2a-loader {
   .d2a-loader {
     --l-scale: var(--l-phone-scale, 1);
   }
-}
-
-.d2a-loader-count {
-  counter-reset: d2a-loader-n var(--d2a-loader-n);
-}
-.d2a-loader-count::after {
-  content: counter(d2a-loader-n, decimal-leading-zero);
 }
 
 @keyframes d2a-loader-rise {
@@ -272,14 +265,6 @@ html[data-loader="pending"] .d2a-loader {
   to {
     opacity: 1;
     transform: none;
-  }
-}
-@keyframes d2a-loader-count {
-  from {
-    --d2a-loader-n: 0;
-  }
-  to {
-    --d2a-loader-n: 100;
   }
 }
 /* The ink disc slides left as the moon waxes. */

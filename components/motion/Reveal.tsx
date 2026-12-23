@@ -27,7 +27,12 @@ export type RevealProps = {
   position?: string | number;
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "className">;
 
-/** One element that fades / rises in. Visible without JS. */
+/**
+ * One element that fades / rises in. Visible without JS. On scroll only
+ * images (variant "image", or a custom `from`) move: a plain "fade" on
+ * scroll is simply there, so text, links and buttons never wait to appear.
+ * "fade" still plays inside a hero's <RevealSequence> and on mount/loader.
+ */
 export function Reveal({
   as = "div",
   children,
@@ -51,6 +56,7 @@ export function Reveal({
     () => {
       const el = ref.current;
       if (!el || inSequence || prefersReducedMotion()) return;
+      if (trigger === "scroll" && variant === "fade" && !from) return;
 
       const v = elementVars(variant, isMobileViewport(), { duration, ease, delay, from, fromMobile });
 

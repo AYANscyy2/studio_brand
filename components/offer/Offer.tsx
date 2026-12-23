@@ -6,7 +6,8 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
-import { OFFER_PRESET, whenLoaderGone } from "@/components/motion";
+import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
+import { OFFER_PRESET, useMediaQuery, whenLoaderGone } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
 import { LOADER_ATTR } from "@/components/motion/loader-events";
@@ -24,12 +25,24 @@ const OfferDialog = dynamic(loadDialog, { ssr: false });
 /** Phones: at the prices the pill comes in instead of the popup (a sheet over the page mid-scroll stops the scroll). */
 const PHONE_QUERY = `(max-width: ${MOBILE_MAX_WIDTH}px)`;
 
-/** Fetch the dialog's code once the loader has gone and the browser is idle. Returns the cleanup. */
+/** The dialog's italic accent word (Fraunces italic): the only face no page uses before it opens. */
+function loadDialogFont() {
+  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-fraunces").trim();
+  if (family) void document.fonts.load(`italic 400 1em ${family}`).catch(() => {});
+}
+
+/**
+ * Fetch the dialog's code and its italic font once the loader has gone and
+ * the browser is idle, so opening it doesn't stall. Returns the cleanup.
+ */
 function warmUp(): () => void {
   let idle = 0;
   const hasIdle = typeof window.requestIdleCallback === "function";
   const stop = whenLoaderGone(() => {
-    const load = () => void loadDialog().catch(() => {});
+    const load = () => {
+      void loadDialog().catch(() => {});
+      loadDialogFont();
+    };
     idle = hasIdle ? window.requestIdleCallback(load, { timeout: 4000 }) : window.setTimeout(load, 2000);
   });
   return () => {
@@ -71,33 +84,39 @@ function whenFree(menu: boolean, callback: () => void): () => void {
 }
 
 /**
- * Calls `fire` once a packages section has stayed in the middle of the
- * screen for offer.delayMs (scrolled past quickly: nothing). Returns the cleanup.
+ * Calls `fire` once a packages section is in the middle of the screen and
+ * the visitor has stopped scrolling for offer.delayMs: every scroll starts
+ * the wait again, so it never opens mid-scroll (scrolled past: nothing).
+ * Returns the cleanup.
  */
 function armZones(fire: () => void): () => void {
   const zones = Array.from(document.querySelectorAll(ZONE));
   if (zones.length === 0) return () => {};
   const inView = new Set<Element>();
   let timer: number | undefined;
+  const stop = () => {
+    window.clearTimeout(timer);
+    timer = undefined;
+  };
+  const restart = () => {
+    stop();
+    if (inView.size > 0) timer = window.setTimeout(fire, offer.delayMs);
+  };
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
         if (entry.isIntersecting) inView.add(entry.target);
         else inView.delete(entry.target);
       }
-      if (inView.size > 0 && timer === undefined) {
-        timer = window.setTimeout(fire, offer.delayMs);
-      } else if (inView.size === 0 && timer !== undefined) {
-        window.clearTimeout(timer);
-        timer = undefined;
-      }
+      restart();
     },
     { rootMargin: ZONE_MARGIN },
   );
   zones.forEach((zone) => observer.observe(zone));
+  window.addEventListener("scroll", restart, { passive: true });
   return () => {
     observer.disconnect();
-    window.clearTimeout(timer);
+    window.removeEventListener("scroll", restart);
   };
 }
 
@@ -107,8 +126,11 @@ function armZones(fire: () => void): () => void {
  * Only with JS. For a visitor with no saved offer it opens by itself once
  * (then the 30-day seen flag), offer.delayMs after a packages section
  * ([data-offer-zone]) comes into view, and never while the loader is up or
- * the mobile menu is open. On phones the pill comes in there instead (a
- * sheet over the page mid-scroll stops the scroll), and it counts as seen.
+ * the mobile menu is open, and only once scrolling has stopped. On phones the
+ * pill comes in there instead (a sheet over the page mid-scroll stops the
+ * scroll), and it counts as seen. On phones the pill shows only while a
+ * packages section is on screen, and the WhatsApp button steps aside for it:
+ * one floating button at a time.
  * Closed without claiming, a wine pill reopens it on any page until they
  * claim or the 30 days pass. Claimed: no popup, no
  * pill; the package prices show the 10% off (OfferSwap, OfferLine).
@@ -124,6 +146,9 @@ export function Offer() {
   const [coveredOn, setCoveredOn] = useState<string | null>(null);
   /** A phone reached the prices: the pill, even if storage is blocked and "seen" can't be saved. */
   const [phonePill, setPhonePill] = useState(false);
+  const phone = useMediaQuery(PHONE_QUERY);
+  /** A packages section is on screen on this page (phones show the pill only then). */
+  const [zoneOn, setZoneOn] = useState<string | null>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | "pill" | null>(null);
   const afterClose = useRef<OfferCloseReason>(undefined);
@@ -191,8 +216,34 @@ export function Offer() {
     return () => observer.disconnect();
   }, [pathname]);
 
+  // Phones: is a packages section on screen?
+  useEffect(() => {
+    if (!phone) return;
+    const zones = Array.from(document.querySelectorAll(ZONE));
+    if (zones.length === 0) return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      setZoneOn(visible.size > 0 ? pathname : null);
+    });
+    zones.forEach((zone) => observer.observe(zone));
+    return () => observer.disconnect();
+  }, [phone, pathname]);
+
   const covered = coveredOn === pathname;
-  const showPill = (status === "seen" || (phonePill && status === "new")) && openBy === null && loaderGone && !covered;
+  const atPrices = !phone || zoneOn === pathname;
+  const showPill =
+    (status === "seen" || (phonePill && status === "new")) && openBy === null && loaderGone && !covered && atPrices;
+
+  // One floating button at a time: the WhatsApp button (phones) steps aside for the pill.
+  useEffect(() => {
+    const whatsapp = document.querySelector<HTMLElement>(WHATSAPP_FLOAT);
+    whatsapp?.toggleAttribute("data-offer-pill", showPill);
+    return () => whatsapp?.removeAttribute("data-offer-pill");
+  }, [showPill]);
 
   useGSAP(
     () => {

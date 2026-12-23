@@ -10,7 +10,7 @@ export type StaggerProps = {
   as?: "div" | "ul" | "ol" | "section" | "dl";
   children: ReactNode;
   className?: string;
-  /** fade: small items fade up. card: cards lift in. */
+  /** fade: no motion, the items are simply there. card: cards lift in. */
   variant?: StaggerVariant;
   start?: string;
   duration?: number;
@@ -18,7 +18,7 @@ export type StaggerProps = {
   delay?: number;
 } & Omit<ComponentPropsWithoutRef<"div">, "children" | "className">;
 
-/** Reveals its direct children one after another. Visible without JS. */
+/** Lifts its direct children ("card") in one after another. Visible without JS. */
 export function Stagger({
   as = "div",
   children,
@@ -36,14 +36,13 @@ export function Stagger({
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el || el.children.length === 0 || prefersReducedMotion()) return;
+      if (!el || el.children.length === 0 || prefersReducedMotion() || variant === "fade") return;
 
       const p = STAGGER_PRESETS[variant];
       const mobile = isMobileViewport();
       gsap.fromTo(el.children, p.from, {
         opacity: 1,
         y: 0,
-        scale: 1,
         duration: scaleDuration(duration ?? p.duration, mobile),
         stagger: stagger ?? p.stagger,
         ease: p.ease,

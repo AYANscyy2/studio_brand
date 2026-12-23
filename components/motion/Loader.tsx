@@ -26,15 +26,16 @@ function supportsMask() {
 }
 
 /**
- * First-visit loader, global (one in app/layout.tsx), "moon phase count".
- * The d2a wordmark sits above a moon; a 00 → 100 count waxes it from new to
- * full while the labels walk through the process (FREE CONCEPT → GO LIVE).
- * Then the full moon becomes a window in the overlay and opens onto the page,
- * whose own hero reveal plays inside it.
+ * First-visit loader, global (one in app/layout.tsx), "moon phase".
+ * The d2a wordmark sits above a moon that waxes from new to full while the
+ * labels walk through the process (FREE CONCEPT → GO LIVE). No number: the
+ * moon is the progress, and it never stalls (a counter needs the main
+ * thread, which is busy while the page loads). Then the hero starts rising
+ * and the full moon becomes a window that opens onto it.
  *
  * Shown only when the head script set html[data-loader] (first page of the
  * session, motion allowed); hidden by CSS otherwise, so it never covers the
- * page without JS. The intro is CSS (transforms, opacity and the count), so
+ * page without JS. The intro is CSS (transforms and opacity only), so
  * it starts on the first frame and stays smooth while the page's code loads
  * and runs; JS only fades it and opens the moon, once the intro has played
  * and the fonts are in. While it's up, html[data-loader] locks native scrolling
@@ -100,15 +101,15 @@ export function Loader() {
       const q = gsap.utils.selector(wrapper);
       const [curtain] = q("[data-curtain]");
       const [moon] = q("[data-moon]");
-      const [count] = q("[data-count]");
+      const [wax] = q("[data-wax]");
       const [ring] = q("[data-ring]");
       const [fade] = q("[data-fade]");
       const masked = supportsMask();
       gsap.set(ring, { autoAlpha: 0 });
 
-      // The intro ends when the count reaches 100 (already, if the code came late).
-      const countAnimation = count.getAnimations()[0];
-      const introPlayed = countAnimation ? countAnimation.finished.then(() => {}, () => {}) : Promise.resolve();
+      // The intro ends when the moon is full (already, if the code came late).
+      const waxAnimation = wax.getAnimations()[0];
+      const introPlayed = waxAnimation ? waxAnimation.finished.then(() => {}, () => {}) : Promise.resolve();
       // Honest wait: don't open before the fonts are in, but not for long.
       const fontsIn = Promise.race([
         document.fonts.ready.then(() => {}),
@@ -121,11 +122,13 @@ export function Loader() {
 
         tl.to(fade, { opacity: 0, duration: P.fadeOut.duration, ease: P.fadeOut.ease }, P.fadeOut.at);
 
-        // Moon → window in one frame, and the page starts its own reveal inside it.
+        // The hero starts rising a beat before the window opens, so the
+        // window opens onto it, not onto an empty hero.
+        tl.call(markLoaderDone, [], P.hero.at);
+        // Moon → window in one frame.
         tl.call(
           () => {
             if (masked) wrapper.setAttribute("data-open", "");
-            markLoaderDone();
           },
           [],
           P.open.at,
@@ -186,14 +189,8 @@ export function Loader() {
             <Logo variant="stacked" tone="ivory" preload className="p-0" />
           </div>
 
-          {/* Count and stage label, 0.45 × moon below it. */}
-          <div className="absolute top-[calc(50%+var(--moon)*0.95)] left-1/2 flex -translate-x-1/2 flex-col items-center gap-[clamp(10px,1.6vmin,16px)]">
-            {/* The number is a CSS counter (globals.css, "d2a-loader-count"). */}
-            <span
-              data-count
-              className="d2a-loader-count pl-[0.3em] font-body text-[clamp(14px,2.2vmin,22px)] leading-none font-semibold tracking-[0.3em] text-ivory/70 tabular-nums"
-              style={{ animation: intro("d2a-loader-count", P.count.at, P.count.duration, P.count.ease) }}
-            />
+          {/* Stage label, under the moon. */}
+          <div className="absolute top-[calc(50%+var(--moon)*0.95)] left-1/2 flex -translate-x-1/2 flex-col items-center">
             <span className="grid overflow-hidden pl-[0.32em] font-body text-[clamp(11px,1.3vmin,14px)] leading-[1.4] font-bold tracking-[0.32em] whitespace-nowrap text-wine-light uppercase">
               {studio.loaderStages.map((stage, i) => {
                 const start = P.stages[i] ?? P.stages[P.stages.length - 1];
@@ -220,8 +217,9 @@ export function Loader() {
           className="absolute top-1/2 left-1/2 size-(--moon) -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-ivory"
         >
           <div
+            data-wax
             className="absolute -inset-px rounded-full bg-ink"
-            style={{ animation: intro("d2a-loader-wax", P.count.at, P.count.duration, P.count.ease) }}
+            style={{ animation: intro("d2a-loader-wax", P.wax.at, P.wax.duration, P.wax.ease) }}
           />
           <div className="absolute inset-0 rounded-full border border-ivory/18" />
         </div>

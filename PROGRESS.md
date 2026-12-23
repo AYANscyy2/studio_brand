@@ -1687,6 +1687,18 @@ for ~600 ms the first time it played; heavy style work on every scroll.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Smooth scrolling (UX audit of every page, phone 4× CPU + desktop): pages kept building themselves
+  as you scrolled. Motion kit: on scroll only headings, images and cards move (0.6–0.9 s, from `top 95%`);
+  paragraphs, lists, links and buttons are simply there; played headings revert their split. Hero preset ~1 s;
+  scroll-brightening text starts at 0.35 and is done by mid-screen; Lenis glide 1.2 → 0.9 s. Loader: no number
+  (it stalled at "40" on phones), 1.3 s moon, hero starts rising just before it opens. Offer popup: opens only
+  once scrolling stops; its ~0.6 s freeze was the italic Fraunces loading and every split heading re-splitting,
+  now loaded ahead + reverted splits (0 long tasks). Phones: offer pill only at the prices, WhatsApp steps aside.
+  `scrollbar-gutter: stable`. "How it works" files untouched (it shares the kit, so its text no longer fades).
+  Content invisible on arriving at a screen: desktop 61% → 27%, phone 31% → 8%; still hidden after 0.6 s:
+  29 → 2 and 17 → 2 (the slider's invisible drag input). First visit to a usable hero: desktop ~4.5 → ~2.5 s,
+  phone ~4.75 → ~3 s. No frame over 50 ms on any page; reduced motion + no JS: 0 of ~510 items dimmed.
+  Lint + build pass. CLAUDE.md Motion rules updated. Real phones still to try (Needs from Ayan).
 - 2026-12-23 · Home payment as one sentence (Ayan's pick from the "Payment, one sentence" design): under the
   "How it works" steps, the three wine bars become one `ScrubText` `<p>` ("You pay 30% to start, 40% once you
   approve the design, and 30% before your store goes live. Nothing is due after that."). Percentages from

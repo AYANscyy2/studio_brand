@@ -34,15 +34,16 @@ export const MOBILE_DURATION_SCALE = 0.75;
 export type TextSplit = "words" | "lines";
 
 export const TEXT_PRESETS = {
-  /** Works / About / Contact headings: words rise through line masks. */
+  /** Headings: words rise through line masks, quickly, as they come on screen. */
   words: {
     from: { yPercent: 110, opacity: 0 },
-    duration: 1.1,
-    stagger: 0.07,
+    duration: 0.7,
+    stagger: 0.035,
     ease: EASE.rise,
-    start: "top 80%",
+    start: "top 95%",
   },
-  /** Paragraph lines rise in. */
+  /** Paragraph lines rise in: only inside a hero's <RevealSequence>. On
+      scroll, paragraphs are simply there (RevealText skips them). */
   lines: {
     from: { yPercent: 105, opacity: 0 },
     duration: 0.85,
@@ -55,7 +56,8 @@ export const TEXT_PRESETS = {
 export type ElementVariant = "fade" | "image" | "backdrop";
 
 export const ELEMENT_PRESETS = {
-  /** Small things fading up: meta rows, eyebrows, indicators. */
+  /** Small things fading up: only inside a hero's <RevealSequence> or on
+      mount. On scroll, they are simply there (Reveal skips them). */
   fade: {
     from: { opacity: 0, y: 16 },
     duration: 0.65,
@@ -64,15 +66,15 @@ export const ELEMENT_PRESETS = {
   },
   /** Images rise from below and settle from a slight zoom. */
   image: {
-    from: { opacity: 0, yPercent: 12, scale: 1.06 },
-    duration: 1.4,
+    from: { opacity: 0, y: 40, scale: 1.03 },
+    duration: 0.9,
     ease: EASE.out,
-    start: "top 85%",
+    start: "top 95%",
   },
   /** Full-bleed backgrounds (hero videos): fade up from ink, settle from a slow zoom. */
   backdrop: {
     from: { opacity: 0, scale: 1.08 },
-    duration: 2.4,
+    duration: 1.4,
     // The hero text's ease, so the video comes in at the same pace as the words.
     ease: EASE.soft,
     start: "top 85%",
@@ -81,21 +83,18 @@ export const ELEMENT_PRESETS = {
 
 export type StaggerVariant = "fade" | "card";
 
+/**
+ * <Stagger>. "fade" lists (list items, rows, links) are simply there: no
+ * motion, so nothing on screen waits to appear. Cards lift in quickly as
+ * they come on screen (package cards, What you get, contact tiles).
+ */
 export const STAGGER_PRESETS = {
-  fade: {
-    from: { opacity: 0, y: 16 },
-    duration: 0.65,
-    stagger: 0.12,
-    ease: EASE.out,
-    start: "top 88%",
-  },
-  /** Cards lift in (package cards, What you get, contact tiles). */
   card: {
-    from: { opacity: 0, y: 60, scale: 0.98 },
-    duration: 1.1,
-    stagger: 0.12,
-    ease: EASE.soft,
-    start: "top 80%",
+    from: { opacity: 0, y: 24 },
+    duration: 0.6,
+    stagger: 0.06,
+    ease: EASE.out,
+    start: "top 95%",
   },
 } as const;
 
@@ -108,10 +107,11 @@ export const STAGGER_PRESETS = {
 const HERO_FROM = { yPercent: 100, opacity: 0 };
 
 export const HERO_PRESET = {
-  delay: 0.2,
-  heading: { from: HERO_FROM, duration: 1.1, stagger: 0.2, ease: EASE.soft, position: "-=0.45" },
-  intro: { from: HERO_FROM, duration: 0.85, stagger: 0.1, ease: EASE.soft, position: "-=0.8" },
-  actions: { position: "-=0.5" },
+  // Quick: the hero is the first thing on the page, so it's in place in about a second.
+  delay: 0,
+  heading: { from: HERO_FROM, duration: 0.8, stagger: 0.08, ease: EASE.soft, position: "-=0.5" },
+  intro: { from: HERO_FROM, duration: 0.6, stagger: 0.06, ease: EASE.soft, position: "-=0.6" },
+  actions: { position: "-=0.4" },
   video: {
     layer: {
       kind: "element",
@@ -121,8 +121,8 @@ export const HERO_PRESET = {
       // Smaller zoom on phones: the tall cut already fills the screen.
       fromMobile: { opacity: 0, scale: 1.04 },
     },
-    // "<1.2" = 1.2s after the layer starts.
-    control: { kind: "element", variant: "fade", position: "<1.2" },
+    // "<0.8" = 0.8s after the layer starts.
+    control: { kind: "element", variant: "fade", position: "<0.8" },
   } satisfies Record<"layer" | "control", SequenceStep>,
 } as const;
 
@@ -162,23 +162,25 @@ export const CSS_EASE = {
  */
 export const LOADER_PRESET = {
   /** wordmark rises 10px and fades in */
-  wordmark: { at: 0, y: 10, duration: 0.75, ease: CSS_EASE.out },
-  /** count 00 → 100 and the moon waxes (one curve for both) */
-  count: { at: 0.2, duration: 2.2, ease: CSS_EASE.inOut },
+  wordmark: { at: 0, y: 10, duration: 0.6, ease: CSS_EASE.out },
+  /** the moon waxes from new to full: the intro ends here */
+  wax: { at: 0.1, duration: 1.3, ease: CSS_EASE.inOut },
   /** stage labels change at these times; GO LIVE stays */
-  stages: [0.2, 0.75, 1.3, 1.85],
+  stages: [0.1, 0.45, 0.8, 1.15],
   stageIn: { duration: 0.2, ease: CSS_EASE.out },
   stageOut: { duration: 0.15, ease: CSS_EASE.in },
-  /** after 100, wait at most this long for the fonts */
-  fontWait: 1,
-  /** then: a beat at 100 before the fade */
-  hold: 0.1,
-  /** wordmark, count and label fade out (times from here on: after the hold) */
-  fadeOut: { at: 0, duration: 0.3, ease: EASE.soft },
-  /** moon → window, markLoaderDone(), then the hole grows to the screen */
-  open: { at: 0.05, duration: 0.95, ease: EASE_KINETIC_GSAP },
+  /** once the moon is full, wait at most this long for the fonts */
+  fontWait: 0.5,
+  /** then: a beat at full before the fade */
+  hold: 0,
+  /** wordmark and label fade out (times from here on: after the hold) */
+  fadeOut: { at: 0, duration: 0.25, ease: EASE.soft },
+  /** markLoaderDone(): the hero starts rising under the curtain */
+  hero: { at: 0 },
+  /** moon → window, then the hole grows to the screen */
+  open: { at: 0.15, duration: 0.8, ease: EASE_KINETIC_GSAP },
   /** the wine ring on the hole's edge fades out */
-  ring: { at: 0.6, duration: 0.4 },
+  ring: { at: 0.5, duration: 0.3 },
   /** safety net once the loader has started: finish no matter what */
   safetyMs: 6000,
 } as const;
@@ -251,12 +253,14 @@ export const STEP_PRESET = {
 
 /** Craft / Philosophy headings: words brighten as you scroll. */
 export const SCRUB_PRESET = {
-  fromOpacity: 0.15,
+  /** Faint enough to see the effect, never so faint it looks disabled. */
+  fromOpacity: 0.35,
   stagger: 0.2,
-  start: "top 80%",
-  end: "bottom 40%",
-  mobileStart: "top 85%",
-  mobileEnd: "bottom 20%",
+  /** Done by the time the text's bottom reaches the middle of the screen. */
+  start: "top 90%",
+  end: "bottom 55%",
+  mobileStart: "top 90%",
+  mobileEnd: "bottom 55%",
 } as const;
 
 /** Hero exit (<ScrollFog>): the hero sinks into black fog as the page covers it. */
