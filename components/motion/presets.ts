@@ -356,3 +356,18 @@ export const FOOTER_PRESET = {
   desktopQuery: "(min-width: 64rem)",
   phoneQuery: "(max-width: 63.99rem)",
 } as const;
+
+/**
+ * Night heroes on /about and /contact. Each plays once, after the loader,
+ * beside the hero's own RevealSequence, the same on phone and desktop.
+ * - moons: the five phases light up in order (opacity only).
+ * - slip: the order slip drops from under the navbar and settles with a
+ *   very small swing (it hangs from its top edge). Focus inside it ends
+ *   the drop at once (OrderSlip).
+ * - stamp: "Got it" lands on the slip once it's sent.
+ */
+export const NIGHT_PRESET = {
+  moons: { from: 0.12, delay: 0.25, duration: 1.1, stagger: 0.28, ease: "expo.out" },
+  slip: { from: { y: -60, rotation: -1.6 }, duration: 1.6, ease: "expo.out" },
+  stamp: { from: { rotation: -24, scale: 1.7, opacity: 0 }, duration: 0.45, ease: "back.out(2.2)" },
+} as const;

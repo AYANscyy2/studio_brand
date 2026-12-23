@@ -1333,6 +1333,128 @@ directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
 - [x] CLS scrolling home top to bottom: 0.0009 (1440), 0 (390).
 - [x] `npm run lint && npm run build` pass.
 
+## Phase — About and Contact: the moon and the order slip ✓ (2026-12-23; one check open)
+
+/about and /contact open with the same hero as every other page: a label, a
+glowing particle shape and a heading over an empty screen. Rebuild both so the
+first screen shows the page's own content, in the same night world as the
+home hero. Design: canvas "d2a inner pages: 8 directions", page "Final, About
+and Contact" (chosen by Ayan 2026-12-23). Reference files (drawn at 1440 and
+390, absolute positions: rebuild in normal flow, grid and flex) in
+`about-contact-reference/`, deleted at the end, never committed. Moon images
+in `public/moon/`. Work and Pricing come later.
+
+### Shared
+
+- [x] One night background for both heroes: radial gradient `#40253A` →
+  `#27191F` at 48% → Ink, ~45 tiny still dust dots (one inline SVG,
+  `aria-hidden`). New colours as `@theme` tokens.
+- [x] One `Paper` component: warm white paper, zigzag bottom edge (CSS
+  mask). Used by the slip on /contact and the bill on /about.
+- [x] One italic Fraunces word per page: "action" and "talk", in `wine-light`.
+- [x] No particle videos on these two pages: remove `about` and `contact`
+  from `content/videos.ts` and delete their files. No pause button here.
+
+### /about
+
+- [x] Hero: H1 "Dream to *action*.", five moon phases in an `<ol>` (Your
+  feed / Free concept / Design / Build / Your store), the intro line on the
+  left and "See our work" on the right. `public/moon/moon-1…5`, `<picture>`
+  AVIF then WebP, empty alt, a faint full circle (70.8%, centred) behind
+  each. From `lg` five in a row; below `lg` a vertical list (moon left,
+  text right). All five in the first screen at 1440×900; at 1366×650 the
+  hero grows rather than squashes.
+- [x] Team, on ivory: "Four people work on your store. You already know one
+  of them." Names large with their role: the three founders and "You" in
+  wine. Replaces "What d2a stands for" and the team section.
+- [x] "You see it before you pay.", on ivory-deep, the bill "What you can
+  count on" beside it (under it on phones) and three short points. The bill
+  is a `<dl>`; 30 / 40 / 30 from `paymentTerms`. Replaces "What you can
+  count on" and its list.
+- [x] Remove the "Recent clients" strip from this page.
+- [x] Footer.
+
+### /contact
+
+- [x] Hero: H1 "Let's *talk*.", one line, WhatsApp, email and Instagram as
+  three rows; on the right the order slip hangs from under the navbar and
+  holds the form. Phones: heading, rows, then the slip.
+- [x] The form keeps its fields and behaviour exactly (`name`, `reply`,
+  `message`, hidden `form=contact`, `Honeypot`, `useFormSubmit`, the same
+  validation and error texts). Only the look and labels change ("Email or
+  WhatsApp", "What you need"). No new fields: backend and Apps Script stay.
+  Errors inside the slip under their line, in a red that passes 4.5:1 on
+  the paper. Button "Send the slip" / "Sending…". "Total today ₹0" is plain
+  text.
+- [x] After sending, the slip keeps its size; the fields are replaced by the
+  thank-you with a round "Got it" stamp. Focus moves to the message.
+- [x] "What happens after you send it.", on ivory, three steps. No promised
+  reply time.
+- [x] Footer. Remove the tiles and the old message section.
+
+### Motion
+
+- [x] /about: the moons light up one after another (left to right; top to
+  bottom on phones), once: opacity from 0.12, 1.1 s each, 0.28 s apart.
+- [x] /contact: the slip drops 60px and settles with a very small swing
+  (1.6 s), once. The stamp lands in 0.45 s.
+- [x] Everything else: `RevealText` and `Reveal`. Waits for the loader like
+  the other heroes. No loops.
+- [x] Reduced motion or no JS: everything visible, in place, form works.
+
+### Notes from the build
+
+- The slip and the heading stack below `xl`: side by side they collide
+  between 1024 and 1280. From `xl` the heading's column is never narrower
+  than the heading (`minmax(max-content, 1fr)`); the slip gives way and its
+  labels sit above the fields until it's 32rem inside (`@container/slip`).
+- `RevealSequence` skips steps that aren't on show (`getClientRects()`), so
+  /contact's two intro lines (one per layout) never tween while hidden.
+- The WhatsApp button steps aside while the slip is on screen
+  (`data-at-slip`, owned by `OrderSlip`). On phones the "10% off" pill only
+  shows at prices, so never on /contact.
+- Keyboard open on send (visual viewport < 80% of the window): the thank-you
+  scrolls in below the navbar once the keyboard has closed (at most 600 ms).
+- The theme's `--spacing-12/16/20/24` are the editorial scale (64/88/112/136px),
+  so paddings copied from the design are written as exact values.
+- The reference files and the design zip were never added; the zip was in
+  9d8086d by mistake (see Session log).
+
+### Content and docs
+
+- [x] All copy in `content/site.ts`; every line restates facts already on
+  the site. No new numbers, awards or roles.
+- [x] CLAUDE.md: Brand → Layout gets "/about and /contact have their own
+  night heroes (moon phases, order slip) instead of `PageHero`."; Videos:
+  these two pages no longer use a loop.
+
+### Checks
+
+- [x] 360×640, 390×844, 768×1024, 1024×768, 1366×650, 1440×900, 1920×1080 on
+  both pages; 390 and 1440 next to the reference.
+- [x] "Dhrutinandan Swain" on one line at 360 wide.
+- [x] The slip never covers the heading between 1024 and 1280 wide.
+- [x] The glow around the slip isn't cut off at the sides on phones.
+- [ ] A real test message reaches MongoDB, the Sheet and the email: needs the
+  Cloudflare secrets, so on a preview deploy (Needs from Ayan). Locally, with
+  /api/submit mocked: empty form, wrong number and no connection show the old
+  messages inside the slip; the post is the same (`form=contact`, honeypot,
+  `name`, `reply`, `message`); sent keeps the slip at 592px, the form `inert`
+  and hidden, focus on the thank-you, Tab never lands in the form.
+- [x] Labels, placeholders and errors pass 4.5:1 on the paper; placeholders
+  never replace labels.
+- [x] The "10% off" pill and the WhatsApp button don't cover "Send the slip"
+  on phones.
+- [x] Keyboard only, reduced motion, JavaScript off.
+- [x] One `h1` per page. CLS 0 (loader, intro and scrolling, 390 and 1440).
+  The five moons 108 KB together in AVIF.
+- [ ] Lighthouse mobile no worse than before (gzip on, 3 runs each, the old
+  build from a worktree of 9d8086d): /contact 86 → 85–86, LCP 3.9 → 3.8 s.
+  /about 84–85 → 79–81, LCP 3.9 → 4.2 s: its JS is the same (320 KB gz),
+  but its LCP is now the heading, which rises after the loader (as on home),
+  where the old video poster painted first. Needs Ayan's call (below).
+- [x] `npm run lint && npm run build` pass.
+
 ## Phase — Footer: giant name below the horizon (B) ✓ (2026-12-23)
 
 The floor under the horizon grows into a giant "d2a", lit from above by the
@@ -1464,6 +1586,16 @@ Ayan 2026-12-23).
 
 ## Needs from Ayan
 
+- [ ] **/contact test message on a preview deploy** (2026-12-23): send the
+      order slip once with your own details. It should reach MongoDB
+      (`enquiries`), the Sheet and business@d2astudio.in, exactly as the old
+      contact form did (same fields; nothing to redeploy in the Apps Script).
+      On a phone, try sending with "Go" on the keyboard: the thank-you should
+      scroll into view below the navbar.
+- [ ] **/about speed** (2026-12-23): Lighthouse mobile went from 84–85 to
+      79–81, because the page's largest element is now the "Dream to action."
+      heading, which rises after the loader (like home), instead of the old
+      video poster. Keep it, or let the heading show at once on /about?
 - [ ] **Footer on a real phone and laptop** (2026-12-23): scroll to the
       bottom of any page. The moon should rise smoothly as the footer comes
       in and the ring turn slowly; the WhatsApp button and the "10% off"
@@ -1606,16 +1738,11 @@ Ayan 2026-12-23).
 - [ ] Review "What we built" in `content/site.ts` (`clients[].built`). It was
       written only from the Facts above, so it's thin (Bombay Creamery has one
       line); add what else was built
-- [ ] Founder photo (`about.photo` in `content/site.ts`)
-- [ ] A few lines on why you started d2a, for /about (`about.story`)
-- [ ] A real brand video for /about, when you have one (`about.video`). The
-      old ImageKit clip isn't used: it's AI-generated (Veo watermark, garbled
-      text, a generated person who'd read as you, the old blue logo)
-- [ ] Review the /about copy (all in `about`, `content/site.ts`): the name
-      line ("You bring the dream… We bring the action…"), the team intro ("a
-      small team of designers and developers, led by co-founders…"), and the five
-      "What you can count on" points (e.g. "No account managers, no
-      hand-offs")
+- [ ] Review the /about and /contact copy (`about` and `contactPage` in
+      `content/site.ts`), from the approved design: the moon phases ("People
+      like it." … "People buy."), "You" as the fourth person ("nothing goes
+      live without your yes"), the bill and its three points, the slip's
+      placeholders, and "Asking costs nothing."
 - [ ] Review /terms (`content/terms.ts`), written from your answers and the
       Facts. Check especially: "anything not included is priced and agreed
       before we start it"; "On the care plan, we take care of renewing [the
@@ -1806,6 +1933,15 @@ Ayan 2026-12-23).
   faded from the top and lit by the moon's glow; it's the footer's one home link. Logo removed from the moon,
   headline 92px at 1440. Name cut at 79% of its height from 768 (whole below). The call to action now plays once
   and stays on scrolling back up. Checked 360–2560, 1366×650, reduced motion, no JS, contrast, 4× CPU, CLS.
+  Lint + build pass.
+- 2026-12-23 · About and Contact: night heroes instead of `PageHero`. /about: "Dream to action." with five moon
+  phases (light up in turn after the loader), the team with "You" as the fourth person, "You see it before you pay."
+  with the bill (30/40/30 from `paymentTerms`). /contact: "Let's talk.", three contact rows and the order slip
+  (same form, fields and backend; drop with a tiny swing, "Got it" stamp), then the three steps. New: `NightSky`,
+  `Paper`, `Input` "line", `NIGHT_PRESET`, tokens night / night-deep / paper. Removed the about and contact loops
+  (12 files), NameMeaning, Founder, HowWeWork, BrandVideo, ContactTiles, ContactForm, the client strip on /about,
+  and the photo / story / video slots. Checked 360×640 to 1920×1080; 390 and 1440 against the reference; reduced
+  motion; no JS; CLS 0; Lighthouse above. The design zip had been committed in 9d8086d (not pushed).
   Lint + build pass.
 - 2026-12-23 · Footer felt choppy. Not the frame rate (real-GPU window: ~60 fps through the footer, reflection
   included): each text piece was tied to ~120px of scroll, so every wheel notch jumped it a step. Now only the moon is

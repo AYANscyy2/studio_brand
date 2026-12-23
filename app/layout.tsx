@@ -22,7 +22,7 @@ const fraunces = Fraunces({
   style: "italic",
 });
 
-// Upright Fraunces is used for the About monogram and the 404 illustration.
+// Upright Fraunces is used for the 404 illustration.
 const frauncesUpright = Fraunces({
   variable: "--font-fraunces-upright",
   subsets: ["latin"],

@@ -2,7 +2,7 @@
  * The site's forms and their fields, for the server side
  * (functions/api/submit.ts). Keep in step with the `name`s in
  * components/concept/ConceptForm.tsx, components/creators/CreatorForm.tsx,
- * components/contact/ContactForm.tsx, components/HeroLead.tsx,
+ * components/contact/OrderSlip.tsx, components/HeroLead.tsx,
  * components/offer/OfferDialog.tsx, and `FORMS` in scripts/apps-script.gs.
  */
 /** The hidden field bots fill in and people never see (see <Honeypot>). */

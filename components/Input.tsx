@@ -9,6 +9,11 @@ import { cn } from "@/lib/utils";
  * browser checks them even without JS. With JS, useFormSubmit reads the same
  * rules and shows `missing` / `invalid` (kept on the field as data-*) as the
  * error under it.
+ *
+ * Two looks: "box" (the default, /concept and the hero boxes) and "line",
+ * a label and a borderless field on a dashed rule, for the order slip on
+ * /contact. "line" sits in an `@container/slip`: once that's 32rem wide the
+ * label moves into a 180px column beside the field. Errors go under the rule.
  */
 
 type FieldProps = {
@@ -24,6 +29,8 @@ type FieldProps = {
   invalid?: string;
   /** Show "(optional)" after the label. Defaults to !required. */
   optional?: boolean;
+  /** box: a rounded box. line: the order slip's ruled line. */
+  variant?: "box" | "line";
 };
 
 const labelClass = "text-[15px] font-semibold";
@@ -35,19 +42,41 @@ const boxClass =
   "transition-[border-color,outline-color] duration-300 ease-kinetic placeholder:text-ink/45 " +
   "hover:border-ink/80 focus:border-ink focus:outline-2 focus:outline-offset-2 focus:outline-wine";
 
-function Label({ htmlFor, label, optional }: { htmlFor: string; label: string; optional: boolean }) {
+/**
+ * "line": the row with the label and the field, ruled underneath. The field
+ * has no box; its focus ring is the wine outline. Placeholders are ink/65
+ * (5.9:1 on the paper) and never stand in for the label.
+ */
+const lineRowClass =
+  "border-b border-dashed border-ink @lg/slip:grid @lg/slip:grid-cols-[180px_minmax(0,1fr)] @lg/slip:items-start";
+const lineLabelClass = "block pt-4 text-base font-semibold @lg/slip:py-5";
+const lineFieldClass =
+  "block w-full rounded-sm border-0 bg-transparent pt-0.5 pb-[15px] text-lg leading-normal font-medium text-ink " +
+  "placeholder:text-ink/65 focus:outline-2 focus:outline-offset-2 focus:outline-wine @lg/slip:py-[18px]";
+
+function Label({
+  htmlFor,
+  label,
+  optional,
+  className = labelClass,
+}: {
+  htmlFor: string;
+  label: string;
+  optional: boolean;
+  className?: string;
+}) {
   return (
-    <label htmlFor={htmlFor} className={labelClass}>
+    <label htmlFor={htmlFor} className={className}>
       {label}
       {optional && <span className="font-normal text-ink/70"> (optional)</span>}
     </label>
   );
 }
 
-export function FieldError({ id, children }: { id: string; children?: string }) {
+export function FieldError({ id, children, className }: { id: string; children?: string; className?: string }) {
   if (!children) return null;
   return (
-    <p id={id} className="flex items-start gap-2 text-sm font-semibold text-error">
+    <p id={id} className={cn("flex items-start gap-2 text-sm font-semibold text-error", className)}>
       <CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       {children}
     </p>
@@ -56,6 +85,35 @@ export function FieldError({ id, children }: { id: string; children?: string }) 
 
 function describedBy(...ids: (string | false | undefined)[]) {
   return ids.filter(Boolean).join(" ") || undefined;
+}
+
+/** The "line" look around a field: label and field on one ruled row, the error under the rule. */
+function LineField({
+  id,
+  label,
+  optional,
+  error,
+  errorId,
+  children,
+}: {
+  id: string;
+  label: string;
+  optional: boolean;
+  error?: string;
+  errorId: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <div className={cn(lineRowClass, error && "border-error")}>
+        <Label htmlFor={id} label={label} optional={optional} className={lineLabelClass} />
+        {children}
+      </div>
+      <FieldError id={errorId} className="pt-2 @lg/slip:pl-[180px]">
+        {error}
+      </FieldError>
+    </div>
+  );
 }
 
 type InputProps = FieldProps & {
@@ -77,12 +135,32 @@ export function Input({
   after,
   required,
   optional = !required,
+  variant = "box",
   className,
   ...rest
 }: InputProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = `${id}-error`;
+
+  // The slip's fields take no hint, prefix or `after`.
+  if (variant === "line") {
+    return (
+      <LineField id={id} label={label} optional={optional} error={error} errorId={errorId}>
+        <input
+          id={id}
+          name={name}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          data-missing={missing}
+          data-invalid={invalid}
+          className={cn(lineFieldClass, className)}
+          {...rest}
+        />
+      </LineField>
+    );
+  }
 
   const input = (
     <input
@@ -147,6 +225,7 @@ export function Textarea({
   invalid,
   required,
   optional = !required,
+  variant = "box",
   className,
   rows = 4,
   ...rest
@@ -154,6 +233,26 @@ export function Textarea({
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = `${id}-error`;
+
+  // Four lines on a narrow slip, nine on a wide one; it scrolls past that.
+  if (variant === "line") {
+    return (
+      <LineField id={id} label={label} optional={optional} error={error} errorId={errorId}>
+        <textarea
+          id={id}
+          name={name}
+          rows={rows}
+          required={required}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
+          data-missing={missing}
+          data-invalid={invalid}
+          className={cn(lineFieldClass, "resize-none @lg/slip:h-[calc(9lh+36px)]", className)}
+          {...rest}
+        />
+      </LineField>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2">

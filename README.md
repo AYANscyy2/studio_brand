@@ -213,7 +213,7 @@ compile it again. Edit the function in `functions/api/submit.ts` as before.
 
 Change it in all three places: the form component
 (`components/concept/ConceptForm.tsx`, `components/creators/CreatorForm.tsx`
-or `components/contact/ContactForm.tsx`), `FORMS` in `lib/forms.ts` (which the
+or `components/contact/OrderSlip.tsx`), `FORMS` in `lib/forms.ts` (which the
 function checks against), and `FORMS` at the top of the Apps Script.
 
 ## Deploy

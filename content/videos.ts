@@ -28,10 +28,6 @@ export const videos = {
   work: set("work"),
   /** /pricing hero: the three price tags, then 30 / 40 / 30. */
   pricing: set("pricing"),
-  /** /about hero: a moon (the dream), an arrow (the action), then the d2a symbol. */
-  about: set("about"),
-  /** /contact hero: WhatsApp, email, Instagram, then a paper plane for the form. */
-  contact: set("contact"),
   /** /creators hero: your audience, your own site, brand deals, then ₹ paid to your account. */
   creators: set("creators"),
   /** /concept hero: a swirl of light particles gathers into a glowing orb. */

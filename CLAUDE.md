@@ -116,6 +116,7 @@ client names or offer terms (put those in HTML over or beside it).
 - **Loops** (`LoopVideo`): muted background loops with a wide 1920×1080 cut and
   a tall 1080×1920 `-mobile` cut; poster = first frame. Only where they earn
   it: landing-page heroes (home, /creators). Inner pages get a compact hero and at most the light `ambient` loop.
+  /about and /contact use no loop: their night heroes are still images and HTML.
   Loops load near the screen, play only on screen and have a pause button.
 - **Step videos** (`StepVideo`, "How it works"): square 1440×1440, 3.6 s, play
   once and hold the last frame; poster = final frame. Their card background
@@ -149,13 +150,17 @@ client names or offer terms (put those in HTML over or beside it).
 | Wine | `#A84D74` | the "2" in the logo, links, ONE primary button style, accents |
 | Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background) and the problem slider's store side |
 | Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles only |
-| Dusk / dusk deep, sand, flare (+ peach, rose) | `#46293A` / `#24171E`, `#F3DCC4`, `#FFFDF8` | the footer eclipse only: sky glow, horizon line, the ring's bright spot |
+| Dusk / dusk deep, sand, flare (+ peach, rose) | `#46293A` / `#24171E`, `#F3DCC4`, `#FFFDF8` | the footer eclipse: sky glow, horizon line, the ring's bright spot; also the night heroes' dust (sand), the slip's glow (rose) and the /about bill's paper (flare) |
+| Night / night deep | `#40253A` / `#27191F` | the /about and /contact night heroes' sky only (`NightSky`) |
+| Paper | `#FBF6EE` | the order slip on /contact (`Paper`) |
 
 - Layout: ivory pages with ink sections for hero and footer. The footer is
   the one ending on every page: the eclipse scene with the call to action
   inside the moon (`components/layout/Footer.tsx`); pages add no CTA section.
   Full-screen heroes only on landing pages (home, /creators); every other page
   uses the compact `PageHero` so its real content shows in the first screen.
+  /about and /contact have their own night heroes (moon phases, order slip)
+  instead of `PageHero`.
   Over an ink hero the navbar is see-through with the ivory logo and an
   outline button; over ivory sections it's an ivory bar with the ink logo and
   the wine button.

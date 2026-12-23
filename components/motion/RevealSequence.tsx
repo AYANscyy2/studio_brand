@@ -54,6 +54,10 @@ export function RevealSequence({
       tl.eventCallback("onComplete", () => splits.forEach((s) => s.revert()));
 
       root.querySelectorAll<HTMLElement>(`[${STEP_ATTR}]`).forEach((el) => {
+        // Only what's on show: a step hidden with display:none (the other
+        // layout's copy, e.g. /contact's two intros) is left alone; GSAP
+        // would move it into <html> to measure it and restyle the page.
+        if (el.getClientRects().length === 0) return;
         const step = JSON.parse(el.getAttribute(STEP_ATTR) ?? "{}") as SequenceStep;
 
         if (step.kind === "text") {

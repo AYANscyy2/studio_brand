@@ -22,7 +22,11 @@
   --color-sand: #f3dcc4;        /* the horizon line's bright middle */
   --color-flare: #fffdf8;       /* the bright spot on the ring: its centre */
   --color-flare-peach: #ffdec4; /* … its warm halo */
-  --color-flare-rose: #de80a8;  /* … its outer rose glow */
+  --color-flare-rose: #de80a8;  /* … its outer rose glow (also the order slip's glow) */
+  /* /about and /contact night heroes (components/night/NightSky.tsx) and their paper */
+  --color-night: #40253a;       /* the glow at the heart of the sky */
+  --color-night-deep: #27191f;  /* the sky halfway out (then Ink) */
+  --color-paper: #fbf6ee;       /* the order slip on /contact. Error red 6.1:1, ink/65 5.9:1 on it */
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
@@ -132,6 +136,14 @@
 
 /* Heroes and the 404 fill exactly the first screen at page top: the screen
    minus the navbar and, where it shows, the announcement bar. */
+/* <Paper>: a torn-off zigzag along the bottom edge (10px teeth, 20px apart).
+   A mask, so a shadow goes on a wrapper (filter: drop-shadow). */
+@utility paper-edge {
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat,
+    conic-gradient(from -45deg at bottom, #000 90deg, transparent 0) 50% 100% / 20px 10px repeat-x;
+}
+
 @utility min-h-first-screen {
   min-height: calc(100svh - var(--nav-offset) - var(--banner-offset));
 }

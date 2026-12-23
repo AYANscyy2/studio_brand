@@ -681,79 +681,125 @@ export const creatorLead: LeadCopy = {
   workLink: { label: "See packages", href: "#creator-packages" },
 };
 
-export type AboutPhoto = { src: string; width: number; height: number; alt: string };
+/** One line of the /about bill: what it is, and what you pay for it. */
+export type BillRow = { label: string; value: string };
 
-/** A video file with its real pixel size (sets the frame, so nothing jumps). */
-export type AboutVideo = {
-  src: string;
-  /** Still shown before it plays, under reduced motion and without JS. */
-  poster: string;
-  width: number;
-  height: number;
-  /** What it shows, for screen readers. */
-  label: string;
-};
-
-const [dreamWord, toWord, actionWord] = studio.meaning.split(" ");
-const [aboutPayStart, aboutPayDesign, aboutPayLaunch] = paymentTerms;
+/** One label per payment part, in the order of paymentTerms. */
+const billPaymentLabels: OnePhraseEach<typeof paymentTerms> = [
+  "To start the build",
+  "When you approve the design",
+  "Before go-live",
+];
 
 /**
- * /about. Facts only (Ayan, 2026-12-07): no backstory until Ayan sends one.
- * The story, photo and video blocks stay hidden while they're empty.
- * Copy speaks as "we", like the rest of the site.
+ * /about (components/about/). Facts only: every line restates something
+ * already on the site (the free concept, the payment terms, pricingNotes).
+ * Copy speaks as "we", like the rest of the site. Wording from the approved
+ * design (canvas "d2a inner pages", 2026-12-23).
  */
-export const about: {
-  /** d2a, letter by letter (the "2" is set in wine italic, as in the wordmark). */
-  name: { letter: string; word: string }[];
-  nameLine: string;
-  team: { intro: string; people: { name: string; role: string }[] };
-  story: string[];
-  photo: AboutPhoto | null;
-  video: AboutVideo | null;
-  principles: { title: string; body: string }[];
-} = {
-  name: [
-    { letter: "d", word: dreamWord },
-    { letter: "2", word: toWord },
-    { letter: "a", word: actionWord },
-  ],
-  // TODO(ayan): review.
-  nameLine:
+export const about = {
+  /** Under the hero heading. */
+  intro:
     "You bring the dream: the brand you’ve built on Instagram. We bring the action: a store that takes orders.",
+  /** The hero's five moon phases, new to full (images: public/moon/moon-1…5). */
+  phases: [
+    { title: "Your feed", line: "People like it." },
+    { title: "Free concept", line: "You see it first." },
+    { title: "Design", line: "You approve it." },
+    { title: "Build", line: "We wire it up." },
+    { title: "Your store", line: "People buy." },
+  ],
   team: {
-    intro: `d2a Studio is a small team of designers and developers, led by co-founders ${founderNames}. One point of contact stays with you from the free concept to launch.`,
+    title: ["Four people work on your store.", "You already know one of them."],
     people: [
       { name: studio.founder, role: "Founder" },
       ...studio.cofounders.map((name) => ({ name, role: "Co-founder" })),
     ],
+    /** The fourth person, set in wine. */
+    you: {
+      name: "You",
+      role: "Brand owner. You know your customers best, so nothing goes live without your yes.",
+    },
   },
-  // TODO(ayan): a few lines on why you started d2a (shown under your name once added).
-  story: [],
-  // TODO(ayan): founder photo: put it in /public and add { src, width, height, alt }.
-  photo: null,
-  // TODO(ayan): the brand video, once you have a real one (the old Veo clip is AI-generated).
-  video: null,
-  // TODO(ayan): review the wording; every point restates the Facts.
-  principles: [
-    {
-      title: "One point of contact, start to finish",
-      body: "From your first message to launch, you talk to the same person on our team. No being passed around, no repeating yourself.",
+  promise: {
+    title: "You see it before you pay.",
+    body: "If your brand is a fit, we design your homepage with your own products first. Like it? We build it. If not, you owe nothing.",
+    bill: {
+      title: "What you can count on",
+      rows: [
+        { label: "Homepage concept", value: formatINR(0) },
+        { label: "If you don’t like it", value: formatINR(0) },
+        ...paymentTerms.map((term, i) => ({ label: billPaymentLabels[i], value: `${term.percent}%` })),
+        // pricingNotes.prices: no GST is added.
+        { label: "GST added", value: formatINR(0) },
+        // pricingNotes.thirdParty: passed on at actual cost, no markup.
+        { label: "Markup on running costs", value: formatINR(0) },
+      ] satisfies BillRow[],
+      total: { label: "Owed to us after launch", value: "Nothing" },
     },
-    {
-      title: "You see it before you pay",
-      body: `If your brand is a fit, we design your homepage with your own products before you pay anything. ${freeConcept.noObligation}`,
+    points: [
+      {
+        title: "One person to talk to",
+        body: "From your first message to launch, you talk to the same person on our team. No being passed around.",
+      },
+      {
+        title: "Made for phones first",
+        body: "Your customers find you on Instagram, on their phones. So every store is designed for a small screen first.",
+      },
+      { title: "Yours to keep", body: pricingNotes.ownership },
+    ],
+  },
+  workLink: { label: "See our work", href: "/work" },
+} as const;
+
+/**
+ * /contact (components/contact/). The form's field names, rules and error
+ * texts stay in components/contact/OrderSlip.tsx and lib/forms.ts; these are
+ * the words around them.
+ */
+export const contactPage = {
+  /** Under the heading. The rows come first on phones, the slip first in reading order from lg. */
+  intro: {
+    wide: "Fill in the slip, or message us directly. Asking costs nothing.",
+    narrow: "Message us directly, or fill in the slip. Asking costs nothing.",
+  },
+  rows: { whatsapp: "WhatsApp", email: "Email", instagram: "Instagram" },
+  slip: {
+    title: "Order slip",
+    name: { label: "Your name", placeholder: "Who are we talking to?" },
+    reply: { label: "Email or WhatsApp", placeholder: "Where we reply" },
+    message: {
+      label: "What you need",
+      placeholder: "What you sell, how many products, how you take orders today",
     },
-    {
-      title: "A written quote before you start",
-      body: `${brandPackagePricing} You pay ${aboutPayStart.percent}% ${aboutPayStart.when}, ${aboutPayDesign.percent}% ${aboutPayDesign.when} and ${aboutPayLaunch.percent}% ${aboutPayLaunch.when}.`,
+    total: { label: "Total today", value: formatINR(0) },
+    submit: "Send the slip",
+    sending: "Sending…",
+    sent: {
+      stamp: "Got it",
+      title: "Thanks. Your slip is with us.",
+      body: "We’ll reply by WhatsApp or email, whichever you gave us.",
+      conceptPrompt: "Want to see your store first?",
     },
-    {
-      title: "Made for phones first",
-      body: "Your customers find you on Instagram, on their phones. So every store is designed for a small screen first.",
-    },
-    { title: "Yours to keep", body: pricingNotes.ownership },
-  ],
-};
+  },
+  after: {
+    title: "What happens after you send it.",
+    steps: [
+      {
+        title: "We reply",
+        body: "By WhatsApp or email, whichever you gave us. If you’re not a good fit, we’ll say so.",
+      },
+      {
+        title: "You see your homepage",
+        body: "If your brand is a fit, we design it with your own products, free. Like it? We build it.",
+      },
+      {
+        title: "You get it in writing",
+        body: `A fixed scope, price and delivery time, valid for ${quoteValidDays} days. You decide from there.`,
+      },
+    ],
+  },
+} as const;
 
 /** "Typical product price" options on the concept form. */
 export const priceRanges = [
