@@ -1272,6 +1272,62 @@ for ~600 ms the first time it played; heavy style work on every scroll.
   sideways scroll. No page errors.
 - [x] `npm run lint && npm run build` pass.
 
+## Phase — Footer: the eclipse (9B) ✓ (2026-12-23)
+
+The final call to action and the footer were two sections, almost two
+screens tall, repeating the email and the intro line. Now one scene on every
+page (the 404 too): a dark moon with a ring of gold and rose light rises
+over a glowing horizon; headline and buttons inside the moon, links on the
+floor below over a faint reflection. Design: canvas "d2a Footer, 8
+directions", page "Final, 9B" (chosen by Ayan 2026-12-23).
+
+### Build
+
+- [x] `components/layout/Footer.tsx`: the whole scene; `Eclipse.tsx` (Ink
+  disc + ring `<picture>`, AVIF first, phone cut below `lg`, lazy, + the
+  bright spot) used by the sky and the reflection; `FooterScene.tsx` (client:
+  the rise, the drift switch, WhatsApp hiding); `FooterConceptLink.tsx`.
+- [x] Sizes from the moon's radius (`.footer-scene` in `globals.css`): from
+  `lg` the centre sits on the horizon, sky `clamp(560px, 78svh, 820px)`,
+  radius `min(37.5vw, 76.5% of sky, 680px)` (1440×900: 702 / 540). Below `lg`
+  radius `min(81vw, 440px)`, ring top 124px, sky ends 140px under the centre
+  (390: 316 / 580). The text is centred between the ring's top and the
+  horizon; headline 86px at 1440, 40px at 390, two lines down to 360.
+- [x] Floor: one row from `lg` (wraps to two at 1024); pages + Terms in two
+  columns, then contacts, then © below `lg` (side by side from `md`);
+  links ≥ 44px tall.
+- [x] New tokens: `dusk`, `dusk-deep`, `sand`, `flare`, `flare-peach`,
+  `flare-rose`. Headline lines in `footerCta` (`content/site.ts`).
+- [x] "Get a free concept": scrolls to `#concept-request` on /concept and
+  `#creator-concept` on /creators (Lenis when on) and focuses the section;
+  opens /concept everywhere else.
+- [x] Motion: rise tied to the scroll (`FOOTER_PRESET`: 34% from `lg`, 15%
+  below), done when the sky's bottom reaches the screen's bottom; text uses
+  `RevealText` / `Reveal`. Drift: CSS, ±16°, 24 s each way, paused off screen.
+  Reduced motion / no JS: still, in place.
+- [x] Offer pill fades out and is `inert` while the footer is on screen;
+  the WhatsApp button hides on `data-at-footer` (its own attribute).
+- [x] Removed `FinalCta` (5 pages), the "No FinalCta" comments, the receipt
+  video (`content/videos.ts` + 6 files) and the old glow layers.
+
+### Checks
+
+- [x] Screenshots: home at 360, 390, 768, 1024, 1280, 1440, 1920; every page
+  and the 404 at 390 and 1440. 1440×900: the scene is exactly one screen.
+  No text touches the ring; no steps in the glow, no cut edge; the sky meets
+  the section above cleanly everywhere (/concept, /creators, /contact too).
+- [x] Concept button: /concept and /creators stay on the page, focus the
+  form section under the navbar; /about opens /concept.
+- [x] Pill and WhatsApp: hidden at the footer, back on scroll up, also after
+  a client-side page change. Keyboard: every footer link shows a 2px ring;
+  the hidden pill isn't in the tab order.
+- [x] Reduced motion and JS off at 390 and 1440: still, all text visible.
+- [x] 4× CPU, desktop, wheel through the footer (2 runs each): no frame over
+  33 ms with the drifting reflection, so it stays as built. (Headless
+  measure; raster cost on a real GPU still to see: Needs from Ayan.)
+- [x] CLS scrolling home top to bottom: 0.0009 (1440), 0 (390).
+- [x] `npm run lint && npm run build` pass.
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -1356,6 +1412,13 @@ for ~600 ms the first time it played; heavy style work on every scroll.
 
 ## Needs from Ayan
 
+- [ ] **Footer on a real phone and laptop** (2026-12-23): scroll to the
+      bottom of any page. The moon should rise smoothly as the footer comes
+      in and the ring turn slowly; the WhatsApp button and the "10% off"
+      pill fade away there and come back when you scroll up. On /concept and
+      /creators, "Get a free concept" in the footer should take you up to
+      the form. Tell me if the scroll catches anywhere near the footer
+      (if so, the reflection's ring is the first thing to make still).
 - [ ] **Phone speed on a real phone** (2026-12-23): open d2astudio.in in a
       private tab on an iPhone and an Android. The moon should start at once
       and move smoothly; scrolling the home page top to bottom should never
@@ -1687,6 +1750,14 @@ for ~600 ms the first time it played; heavy style work on every scroll.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-23 · Footer: the eclipse (9B). One scene replaces FinalCta + footer on every page (404 too): moon rising
+  over a horizon, call to action inside it, links on the floor over a reflection (from lg). New `Eclipse`,
+  `FooterScene`, `FooterConceptLink`; sizes from the moon's radius in `globals.css`; new sky tokens; `footerCta`
+  content; `FOOTER_PRESET` (scroll-tied rise, 34% / 15% on phones); CSS drift paused off screen. Offer pill fades
+  and goes inert at the footer, WhatsApp button hides (`data-at-footer`). Receipt video and FinalCta deleted.
+  Tablet: radius capped at 440px, text centred in the visible moon, floor side by side from md. Checked at 360–1920
+  and every page at 390/1440, reduced motion, no JS, keyboard, 4× CPU (no frame over 33 ms), CLS ≤ 0.001.
+  Lint + build pass.
 - 2026-12-23 · Smooth scrolling (UX audit of every page, phone 4× CPU + desktop): pages kept building themselves
   as you scrolled. Motion kit: on scroll only headings, images and cards move (0.6–0.9 s, from `top 95%`);
   paragraphs, lists, links and buttons are simply there; played headings revert their split. Hero preset ~1 s;

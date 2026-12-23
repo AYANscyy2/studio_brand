@@ -16,6 +16,13 @@
   --color-plum: #1c1218;       /* the problem slider's feed side (home) */
   --color-plum-soft: #35262e;  /* DM bubbles on plum */
   --color-error: #b3261e;      /* form errors only (with an icon). 5.9:1 on ivory */
+  /* Footer eclipse only (components/layout/Footer.tsx, Eclipse.tsx) */
+  --color-dusk: #46293a;        /* the sky's glow at the horizon */
+  --color-dusk-deep: #24171e;   /* the sky halfway up */
+  --color-sand: #f3dcc4;        /* the horizon line's bright middle */
+  --color-flare: #fffdf8;       /* the bright spot on the ring: its centre */
+  --color-flare-peach: #ffdec4; /* … its warm halo */
+  --color-flare-rose: #de80a8;  /* … its outer rose glow */
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
@@ -297,6 +304,71 @@ html[data-loader="pending"] .d2a-loader {
 .d2a-loader[data-open] .d2a-loader-curtain {
   -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 0.5px));
   mask-image: radial-gradient(circle at 50% 50%, transparent var(--r), #000 calc(var(--r) + 0.5px));
+}
+
+/* Footer eclipse (components/layout/Footer.tsx, Eclipse.tsx). Sizes, all
+   from the moon's radius --moon-r:
+   - Below lg the ring is wider than the screen: its top sits 124px below the
+     sky's top and the sky ends 140px under the moon's centre (390px wide:
+     radius 316px, sky 580px). Capped so tablets don't get a giant ring.
+   - From lg the moon's centre sits on the horizon (1440×900: sky 706px,
+     radius 540px).
+   The ring image is square, ring centred, radius 36.14% of its side.
+   The call to action is centred between the ring's top and the horizon. */
+.footer-scene {
+  --moon-r: min(81vw, 440px);
+  --moon-y: calc(124px + var(--moon-r)); /* the centre, from the sky's top */
+  --sky-h: calc(var(--moon-y) + 140px);
+  --ring-side: calc(var(--moon-r) * 2.767);
+  --flare-size: 220px;
+  --cta-size: calc(var(--moon-r) * 0.1266); /* 40px at 390 */
+}
+@media (width >= 64rem) {
+  .footer-scene {
+    --sky-h: clamp(560px, 78svh, 820px);
+    --moon-r: min(37.5vw, calc(var(--sky-h) * 0.765), 680px);
+    --moon-y: var(--sky-h);
+    --flare-size: 300px;
+    --cta-size: min(86px, calc(var(--moon-r) * 0.1593)); /* 86px at 1440 */
+  }
+}
+.footer-sky {
+  background: radial-gradient(ellipse 120% 82% at 50% 100%, var(--color-dusk) 0%, var(--color-dusk-deep) 52%, var(--color-ink) 100%);
+}
+@media (width >= 64rem) {
+  .footer-sky {
+    background: radial-gradient(ellipse 66% 92% at 50% 100%, var(--color-dusk) 0%, var(--color-dusk-deep) 52%, var(--color-ink) 100%);
+  }
+}
+.eclipse-flare {
+  background: radial-gradient(
+    circle,
+    var(--color-flare) 0,
+    color-mix(in srgb, var(--color-flare) 95%, transparent) 2.5%,
+    color-mix(in srgb, var(--color-flare-peach) 42%, transparent) 8%,
+    color-mix(in srgb, var(--color-flare-rose) 16%, transparent) 26%,
+    transparent 60%
+  );
+}
+/* Drift: the ring and its bright spot turn slowly, only while the footer is
+   on screen (FooterScene sets data-on-screen), so never without JS. Paused,
+   it holds where it is; the -12s start puts its resting point at 0deg (the
+   middle of a swing), so it starts from the drawn position. */
+@keyframes eclipse-drift {
+  from {
+    rotate: -16deg;
+  }
+  to {
+    rotate: 16deg;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eclipse-drift {
+    animation: eclipse-drift 24s ease-in-out -12s infinite alternate paused;
+  }
+  .footer-scene[data-on-screen] .eclipse-drift {
+    animation-play-state: running;
+  }
 }
 
 /* Lenis Smooth Scroll */

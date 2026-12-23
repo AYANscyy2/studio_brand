@@ -43,7 +43,6 @@ export default function ContactPage() {
         </Container>
       </Section>
 
-      {/* No FinalCta: every way to reach us is already on this page. */}
       <Section aria-labelledby="message-title" className="pt-0 md:pt-0">
         <Container className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
           <div className="flex flex-col gap-6">

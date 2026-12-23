@@ -328,3 +328,16 @@ export const PROBLEM_PRESET = {
   /** The other four photos load when the box is this close. */
   loadMargin: "600px 0px",
 } as const;
+
+/**
+ * Footer eclipse (components/layout/FooterScene.tsx). The moon rises with
+ * the scroll from this share of the sky's height below its place, finishing
+ * when the sky's bottom edge reaches the bottom of the screen. Phones (below
+ * lg) rise less. The ring's slow drift is CSS (eclipse-drift in globals.css).
+ */
+export const FOOTER_PRESET = {
+  rise: { desktop: 0.34, phone: 0.15 },
+  /** From Tailwind's lg the desktop layout and rise apply; below it, the phone ones. */
+  desktopQuery: "(min-width: 64rem)",
+  phoneQuery: "(max-width: 63.99rem)",
+} as const;

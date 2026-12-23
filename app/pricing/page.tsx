@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Faq } from "@/components/home/Faq";
-import { FinalCta } from "@/components/home/FinalCta";
 import { Reveal, Stagger } from "@/components/motion";
 import { PackageCard } from "@/components/PackageCard";
 import { PageHero } from "@/components/PageHero";
@@ -106,7 +105,6 @@ export default function PricingPage() {
       </Section>
 
       <Faq />
-      <FinalCta />
     </>
   );
 }

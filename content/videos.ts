@@ -36,8 +36,6 @@ export const videos = {
   creators: set("creators"),
   /** /concept hero: a swirl of light particles gathers into a glowing orb. */
   concept: set("concept"),
-  /** Final CTA: a little d2a printer prints order slips. */
-  receipt: set("receipt"),
   /** /concept form box (square, on ink, one cut): a 3×3 Instagram feed; three posts fly into an empty store page, which fills in. */
   conceptPreview: { wide: files("concept-preview"), tall: files("concept-preview") },
   /** /creators form box (square, on ink, one cut): followers drift into a link-in-bio site on its own domain; deals, a sale, a subscriber arrive. */

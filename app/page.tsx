@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ClientStrip } from "@/components/home/ClientStrip";
 import { Faq } from "@/components/home/Faq";
-import { FinalCta } from "@/components/home/FinalCta";
 import { FreeConcept } from "@/components/home/FreeConcept";
 import { Hero } from "@/components/home/Hero";
 import { Packages } from "@/components/home/Packages";
@@ -34,7 +33,6 @@ export default function Home() {
       <WhatYouGet />
       <FreeConcept />
       <Faq />
-      <FinalCta />
     </>
   );
 }

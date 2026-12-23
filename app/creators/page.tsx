@@ -93,7 +93,7 @@ export default function CreatorsPage() {
 
       <Faq items={creatorFaq} />
 
-      {/* No FinalCta: the form is this page's call to action. id: the hero's handle box. */}
+      {/* id: the hero's handle box and the footer's button scroll here. */}
       {/* overflow-x-clip: the form's video panel bleeds to the screen edge (clip keeps sticky working). */}
       <Section id="creator-concept" aria-labelledby="creator-concept-title" className="overflow-x-clip">
         <Container>

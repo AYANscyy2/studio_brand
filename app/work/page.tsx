@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/Container";
-import { FinalCta } from "@/components/home/FinalCta";
 import { PageHero } from "@/components/PageHero";
 import { Section } from "@/components/Section";
 import { CaseStudyGrid } from "@/components/work/CaseStudyGrid";
@@ -39,8 +38,6 @@ export default function WorkPage() {
           <CaseStudyGrid headingAs="h2" />
         </Container>
       </Section>
-
-      <FinalCta />
       {/* After the first case study (CaseStudyGrid marks it). */}
     </>
   );

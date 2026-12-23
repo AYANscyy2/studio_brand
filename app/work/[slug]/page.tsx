@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Button } from "@/components/Button";
-import { FinalCta } from "@/components/home/FinalCta";
 import { PageHero } from "@/components/PageHero";
 import { CaseStudyDetails } from "@/components/work/CaseStudyDetails";
 import { NextCaseStudy } from "@/components/work/NextCaseStudy";
@@ -55,7 +54,6 @@ export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]"
       <CaseStudyDetails client={client} />
       <ScreenshotGallery shots={more} name={client.name} />
       <NextCaseStudy client={next} />
-      <FinalCta />
       {/* After the case study itself (CaseStudyDetails marks it). */}
     </>
   );

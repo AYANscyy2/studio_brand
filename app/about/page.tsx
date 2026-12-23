@@ -5,7 +5,6 @@ import { HowWeWork } from "@/components/about/HowWeWork";
 import { NameMeaning } from "@/components/about/NameMeaning";
 import { Button } from "@/components/Button";
 import { ClientStrip } from "@/components/home/ClientStrip";
-import { FinalCta } from "@/components/home/FinalCta";
 import { PageHero } from "@/components/PageHero";
 import { about, founderNames, studio } from "@/content/site";
 import { pageMetadata } from "@/lib/metadata";
@@ -46,7 +45,6 @@ export default function AboutPage() {
       {about.video && <BrandVideo video={about.video} />}
       <HowWeWork />
       <ClientStrip className="pt-0 md:pt-0" />
-      <FinalCta />
     </>
   );
 }

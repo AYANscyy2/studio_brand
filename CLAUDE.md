@@ -115,7 +115,7 @@ client names or offer terms (put those in HTML over or beside it).
 
 - **Loops** (`LoopVideo`): muted background loops with a wide 1920×1080 cut and
   a tall 1080×1920 `-mobile` cut; poster = first frame. Only where they earn
-  it: landing-page heroes (home, /creators) and the final CTA. Inner pages get a compact hero and at most the light `ambient` loop.
+  it: landing-page heroes (home, /creators). Inner pages get a compact hero and at most the light `ambient` loop.
   Loops load near the screen, play only on screen and have a pause button.
 - **Step videos** (`StepVideo`, "How it works"): square 1440×1440, 3.6 s, play
   once and hold the last frame; poster = final frame. Their card background
@@ -144,13 +144,16 @@ client names or offer terms (put those in HTML over or beside it).
 
 | Token | Value | Use |
 |---|---|---|
-| Ink | `#0E0E0E` | dark sections (hero, final CTA, footer), body text on ivory |
+| Ink | `#0E0E0E` | dark sections (hero, footer), body text on ivory |
 | Ivory | `#F7F3EC` | page background, text on ink |
 | Wine | `#A84D74` | the "2" in the logo, links, ONE primary button style, accents |
 | Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background) and the problem slider's store side |
 | Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles only |
+| Dusk / dusk deep, sand, flare (+ peach, rose) | `#46293A` / `#24171E`, `#F3DCC4`, `#FFFDF8` | the footer eclipse only: sky glow, horizon line, the ring's bright spot |
 
-- Layout: ivory pages with ink sections for hero, final CTA and footer.
+- Layout: ivory pages with ink sections for hero and footer. The footer is
+  the one ending on every page: the eclipse scene with the call to action
+  inside the moon (`components/layout/Footer.tsx`); pages add no CTA section.
   Full-screen heroes only on landing pages (home, /creators); every other page
   uses the compact `PageHero` so its real content shows in the first screen.
   Over an ink hero the navbar is see-through with the ivory logo and an

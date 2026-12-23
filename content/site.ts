@@ -82,6 +82,13 @@ export const nav: {
   legal: [{ label: "Terms", href: "/terms" }],
 };
 
+/** The footer's call to action, inside the moon on every page. Its button is nav.cta. */
+export const footerCta = {
+  /** The h2, always on two lines. */
+  title: ["Ready to sell", "beyond the DMs?"],
+  whatsappLabel: "Chat on WhatsApp",
+} as const;
+
 /** Prices are in rupees; format them with formatINR() from lib/format.ts. */
 export type PackageBase = {
   name: string;

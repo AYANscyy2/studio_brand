@@ -33,7 +33,6 @@ export default function ConceptPage() {
         video={videos.concept}
       />
 
-      {/* No FinalCta: this page is the call to action. */}
       {/* overflow-x-clip: the form's video panel bleeds to the screen edge (clip keeps sticky working). */}
       <Section as="div" id="concept-request" className="overflow-x-clip">
         <Container>

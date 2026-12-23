@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
+import { FOOTER_SCENE } from "@/components/layout/FooterScene";
 import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
 import { OFFER_PRESET, useMediaQuery, whenLoaderGone } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
@@ -14,6 +15,7 @@ import { LOADER_ATTR } from "@/components/motion/loader-events";
 import { MOBILE_MAX_WIDTH } from "@/components/motion/presets";
 import { offer } from "@/content/site";
 import { markSeen, type ShownBy } from "@/lib/offer";
+import { cn } from "@/lib/utils";
 import type { OfferCloseReason } from "./OfferDialog";
 import { useOfferStatus } from "./useOffer";
 
@@ -130,7 +132,8 @@ function armZones(fire: () => void): () => void {
  * pill comes in there instead (a sheet over the page mid-scroll stops the
  * scroll), and it counts as seen. On phones the pill shows only while a
  * packages section is on screen, and the WhatsApp button steps aside for it:
- * one floating button at a time.
+ * one floating button at a time. The pill fades out while the footer is on
+ * screen.
  * Closed without claiming, a wine pill reopens it on any page until they
  * claim or the 30 days pass. Claimed: no popup, no
  * pill; the package prices show the 10% off (OfferSwap, OfferLine).
@@ -149,6 +152,8 @@ export function Offer() {
   const phone = useMediaQuery(PHONE_QUERY);
   /** A packages section is on screen on this page (phones show the pill only then). */
   const [zoneOn, setZoneOn] = useState<string | null>(null);
+  /** Some of the footer is on screen: the pill fades out (it would cover the footer's button and ©). */
+  const [atFooter, setAtFooter] = useState(false);
   const pillRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | "pill" | null>(null);
   const afterClose = useRef<OfferCloseReason>(undefined);
@@ -215,6 +220,16 @@ export function Offer() {
     targets.forEach((target) => observer.observe(target));
     return () => observer.disconnect();
   }, [pathname]);
+
+  // The footer is in the root layout, so one observer serves every page; a
+  // page change scrolls to the top, which reports it off screen again.
+  useEffect(() => {
+    const footer = document.querySelector(FOOTER_SCENE);
+    if (!footer) return;
+    const observer = new IntersectionObserver(([entry]) => setAtFooter(entry.isIntersecting));
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   // Phones: is a packages section on screen?
   useEffect(() => {
@@ -301,10 +316,19 @@ export function Offer() {
           // bg-transparent: after a hero, ScrollFog's `.hero-stack ~ *` gives siblings a background.
           className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 bg-transparent md:bottom-8 md:left-8 md:translate-x-0"
         >
-          <Button aria-haspopup="dialog" onClick={() => open("pill")} className="shadow-xl shadow-ink/30">
-            {offer.pill}
-            <ChevronUp aria-hidden="true" className="size-4" />
-          </Button>
+          {/* At the footer: faded out and inert (no clicks, not focusable), back on scrolling up. */}
+          <div
+            inert={atFooter}
+            className={cn(
+              "transition-[opacity,visibility] duration-500 ease-kinetic",
+              atFooter && "invisible opacity-0",
+            )}
+          >
+            <Button aria-haspopup="dialog" onClick={() => open("pill")} className="shadow-xl shadow-ink/30">
+              {offer.pill}
+              <ChevronUp aria-hidden="true" className="size-4" />
+            </Button>
+          </div>
         </div>
       )}
       {openBy && <OfferDialog shownBy={openBy} onClose={onClose} />}
