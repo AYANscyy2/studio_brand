@@ -35,6 +35,29 @@
   --color-wine-bright: #b65a82; /* the "See all work" moon: its lit side */
   --color-wine-deep: #8f3f61;   /* … its shaded side */
   --color-rim: #f8e0c9;         /* the round window's lit edge */
+  /* /pricing only (components/pricing): the cloth rolls and the glow behind them */
+  --color-roll-launch-1: #ede6da; /* Launch's roll, shaded top to bottom (1–5) */
+  --color-roll-launch-2: #fffefb;
+  --color-roll-launch-3: #f3ece0;
+  --color-roll-launch-4: #c9bca9;
+  --color-roll-launch-5: #9c8d79;
+  --color-roll-store-1: #d9cfc0;  /* Store's roll */
+  --color-roll-store-2: #f6f0e6;
+  --color-roll-store-3: #e6ddcf;
+  --color-roll-store-4: #b7a996;
+  --color-roll-store-5: #8a7b68;
+  --color-roll-signature-1: #2a1822; /* Signature's roll */
+  --color-roll-signature-2: #63384f;
+  --color-roll-signature-3: #3d2231;
+  --color-roll-signature-4: #1a0f15;
+  --color-roll-signature-5: #0b0609;
+  --color-roll-cap-1: #c9a987;    /* the wooden ends of each roll, top to bottom */
+  --color-roll-cap-2: #8c6a4b;
+  --color-roll-cap-3: #5f452f;
+  --color-cloth-plum-glow: #43253a; /* Signature's cloth: this glow, then plum-mid, then plum */
+  --color-cloth-plum-mid: #2a1822;
+  --color-glow-peach: #ffe4cc;    /* the warm light behind the rolls, pads and quote */
+  --color-glow-rose: #dea086;
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
@@ -61,6 +84,12 @@
    (900px and wider, wider than tall); the phone layout otherwise. */
 @custom-variant flight (@media (scripting: enabled) and (prefers-reduced-motion: no-preference));
 @custom-variant flight-wide (@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (width >= 900px) and (orientation: landscape));
+
+/* /pricing moves (cloth rolls, tear-off pads) only with JavaScript, motion
+   allowed and a window at least 540px tall; otherwise it's all laid out flat.
+   Same query as PRICING_PRESET.query, so the page's height is right from
+   the first paint. */
+@custom-variant pricing-live (@media (prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 540px));
 
 @layer base {
   :root {
@@ -802,10 +831,13 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
   letter-spacing: -0.05em;
   white-space: nowrap;
 }
-/* Foil lettering. The light follows the mouse (--foil-x, set by the rail). */
+/* Foil lettering (the Signature tag here, and /pricing's .pricing-foil). */
+:root {
+  --foil-gradient: linear-gradient(100deg, #d8a274, #f8e8d4 20%, #dda493 40%, #c98f66 54%, #fbf0e2 70%, #d79a92 86%, #d8a274);
+}
+/* The light follows the mouse (--foil-x, set by the rail). */
 .tag-foil {
-  background: linear-gradient(100deg, #d8a274, #f8e8d4 20%, #dda493 40%, #c98f66 54%, #fbf0e2 70%, #d79a92 86%, #d8a274)
-    var(--foil-x, 22%) 0 / 260% 100%;
+  background: var(--foil-gradient) var(--foil-x, 22%) 0 / 260% 100%;
   background-clip: text;
   color: transparent;
 }
@@ -827,7 +859,8 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
   }
 }
 @media (forced-colors: active) {
-  .tag-foil {
+  .tag-foil,
+  .pricing-foil {
     background: none;
     color: CanvasText;
   }
@@ -848,6 +881,201 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
 .through-tag * {
   transition: none !important;
   animation: none !important;
+}
+
+/* /pricing (components/pricing): three cloth rolls that unroll as you
+   scroll (one long roll below 1024px). Laid out here fully open: that's the
+   page under reduced motion, without JavaScript and in a window lower than
+   540px. With pricing-live the scroll reader (and, for the first frame, the
+   head script) cuts each cloth to length with transforms: an outer box that
+   clips and moves up, an inner box that moves down by the same amount. */
+
+/* The screen's height for the readers: the small viewport, so the address
+   bar coming and going moves nothing. */
+.pricing-vh {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
+}
+.pricing-hero {
+  padding-block: calc(var(--spacing-nav) + 30px) 60px;
+}
+.pricing-glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1100px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 90% 44% at 60% 48%,
+    color-mix(in srgb, var(--color-glow-peach) 16%, transparent),
+    color-mix(in srgb, var(--color-glow-rose) 9%, transparent) 44%,
+    transparent 100%
+  );
+}
+.pricing-foil {
+  background: var(--foil-gradient);
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.12em;
+}
+
+/* The cloth: linen over its colour, cut in a zigzag at the end. */
+.cloth {
+  position: absolute;
+  inset: 0;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 16px 100%;
+}
+.cloth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/textures/linen.webp") 0 0 / 210px;
+  opacity: 0.2;
+}
+.cloth-launch {
+  background-color: var(--color-tag-paper);
+}
+.cloth-store {
+  background-color: var(--color-ivory-deep);
+}
+/* Signature's never ends, so it's never cut. */
+.cloth-signature {
+  mask: none;
+  background: radial-gradient(140% 60% at 80% 100%, var(--color-cloth-plum-glow), var(--color-cloth-plum-mid) 52%, var(--color-plum));
+}
+.cloth-signature::after {
+  filter: invert(1);
+}
+
+.roll-cut {
+  position: relative;
+  overflow-y: clip;
+}
+.roll-cloth {
+  position: relative;
+}
+.roll-cut,
+.roll-cloth {
+  @variant pricing-live {
+    will-change: transform;
+  }
+}
+
+/* The roll the cloth comes off: flat, only Signature's, still rolled at its end. */
+.roll-tube {
+  position: absolute;
+  left: -7px;
+  right: -7px;
+  top: calc(100% - 44px);
+  height: 100px;
+  transform: scaleY(0.46);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  border-radius: 5px;
+  box-shadow: 0 26px 34px color-mix(in srgb, var(--color-ink) 60%, transparent);
+  @variant pricing-live {
+    will-change: transform;
+  }
+}
+.roll-tube::before,
+.roll-tube::after {
+  content: "";
+  position: absolute;
+  top: 27%;
+  bottom: 27%;
+  width: 9px;
+  background: linear-gradient(var(--color-roll-cap-1), var(--color-roll-cap-2) 70%, var(--color-roll-cap-3));
+}
+.roll-tube::before {
+  left: -9px;
+  border-radius: 3px 0 0 3px;
+}
+.roll-tube::after {
+  right: -9px;
+  border-radius: 0 3px 3px 0;
+}
+/* Launch's and Store's rolls run out: none when laid out flat. */
+.roll-tube-ends {
+  display: none;
+  @variant pricing-live {
+    display: block;
+  }
+}
+.roll-launch {
+  background: linear-gradient(var(--color-roll-launch-1), var(--color-roll-launch-2) 24%, var(--color-roll-launch-3) 52%, var(--color-roll-launch-4) 84%, var(--color-roll-launch-5));
+}
+.roll-store {
+  background: linear-gradient(var(--color-roll-store-1), var(--color-roll-store-2) 24%, var(--color-roll-store-3) 52%, var(--color-roll-store-4) 84%, var(--color-roll-store-5));
+}
+.roll-signature {
+  background: linear-gradient(var(--color-roll-signature-1), var(--color-roll-signature-2) 24%, var(--color-roll-signature-3) 52%, var(--color-roll-signature-4) 84%, var(--color-roll-signature-5));
+}
+/* What's under the end of each of the three rolls stays put while the longer ones go on. */
+.roll-end {
+  padding: 52px 2px 0;
+  @variant pricing-live {
+    position: sticky;
+    top: 30svh;
+  }
+}
+
+/* The phone's one roll: its three parts overlap by the zigzag, and the roll
+   takes each part's colour as it reaches it (flat: Signature's). */
+.roll-part:nth-child(1) {
+  z-index: 3;
+}
+.roll-part:nth-child(2) {
+  z-index: 2;
+  margin-top: -8px;
+}
+.roll-part:nth-child(3) {
+  z-index: 1;
+  margin-top: -8px;
+}
+.roll-tube-narrow {
+  left: -5px;
+  right: -5px;
+  top: calc(100% - 40px);
+  transform: scaleY(0.42);
+  z-index: 5;
+}
+.roll-tube-narrow::before,
+.roll-tube-narrow::after {
+  width: 7px;
+}
+.roll-tube-narrow::before {
+  left: -7px;
+}
+.roll-tube-narrow::after {
+  right: -7px;
+}
+.roll-colour {
+  position: absolute;
+  inset: 0;
+  border-radius: 5px;
+}
+.roll-colour:not(:last-child) {
+  opacity: 0;
+}
+
+@media (width >= 64rem) {
+  .pricing-hero {
+    padding-block: calc(var(--spacing-nav) + 56px) 130px;
+  }
+  .pricing-glow {
+    height: 1300px;
+    background: radial-gradient(
+      ellipse 62% 46% at 66% 50%,
+      color-mix(in srgb, var(--color-glow-peach) 17%, transparent),
+      color-mix(in srgb, var(--color-glow-rose) 10%, transparent) 44%,
+      transparent 100%
+    );
+  }
 }
 
 /* Lenis Smooth Scroll */

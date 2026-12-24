@@ -10,10 +10,13 @@
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Videos, posters and logo files keep their names when changed: a week, then
-# check again.
+# Videos, posters, logo files and textures keep their names when changed: a
+# week, then check again.
 /video/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 
 /brand/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/textures/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400

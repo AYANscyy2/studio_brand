@@ -106,19 +106,43 @@ export type PackageBase = {
   includes: string[];
 };
 
-export type Package = PackageBase & { id: "launch" | "store" | "signature" };
+export type Package = PackageBase & {
+  id: "launch" | "store" | "signature";
+  /** Products included; null = unlimited. */
+  products: number | null;
+  /** Build time in weeks, a range ("1–2"). `timeline` is built from it. */
+  weeks: string;
+  /** Days of free fixes after launch. `fixes` is built from it. */
+  fixDays: number;
+  /** The fixes come first in our queue (Signature). */
+  priorityFixes: boolean;
+  /** Who it suits, without "Made for" ("brands taking orders in DMs…"). `summary` is built from it; the /pricing quote says "For …". */
+  who: string;
+};
+
+/** A brand package: `timeline`, `fixes` and `summary` are built from `weeks`, `fixDays` and `who`. */
+function brandPackage(pkg: Omit<Package, "timeline" | "fixes" | "summary">): Package {
+  return {
+    ...pkg,
+    timeline: `${pkg.weeks} weeks`,
+    fixes: `${pkg.fixDays} days${pkg.priorityFixes ? ", priority" : ""}`,
+    summary: `Made for ${pkg.who}.`,
+  };
+}
 
 // From the 2026 rate card (assets/d2a Studio Rate Card); Launch is ₹14,999 since 24 Dec 2026.
 export const packages: Package[] = [
-  {
+  brandPackage({
     id: "launch",
     name: "Launch",
     tagline: "Start selling",
     price: 14999,
     priceFrom: false,
-    summary: "Made for brands taking orders in DMs who want a real checkout.",
-    timeline: "1–2 weeks",
-    fixes: "15 days",
+    who: "brands taking orders in DMs who want a real checkout",
+    products: 25,
+    weeks: "1–2",
+    fixDays: 15,
+    priorityFixes: false,
     includes: [
       "Up to 25 products with size and colour variants",
       "Bag and Razorpay checkout on your own account",
@@ -128,16 +152,18 @@ export const packages: Package[] = [
       "2 rounds of design changes",
       "15 days of free fixes",
     ],
-  },
-  {
+  }),
+  brandPackage({
     id: "store",
     name: "Store",
     tagline: "Run the whole shop",
     price: 34999,
     priceFrom: false,
-    summary: "Made for brands shipping daily that need stock, COD and tracking.",
-    timeline: "2–3 weeks",
-    fixes: "30 days",
+    who: "brands shipping daily that need stock, COD and tracking",
+    products: 150,
+    weeks: "2–3",
+    fixDays: 30,
+    priorityFixes: false,
     includes: [
       "Everything in Launch, plus",
       "Up to 150 products with stock tracking",
@@ -147,16 +173,18 @@ export const packages: Package[] = [
       "Order panel, coupons and GST invoices",
       "30 days of free fixes",
     ],
-  },
-  {
+  }),
+  brandPackage({
     id: "signature",
     name: "Signature",
     tagline: "Built around your brand",
     price: 54999,
     priceFrom: true,
-    summary: "Made for established labels where the website is the brand.",
-    timeline: "3–4 weeks",
-    fixes: "60 days, priority",
+    who: "established labels where the website is the brand",
+    products: null,
+    weeks: "3–4",
+    fixDays: 60,
+    priorityFixes: true,
     includes: [
       "Everything in Store, plus",
       "Fully custom design for your brand",
@@ -166,7 +194,7 @@ export const packages: Package[] = [
       "Speed and SEO tuning",
       "60 days of priority support",
     ],
-  },
+  }),
 ];
 
 const [launchPkg, storePkg, signaturePkg] = packages;
@@ -411,6 +439,69 @@ export const paymentSentence: {
   when: ["to start", "once you approve the design", "before your store goes live"],
   after: "Nothing is due after that.",
 };
+
+/** A line on the /pricing rolls, with the packages that have it. */
+export type RollRow = { text: string; in: readonly Package["id"][] };
+
+const everyPackage = ["launch", "store", "signature"] as const;
+const storeAndUp = ["store", "signature"] as const;
+
+/**
+ * The rows of the /pricing rolls, in roll order. A package's roll lists the
+ * rows it's in; on Store and Signature a row a smaller package has too is
+ * greyed. The phone's one roll lists each row once, under the first package
+ * that has it.
+ */
+const rollRows: readonly RollRow[] = [
+  { text: "Styled to your brand", in: ["launch", "store"] },
+  { text: "Fully custom design for your brand", in: ["signature"] },
+  { text: "Bag and Razorpay checkout on your own account", in: everyPackage },
+  { text: "Order alerts by email, WhatsApp and Google Sheet", in: everyPackage },
+  { text: "Order on WhatsApp from any product", in: everyPackage },
+  { text: "Domain for 1 year, basic SEO and Analytics", in: everyPackage },
+  { text: `${designRounds.included} rounds of design changes`, in: everyPackage },
+  { text: "Stock tracking", in: storeAndUp },
+  { text: "Customer accounts and order history", in: storeAndUp },
+  { text: "Cash on delivery and shipping rules", in: storeAndUp },
+  { text: "Shiprocket courier tracking", in: storeAndUp },
+  { text: "Order panel, coupons and GST invoices", in: storeAndUp },
+  { text: "Lookbook and brand story pages", in: ["signature"] },
+  { text: "Custom features and integrations", in: ["signature"] },
+  { text: "Speed and SEO tuning", in: ["signature"] },
+];
+
+/**
+ * /pricing (components/pricing). Prices, times and payments come from
+ * `packages`, `paymentTerms`, `extras` and `carePlan`: change one there and
+ * the rolls, pads and quote all follow.
+ */
+export const pricingPage = {
+  hero: {
+    /** "How far each / price *goes.*": two lines; the accent is the first of the page's three Fraunces words. */
+    title: { lines: ["How far each", "price"], accent: "goes." },
+    lead: {
+      /** Beside the heading, over the three rolls (1024px and up). */
+      wide: "Three packages, cut to length. The longer the roll, the more is in it.",
+      /** Under it, over the one long roll (phones and tablets). */
+      narrow: "One roll, three places to cut it. The longer you go, the more is in it.",
+    },
+  },
+  rolls: {
+    /** "25 products, with size and colour variants"; `short` for "Unlimited" and on the phone's roll after its first part. */
+    products: { unlimited: "Unlimited", label: "products, with size and colour variants", short: "products" },
+    rows: rollRows,
+    /** The phone's roll, over the rows Store and Signature add. */
+    plus: "Everything above, plus",
+    /** Under the end of each roll: the question, then the answer on the three rolls (`wide`) or the phone's one (`narrow`). */
+    ends: {
+      launch: { question: "Taking orders in DMs?", wide: "This is enough.", narrow: "Cut it here." },
+      store: { question: "Shipping every day?", wide: "You’ll want this much.", narrow: "Cut it here." },
+      signature: { question: "Is the website the brand?", wide: "Keep unrolling.", narrow: "Keep unrolling." },
+    } satisfies Record<Package["id"], { question: string; wide: string; narrow: string }>,
+    /** "Start a quote with Store": picks the package in the quote and goes there. */
+    startQuote: "Start a quote with",
+  },
+} as const;
 
 export type Feature = {
   id: "products" | "variants" | "bag" | "checkout" | "whatsapp" | "alerts";

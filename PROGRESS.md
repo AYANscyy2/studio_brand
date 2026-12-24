@@ -1811,6 +1811,29 @@ build after Ayan's OK.
 - [ ] A real iPhone (Safari), a real Android phone, Safari on a Mac and
   Firefox: Needs from Ayan.
 
+## Phase: Pricing page ← NEXT
+
+The whole /pricing page is replaced: three cloth rolls that unroll as you
+scroll ("How far each price *goes.*"), tear-off pads ("Same questions. Three
+*answers.*"), a paper quote you write yourself ("Write your own *quote.*"),
+then three questions on ivory and the site's footer. Design: canvas "d2a
+Pricing page, 8 directions", page "Final: 1 + 4 + 6", chosen by Ayan on
+24 Dec 2026. `pricing-page-reference/` (desktop.html, phone.html, frames) is
+the reference: copy the sizes, words and the maths in `rolls()`, `pads()`,
+`tilt()`, `tear()` and `renderVals()`, don't re-tune. Never commit it; delete
+it at the end. Plan first, then build after Ayan's OK, in three steps with
+one commit each.
+
+- [x] Plan shown and approved (24 Dec; also yes to filling the quote into
+  /concept's "Anything else we should know?", built in step 3)
+- [x] Step 1, `pricing: three rolls`: replaces the hero, the package cards
+  and the comparison table
+- [ ] Step 2, `pricing: tear-off pads`: replaces "No surprises" (`PricingTerms`)
+- [ ] Step 3, `pricing: write your own quote`: replaces the extras, care
+  plan, sample quote and long FAQ; three questions on ivory; clean-up
+- [ ] CLAUDE.md lines (motion, brand, content)
+- [ ] Checks (see the prompt's list), then delete `pricing-page-reference/`
+
 ---
 
 ## Facts (source of truth for `content/site.ts`)
@@ -2283,6 +2306,18 @@ build after Ayan's OK.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-24 · Pricing page, step 1: three rolls (design "Final: 1 + 4 + 6"; plan approved). The /pricing hero,
+  package cards and comparison table are replaced by three cloth rolls (desktop) and one roll cut in three places
+  (phone), every price, row and time read from `content/site.ts` (`pricingPage`, `rollRows`; `Package` gained
+  products, weeks, fix days and who, and builds the old strings from them). The design's `rolls()` maths is copied
+  into `components/pricing/engine.ts`, shared by the scroll reader (`useScrollReader`, new in the motion kit) and a
+  head script that draws the first frame before the page's code runs (`first-frame.ts`). Two-box cut, transforms
+  only; `soft()` only on touch. New tokens for the rolls, cloth and glow; `/textures/*` cached. With the offer the
+  10%-off amounts and the offer line show without a flash. Old sections below stay until steps 2 and 3. Our
+  variable Epilogue sets some lines 1–2px off the design's file: Signature's phone end heading kept on one line;
+  at 360px the title takes two lines (design: three). Checked at 1440×900, 390×844, 1280×690, 1024×700, 1920×1080,
+  820×1180, 390×664, 360×640, 844×390 (flat): no sideways scroll, no text outside its box; reduced motion and JS off
+  (flat), the offer, keyboard, arriving through the tag, from the menu and with Back. Lint + build pass.
 - 2026-12-24 · Through the tag (from Ayan's design pack; plan approved). "Compare packages" on home now flies
   through the hole in a price tag into /pricing, as in the design (its `start()`/`paint()` maths copied, not
   re-tuned): a lifeless copy of the screen in a fixed layer, the real page changing underneath, the hole cut out of

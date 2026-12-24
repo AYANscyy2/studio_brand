@@ -321,7 +321,10 @@ export function Offer() {
       const reduce = prefersReducedMotion();
       const reveal = () => {
         if (reduce) return;
-        gsap.from(zone.querySelectorAll("[data-price-offer]"), { ...OFFER_PRESET.prices.from, ...OFFER_PRESET.prices.tween });
+        // Only the amounts on show: /pricing has the three rolls and the
+        // phone's one in the HTML, and the hidden layout's must not be tweened.
+        const shown = Array.from(zone.querySelectorAll("[data-price-offer]")).filter((el) => el.getClientRects().length > 0);
+        gsap.from(shown, { ...OFFER_PRESET.prices.from, ...OFFER_PRESET.prices.tween });
       };
       if (lenis && !reduce) lenis.scrollTo(zone, { onComplete: reveal });
       else {

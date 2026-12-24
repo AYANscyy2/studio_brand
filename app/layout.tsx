@@ -9,6 +9,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { navLookHeadScript } from "@/components/layout/nav-look";
 import { flightDarkHeadScript } from "@/components/home/work-flight/dark";
+import { pricingFirstFrameScript } from "@/components/pricing/first-frame";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion/Loader";
 import { introHeadScript, loaderHeadScript } from "@/components/motion/loader-events";
@@ -91,6 +92,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: offerHeadScript }} />
         {/* A refresh in the middle of the home work flight: plain ink from the first frame. */}
         <script dangerouslySetInnerHTML={{ __html: flightDarkHeadScript }} />
+        {/* A refresh on /pricing: the cloth rolls cut to length from the first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: pricingFirstFrameScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-ivory text-ink">
         <a

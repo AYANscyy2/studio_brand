@@ -18,6 +18,7 @@
  *   <Immerse>                   a card that opens to a full-bleed panel as you scroll
  *
  *   whenNear()                  build a scroll reveal once it's near the screen; skip it if it's on screen
+ *   useScrollReader()           one reader for a section that moves with the scroll (/pricing): measure on refresh, draw on scroll
  *   onHeroStart()               when a hero's opening plays (with the loader, or two frames in)
  *
  * All of them: visible without JS, nothing under prefers-reduced-motion,
@@ -27,6 +28,7 @@
  */
 export { onLoaderDone, onHeroStart, markLoaderDone, whenLoaderGone } from "./loader-events";
 export { whenNear } from "./near";
+export { useScrollReader, type ScrollReaderPart } from "./useScrollReader";
 export { RevealText, type RevealTextProps } from "./RevealText";
 export { Reveal, type RevealProps } from "./Reveal";
 export { RevealSequence, type RevealSequenceProps } from "./RevealSequence";
@@ -42,4 +44,4 @@ export { LoopVideo, type LoopVideoProps } from "./LoopVideo";
 export { StepVideo, type StepVideoProps } from "./StepVideo";
 export { Immerse, type ImmerseProps } from "./Immerse";
 export { useMediaQuery, useReducedMotion, usePointerFine } from "./useMediaQuery";
-export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET, ANNOUNCEMENT_PRESET, STEP_PRESET, LOADER_PRESET, OFFER_PRESET, PROBLEM_PRESET, FOOTER_PRESET, NIGHT_PRESET, PACKAGE_TAGS_PRESET, THROUGH_TAG_PRESET } from "./presets";
+export { EASE, EASE_KINETIC, HERO_PRESET, NAV_PRESET, MENU_PRESET, ANNOUNCEMENT_PRESET, STEP_PRESET, LOADER_PRESET, OFFER_PRESET, PROBLEM_PRESET, FOOTER_PRESET, NIGHT_PRESET, PACKAGE_TAGS_PRESET, THROUGH_TAG_PRESET, PRICING_PRESET } from "./presets";

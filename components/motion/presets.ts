@@ -490,3 +490,41 @@ export const THROUGH_TAG_PRESET = {
   /** The flight's code loads when the button is this many screens away. */
   loadAhead: 1.5,
 } as const;
+
+/**
+ * /pricing (components/pricing): cloth rolls that unroll and, below them,
+ * pads that tear. The numbers are the approved design's (desktop.html and
+ * phone.html: rolls(), pads(), tilt()); don't re-tune them. The maths is in
+ * components/pricing/engine.ts. Sizes that must be right from the first
+ * paint (the pads' height) are CSS, in globals.css ("Pricing page").
+ */
+export const PRICING_PRESET = {
+  /**
+   * Moving, or all laid out flat (reduced motion, no JavaScript, a window
+   * lower than 540px). The same query as the pricing-live variant in globals.css.
+   */
+  query: "(prefers-reduced-motion: no-preference) and (scripting: enabled) and (min-height: 540px)",
+  /** The three rolls (1024px and up) or the phone's one roll. */
+  wideQuery: "(min-width: 1024px)",
+  /**
+   * soft(): on touch screens the cloth follows the scroll this share of the
+   * way per 1/60 s, so it moves at the same speed at 60 and 120 Hz. Not where
+   * Lenis runs: Lenis already glides.
+   */
+  soft: { share: 0.22, frame: 1000 / 60 },
+  rolls: {
+    /**
+     * Three rolls. The cloth is laid down to `at` of the screen's height,
+     * never less than `min` px; Signature keeps `keep` px on its roll (it
+     * never runs out). The roll is `size[0] + size[1] × cloth left` px across
+     * and fades out over the last `fade` px of a roll that does run out.
+     */
+    wide: { min: 182, at: 0.88, keep: 44, size: [26, 0.048], fade: [2, 40] },
+    /** The phone's one roll; it takes a package's colour `colour` px into its cloth. */
+    narrow: { min: 158, at: 0.9, keep: 40, size: [24, 0.024], colour: 6 },
+    /** The roll sits this many px over the edge of the cloth. */
+    overlap: 8,
+    /** Close enough to stop following (px). */
+    settle: 0.4,
+  },
+} as const;

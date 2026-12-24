@@ -1,19 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { Faq } from "@/components/home/Faq";
 import { Reveal, Stagger } from "@/components/motion";
-import { PackageCard } from "@/components/PackageCard";
-import { PageHero } from "@/components/PageHero";
 import { CarePlan } from "@/components/pricing/CarePlan";
-import { Comparison } from "@/components/pricing/Comparison";
 import { Extras } from "@/components/pricing/Extras";
+import { QUOTE_ID } from "@/components/pricing/hooks";
 import { PricingTerms } from "@/components/pricing/PricingTerms";
+import { Rolls } from "@/components/pricing/Rolls";
 import { SampleQuote } from "@/components/pricing/SampleQuote";
 import { Section } from "@/components/Section";
-import { SectionIntro } from "@/components/SectionIntro";
-import { brandPackagePricing, bundled, creatorPackages, nav, packages, paymentTerms } from "@/content/site";
+import { bundled, creatorPackages, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -31,50 +28,17 @@ const creatorFrom = Math.min(...creatorPackages.map((pkg) => pkg.price));
 export default function PricingPage() {
   return (
     <>
-      <PageHero
-        id="pricing-title"
-        eyebrow="Pricing"
-        title={
-          <>
-            Know the{" "}
-            {/* nowrap keeps the word and what follows together once SplitText splits them. */}
-            <span className="whitespace-nowrap">
-              {/* The page's one Fraunces accent word. wine-light: 6.2:1 on ink. */}
-              <span className="font-serif font-light text-wine-light italic">price</span> first.
-            </span>
-          </>
-        }
-        intro={`${brandPackagePricing} Every package includes ${formatList(bundled)}.`}
-      />
+      {/* The dark part of the page, one block: the navbar stays dark over all
+          of it (data-ink-hero) until the ivory below reaches it. overflow-x:
+          clip, not hidden, so sticky still works inside. */}
+      <div data-ink-hero className="overflow-x-clip bg-ink text-base leading-normal text-ivory lg:text-[17px]">
+        <Rolls />
+      </div>
 
-      {/* data-offer-zone: the first-visit offer opens a moment after this is reached. */}
-      <Section aria-labelledby="packages-title" data-offer-zone tabIndex={-1}>
+      {/* The one link to the creators lane: quiet, after the brand packages. */}
+      <Section spacing="tight">
         <Container>
-          <SectionIntro
-            id="packages-title"
-            eyebrow="Packages"
-            title="Pick the one that fits."
-            intro="Start with the size of your catalogue and how you take orders today."
-          />
-
-          <Stagger
-            as="ul"
-            variant="card"
-            className="mt-12 grid gap-4 md:mt-16 md:gap-5 lg:grid-cols-3"
-          >
-            {packages.map((pkg) => (
-              <li key={pkg.id}>
-                <PackageCard pkg={pkg}>
-                  <Button href={nav.cta.href} variant="secondary" className="w-full">
-                    {nav.cta.label}
-                  </Button>
-                </PackageCard>
-              </li>
-            ))}
-          </Stagger>
-
-          {/* The one link to the creators lane: quiet, after the brand packages. */}
-          <Reveal className="mt-8 md:mt-10">
+          <Reveal>
             <p className="text-ink/75">
               Creator?{" "}
               <Link
@@ -88,12 +52,11 @@ export default function PricingPage() {
         </Container>
       </Section>
 
-      <Comparison />
       <Extras />
       <PricingTerms />
 
-      {/* Each card carries its own h2. */}
-      <Section as="div" className="pt-0 md:pt-0">
+      {/* Each card carries its own h2. Until the quote is built (step 3), "Start a quote with …" lands here. */}
+      <Section as="div" id={QUOTE_ID} tabIndex={-1} className="pt-0 md:pt-0">
         <Container>
           <Stagger variant="card" className="grid gap-4 md:gap-5 lg:grid-cols-2">
             <CarePlan />
