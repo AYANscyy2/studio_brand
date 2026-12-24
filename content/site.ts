@@ -962,7 +962,9 @@ export const ownBuilds: OwnBuild[] = [
  * A piece that flies past on the way to a project (components/home/WorkFlight.tsx):
  * x, y = where it sits off the path (px at the design size), depth = how far
  * along the path, then its size and corner radius. Farthest first, so nearer
- * ones cover them.
+ * ones cover them. Photos fly in wine, like the wall's posters (their
+ * `-wine` files, made with scripts/wine-photos.mjs); page shots stay in real
+ * colour, like the desktop and phone screens.
  */
 export type FlightPiece = {
   image: FlightImage;
@@ -995,25 +997,25 @@ export type WorkFlightProject = {
 };
 
 const godhuli = {
-  lagnaPhoto: flightImage("godhuli/photo-lagna", 700, 700),
-  choker: flightImage("godhuli/photo-choker", 529, 260),
+  lagnaPhoto: flightImage("godhuli/photo-lagna-wine", 700, 700),
+  choker: flightImage("godhuli/photo-choker-wine", 529, 260),
   grid: flightImage("godhuli/product-grid", 960, 600),
   lagnaPage: flightImage("godhuli/lagna-page", 960, 600),
-  goldenHour: flightImage("godhuli/photo-golden-hour", 458, 609),
+  goldenHour: flightImage("godhuli/photo-golden-hour-wine", 458, 609),
   product: flightImage("godhuli/product-page", 960, 600),
 };
 const creamery = {
   second: flightImage("bombay-creamery/home-2", 960, 600),
   taste: flightImage("bombay-creamery/taste-page", 960, 600),
-  scoopsPhoto: flightImage("bombay-creamery/photo-scoops", 700, 700),
+  scoopsPhoto: flightImage("bombay-creamery/photo-scoops-wine", 700, 700),
   scoopsPage: flightImage("bombay-creamery/scoops-page", 960, 600),
-  tubs: flightImage("bombay-creamery/tubs", 760, 479),
+  tubs: flightImage("bombay-creamery/tubs-wine", 760, 479),
 };
 const unplan = {
   second: flightImage("unplan/home-2", 960, 600),
-  mountain: flightImage("unplan/photo-mountain", 388, 242),
+  mountain: flightImage("unplan/photo-mountain-wine", 388, 242),
   headline: flightImage("unplan/headline", 760, 148),
-  travellers: flightImage("unplan/travellers", 700, 700),
+  travellers: flightImage("unplan/travellers-wine", 700, 700),
 };
 
 /**

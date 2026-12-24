@@ -2143,6 +2143,12 @@ copied, not re-tuned.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-24 · Work flight, wine photos (Ayan's ask). The seven photos that fly past the projects (Godhuli's lagna,
+  choker and golden hour; Bombay Creamery's scoops and tubs; Unplan's mountain and travellers) are now wine, the same
+  look and strength as the wall's posters, always on. The desktop and phone screens and the page shots stay in real
+  colour. New `scripts/wine-photos.mjs` makes a photo's `-wine` copy (the ramp measured from all 28 poster pairs;
+  sharp comes with Next, no new dependency); the real-colour originals are out of `public/` (git has them). Same
+  load order, about 50 KB lighter. CLAUDE.md: one line under the work section's look. Lint + build pass.
 - 2026-12-24 · Work flight (from Ayan's design pack, chosen 2026-12-24). Home "Sites we've built" is now a scroll
   flight: into the dot of the "i", Godhuli, Bombay Creamery and Unplan (desktop + phone, one warm light, words
   swapping sides), then the poster wall and "See all work" opening /work through a round window. Reference numbers

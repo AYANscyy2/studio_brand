@@ -193,7 +193,9 @@ client names or offer terms (put those in HTML over or beside it).
   /about and /contact have their own night heroes (moon phases, order slip)
   instead of `PageHero`.
   The home work section (`WorkFlight`): plain ink, one warm light behind the
-  screen. No dots, borders, progress bars or coloured glows.
+  screen. No dots, borders, progress bars or coloured glows. The photos that
+  fly past are wine, like the wall's posters (`scripts/wine-photos.mjs`);
+  the screens and page shots stay in real colour.
   Over an ink hero the navbar is see-through with the ivory logo and an
   outline button; over ivory sections it's an ivory bar with the ink logo and
   the wine button.
