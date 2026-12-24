@@ -423,13 +423,16 @@ html[data-loader="pending"] .d2a-loader {
 
 /* A refresh mid-flight: the plain ink stage from the first frame, and no
    floating buttons while it fills the screen, until the engine takes over
-   (work-flight/dark.ts). Outside the layers, to beat `invisible`. */
+   (work-flight/dark.ts). Outside the layers, to beat `invisible`. The
+   buttons go at once: the browser has styled them once (visible) to put
+   the scroll back, so their own fade would show them for a moment. */
 html[data-flight-dark] [data-f-stage] {
   visibility: visible;
 }
 html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
   visibility: hidden;
   opacity: 0;
+  transition: none;
 }
 
 @layer components {

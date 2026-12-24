@@ -2149,6 +2149,11 @@ copied, not re-tuned.
   colour. New `scripts/wine-photos.mjs` makes a photo's `-wine` copy (the ramp measured from all 28 poster pairs;
   sharp comes with Next, no new dependency); the real-colour originals are out of `public/` (git has them). Same
   load order, about 50 KB lighter. CLAUDE.md: one line under the work section's look. Lint + build pass.
+  Also fixed the dev "1 Issue" badge (React: "Encountered a script tag while rendering React component", on coming
+  back to the home page): the flight's first-frame script (`dark.ts`) now sits in the layout's <head> beside the
+  navbar's, and the floating buttons go at once (no fade) while it marks the dark, so a refresh mid-flight on a phone
+  no longer shows the WhatsApp button fading out. Seen, not fixed: Back from /work to the wall shows the floating
+  buttons for a moment before they fade (since the flight landed; neither script runs on a page change).
 - 2026-12-24 · Work flight (from Ayan's design pack, chosen 2026-12-24). Home "Sites we've built" is now a scroll
   flight: into the dot of the "i", Godhuli, Bombay Creamery and Unplan (desktop + phone, one warm light, words
   swapping sides), then the poster wall and "See all work" opening /work through a round window. Reference numbers

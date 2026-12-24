@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { workFlight, workFlightText, workRing, workWall } from "@/content/site";
-import { flightDarkScript } from "./work-flight/dark";
 import { FlightControl } from "./work-flight/FlightControl";
 import { flightPath } from "./work-flight/layout";
 
@@ -71,8 +70,6 @@ export function WorkFlight() {
           </div>
         </div>
       </div>
-      {/* A refresh mid-flight: plain ink from the first frame, until the engine takes over (./work-flight/dark.ts). */}
-      <script dangerouslySetInnerHTML={{ __html: flightDarkScript }} />
     </div>
   );
 }

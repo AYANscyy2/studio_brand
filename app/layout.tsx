@@ -8,6 +8,7 @@ import { AnnouncementBar } from "@/components/layout/AnnouncementBar";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { navLookHeadScript } from "@/components/layout/nav-look";
+import { flightDarkHeadScript } from "@/components/home/work-flight/dark";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { Loader } from "@/components/motion/Loader";
 import { introHeadScript, loaderHeadScript } from "@/components/motion/loader-events";
@@ -75,7 +76,7 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      // The head scripts may add data-loader, data-intro, data-nav-look(-instant) and data-offer before React hydrates.
+      // The head scripts may add data-loader, data-intro, data-nav-look(-instant), data-offer and data-flight-dark before React hydrates.
       suppressHydrationWarning
       className={`${fraunces.variable} ${frauncesUpright.variable} ${epilogue.variable} ${manrope.variable} h-full antialiased`}
     >
@@ -87,6 +88,8 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: navLookHeadScript }} />
         {/* A saved first-visit offer: the 10%-off prices from the first frame. */}
         <script dangerouslySetInnerHTML={{ __html: offerHeadScript }} />
+        {/* A refresh in the middle of the home work flight: plain ink from the first frame. */}
+        <script dangerouslySetInnerHTML={{ __html: flightDarkHeadScript }} />
       </head>
       <body className="min-h-full flex flex-col bg-ivory text-ink">
         <a
