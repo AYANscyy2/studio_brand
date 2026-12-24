@@ -23,7 +23,7 @@ export function CreatorPackages() {
         <Stagger as="ul" variant="card" className="mt-12 grid gap-4 md:mt-16 md:gap-5 lg:grid-cols-2">
           {creatorPackages.map((pkg) => (
             <li key={pkg.id}>
-              <PackageCard pkg={pkg} detail="full">
+              <PackageCard pkg={pkg}>
                 <Button href="#creator-concept" variant="secondary" className="w-full">
                   Get a free concept
                 </Button>

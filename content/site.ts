@@ -108,13 +108,13 @@ export type PackageBase = {
 
 export type Package = PackageBase & { id: "launch" | "store" | "signature" };
 
-// From the 2026 rate card (assets/d2a Studio Rate Card).
+// From the 2026 rate card (assets/d2a Studio Rate Card); Launch is ₹14,999 since 24 Dec 2026.
 export const packages: Package[] = [
   {
     id: "launch",
     name: "Launch",
     tagline: "Start selling",
-    price: 17999,
+    price: 14999,
     priceFrom: false,
     summary: "Made for brands taking orders in DMs who want a real checkout.",
     timeline: "1–2 weeks",
@@ -382,8 +382,8 @@ export const carePlan = {
 
 /**
  * Amounts: each part is rounded to whole rupees and the design payment takes
- * the difference, so they always add up to the price (₹6,149 + ₹8,200 +
- * ₹6,149 for ₹20,498, as on the rate card). Use paymentSchedule() from
+ * the difference, so they always add up to the price (₹5,249 + ₹7,000 +
+ * ₹5,249 for ₹17,498, the sample quote). Use paymentSchedule() from
  * lib/pricing.ts.
  */
 export type PaymentTerm = { readonly percent: number; readonly when: string };

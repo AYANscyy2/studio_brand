@@ -124,12 +124,15 @@ and framer-motion where it's already used.
   face (the offer popup's italic) loads it ahead, when the page is idle.
 - Nothing pops up mid-scroll: the offer popup waits until scrolling has stopped.
   On phones, one floating button at a time (WhatsApp, or the offer pill at the
-  prices).
+  prices). `data-offer-zone` = when the pop-up may open; `data-offer-prices` =
+  where "See the prices" goes.
 - Sticky layouts use CSS `position: sticky`, not GSAP pinning. On mobile, keep
   the reveals but make them shorter and cheaper (headings still split by
   words, set up near the screen; no pinning; heroes scroll normally on phones).
   Exception to "no pinning" on phones: the home work section uses a sticky
   stage on every screen size.
+- Home packages are price tags on a pole (`PackageRail`). On phones they stack
+  with CSS sticky; nothing is pinned.
 - Never tween transforms on an element hidden with `display: none` (e.g. the
   unused one of two layouts that are both in the HTML): GSAP moves it into
   `<html>` to measure it, which restyles the whole page each time. Animate only
@@ -179,8 +182,10 @@ client names or offer terms (put those in HTML over or beside it).
 | Ink | `#0E0E0E` | dark sections (hero, footer), body text on ivory |
 | Ivory | `#F7F3EC` | page background, text on ink |
 | Wine | `#A84D74` | the "2" in the logo, links, ONE primary button style, accents |
-| Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background) and the problem slider's store side |
-| Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles only |
+| Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background), the problem slider's store side and the Store price tag (home) |
+| Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles, and the Signature price tag (home) |
+| Tag paper | `#FFFDF9` | the Launch price tag only (home; `tag-paper`, not the slip's Paper) |
+| Foil | `#E3B48C` | the Signature price tag only: gold text, ticks and thread |
 | Dusk / dusk deep, sand, flare (+ peach, rose) | `#46293A` / `#24171E`, `#F3DCC4`, `#FFFDF8` | the footer eclipse: sky glow, horizon line, the ring's bright spot; also the night heroes' dust (sand), the slip's glow (rose) and the /about bill's paper (flare) |
 | Night / night deep | `#40253A` / `#27191F` | the /about and /contact night heroes' sky only (`NightSky`) |
 | Paper | `#FBF6EE` | the order slip on /contact (`Paper`) |

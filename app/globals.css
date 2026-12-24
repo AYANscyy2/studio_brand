@@ -13,8 +13,10 @@
   --color-wine-dark: #8a3d5e;  /* primary button hover */
   --color-wine-light: #c97a9c; /* wine for small text on ink. 6.2:1 on ink */
   --color-ivory-deep: #eee7dc; /* step-video cards (the videos' own background) and the problem slider's store side */
-  --color-plum: #1c1218;       /* the problem slider's feed side (home) */
+  --color-tag-paper: #fffdf9;  /* the Launch swing tag (home packages). Not --color-paper: that is the /contact slip */
+  --color-plum: #1c1218;       /* the problem slider's feed side and the Signature tag (home) */
   --color-plum-soft: #35262e;  /* DM bubbles on plum */
+  --color-foil: #e3b48c;       /* the Signature tag's thread, ticks and small gold text. 9.6:1 on plum */
   --color-error: #b3261e;      /* form errors only (with an icon). 5.9:1 on ivory */
   /* Footer eclipse only (components/layout/Footer.tsx, Eclipse.tsx) */
   --color-dusk: #46293a;        /* the sky's glow at the horizon */
@@ -110,7 +112,8 @@
     display: none;
   }
   /* Focused (not tabbed to) after "See the prices": no ring round the section. */
-  [data-offer-zone]:focus {
+  [data-offer-zone]:focus,
+  [data-offer-prices]:focus {
     outline: none;
   }
 
@@ -578,6 +581,255 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
 @keyframes flight-turn {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* Home packages: swing tags on a pole (components/home/PackageRail.tsx and
+   PackageTag.tsx). Laid out here in their final places, so without JavaScript
+   and under reduced motion the tags simply hang there; the rail adds
+   data-live while it moves them. */
+.tag-rail {
+  position: relative;
+  margin-block: 2.75rem 3.5rem;
+  /* The offer's "See the prices" lands with the pole just under the navbar. */
+  scroll-margin-top: 1.5rem;
+}
+/* From half a screen below the pole down: in reach once the pole is near the top. */
+.tag-offer-zone {
+  position: absolute;
+  inset: 45svh 0 0;
+  pointer-events: none;
+}
+.tag-pole {
+  position: absolute;
+  inset-inline: 0;
+  top: 6px;
+  height: 2px;
+  background: var(--color-ink);
+}
+.tag-pole-wide {
+  display: none;
+}
+
+/* Phone and tablet: one tag under another, each on its own pole. --lift (set
+   by the rail) is how far above its pole a tag starts: the slot stretches up
+   to the first pole and its tag sticks near the top of the screen until its
+   own pole arrives. The page's height never changes. */
+.tag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+}
+.tag-slot {
+  --lift: 0px;
+  position: relative;
+  margin-top: calc(-1 * var(--lift));
+}
+/* Real content, not padding: a sticky element stays inside its parent's content box. */
+.tag-slot::after {
+  content: "";
+  display: block;
+  height: var(--lift);
+}
+.tag-slot:nth-child(1) {
+  z-index: 3;
+}
+.tag-slot:nth-child(2) {
+  z-index: 2;
+}
+.tag-slot:nth-child(3) {
+  z-index: 1;
+}
+.tag-pole-own {
+  top: calc(var(--lift) + 6px);
+}
+.tag-slot:nth-child(even) .tag-pole-own {
+  transform-origin: 100% 50%;
+}
+.tag-slot:nth-child(odd) .tag-pole-own {
+  transform-origin: 0 50%;
+}
+.tag-stay {
+  position: sticky;
+  top: 60px;
+}
+.tag-hang {
+  width: min(100% - 3.875rem, 25rem);
+  margin-inline: auto;
+  /* The pole. */
+  transform-origin: 50% 7px;
+}
+[data-live] .tag-hang {
+  will-change: transform;
+}
+
+@media (width >= 64rem) {
+  .tag-rail {
+    margin-block: 4rem;
+  }
+  .tag-pole-wide {
+    display: block;
+  }
+  .tag-pole-own {
+    display: none;
+  }
+  /* Same edges as <Container>. */
+  .tag-list {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 1.25rem;
+    max-width: 1600px;
+    margin-inline: auto;
+    padding-inline: 2.5rem;
+  }
+  /* The bigger the package, the bigger its tag. */
+  .tag-slot {
+    flex: 0 1 var(--w);
+    max-width: var(--w-max);
+    margin-top: 0;
+    margin-bottom: calc(-1 * var(--longer));
+  }
+  .tag-slot::after {
+    content: none;
+  }
+  .tag-slot:nth-child(1) {
+    --w: 29.9%;
+    --w-max: 25.5rem;
+    --longer: 0px;
+  }
+  .tag-slot:nth-child(2) {
+    --w: 31.1%;
+    --w-max: 26.5rem;
+    --longer: 14px;
+  }
+  .tag-slot:nth-child(3) {
+    --w: 32.9%;
+    --w-max: 28rem;
+    --longer: 28px;
+  }
+  .tag-stay {
+    position: static;
+    height: 100%;
+  }
+  .tag-hang {
+    width: 100%;
+    height: 100%;
+  }
+}
+@media (width >= 80rem) {
+  .tag-list {
+    padding-inline: var(--spacing-20);
+  }
+}
+
+.tag {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* The thread's length, from the pole to the paper. */
+  padding-top: 46px;
+}
+.tag-thread {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 30px);
+  width: 60px;
+  height: 106px;
+  overflow: visible;
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.tag-shadow {
+  position: absolute;
+  inset: 46px 0 0;
+  filter: drop-shadow(0 1px 1px rgb(70 30 48 / 12%)) drop-shadow(0 24px 30px rgb(70 30 48 / 15%));
+}
+/* Cut top corners (two small pictures of a corner), round bottom ones, and a
+   hole: a mask, so the corners keep their shape at any size. Each corner
+   picture is 60px with 4px more solid paper on its inner and lower sides, so
+   the pieces overlap by 3–4px: no hairline where they meet at 110% or 125%. */
+.tag-paper {
+  --corner: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M60 0H55Q46 0 39.6 6.4L6.4 39.6Q0 46 0 55V60H60Z'/%3E%3C/svg%3E");
+  --corner-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M0 0H5Q14 0 20.4 6.4L53.6 39.6Q60 46 60 55V60H0Z'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: 0;
+  border-radius: 0 0 16px 16px;
+  mask:
+    radial-gradient(circle 9px at 50% 42px, transparent 8.5px, #000 9.5px),
+    var(--corner) 0 0 / 60px 60px no-repeat,
+    var(--corner-right) 100% 0 / 60px 60px no-repeat,
+    linear-gradient(#000 0 0) 50% 0 / calc(100% - 112px) 60px no-repeat,
+    linear-gradient(#000 0 0) 0 57px / 100% calc(100% - 57px) no-repeat;
+  mask-composite: intersect, add, add, add;
+}
+.tag-plum {
+  background: radial-gradient(ellipse 95% 60% at 78% 96%, #5a3046, #2e1b26 50%, var(--color-plum));
+}
+.tag-eyelet {
+  position: absolute;
+  top: calc(46px + 42px - 12.5px);
+  left: calc(50% - 12.5px);
+  width: 25px;
+  height: 25px;
+  border-width: 1.5px;
+  border-radius: 50%;
+}
+.tag-text {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 70px 8cqi 26px;
+}
+.tag-name,
+.tag-price {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.08;
+}
+.tag-name {
+  font-size: 14.6cqi;
+  letter-spacing: -0.04em;
+}
+.tag-price {
+  margin-top: 1rem;
+  font-size: 18.8cqi;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+/* Foil lettering. The light follows the mouse (--foil-x, set by the rail). */
+.tag-foil {
+  background: linear-gradient(100deg, #d8a274, #f8e8d4 20%, #dda493 40%, #c98f66 54%, #fbf0e2 70%, #d79a92 86%, #d8a274)
+    var(--foil-x, 22%) 0 / 260% 100%;
+  background-clip: text;
+  color: transparent;
+}
+@media (width >= 64rem) {
+  .tag-text {
+    padding-top: 84px;
+  }
+  .tag-slot:nth-child(1) .tag-name {
+    font-size: 13.7cqi;
+  }
+  .tag-slot:nth-child(2) .tag-name {
+    font-size: 15.3cqi;
+  }
+  .tag-slot:nth-child(3) .tag-name {
+    font-size: 17cqi;
+  }
+  .tag-slot:nth-child(1) .tag-price {
+    font-size: 17.6cqi;
+  }
+}
+@media (forced-colors: active) {
+  .tag-foil {
+    background: none;
+    color: CanvasText;
   }
 }
 

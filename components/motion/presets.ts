@@ -412,3 +412,45 @@ export const NIGHT_PRESET = {
   slip: { from: { y: -60, rotation: -1.6 }, duration: 1.6, ease: "expo.out" },
   stamp: { from: { rotation: -24, scale: 1.7, opacity: 0 }, duration: 0.45, ease: "back.out(2.2)" },
 } as const;
+
+/**
+ * Home packages as swing tags (components/home/PackageRail.tsx). Pairs are
+ * [from, to]: screen heights in % for where the pole is on its way up, or
+ * shares (0 to 1) of that distance. Lists of three are Launch, Store,
+ * Signature. The numbers are the approved design's; per 1/60 s.
+ */
+export const PACKAGE_TAGS_PRESET = {
+  wideQuery: "(min-width: 1024px)",
+  narrowQuery: "(max-width: 1023.98px)",
+  /** Desktop: one bunch in the middle of the pole, then each tag to its place. */
+  wide: {
+    fan: [98, 70],
+    spread: [66, 20],
+    tags: [
+      [0.04, 0.86],
+      [0.1, 0.94],
+      [0.14, 1],
+    ],
+    pole: [0, 0.78],
+    /** The pole's length while the tags are bunched. */
+    poleFrom: 0.09,
+    /** How far each tag is turned in the bunch, in degrees. */
+    angles: [5, -1.6, -8],
+    push: 3.4,
+  },
+  /** Phone and tablet: the bunch opens, then each tag straightens as it nears its pole. */
+  narrow: {
+    fan: [80, 35],
+    catch: [95, 30],
+    pole: [96, 60],
+    angles: [0, 3.4, -3.2],
+    push: 700,
+  },
+  /** The bunch is never perfectly neat: this share of the angles is there from the start. */
+  fanFrom: 0.4,
+  poleFollow: 0.2,
+  spring: { pull: 0.024, drag: 0.29 },
+  /** Heavier tags swing slower. max: the hardest push, in degrees. */
+  pendulum: { weight: [0.004, 0.0035, 0.003], keep: 0.979, max: 5 },
+  mouse: { reach: 260, push: 0.0045, max: 0.3 },
+} as const;

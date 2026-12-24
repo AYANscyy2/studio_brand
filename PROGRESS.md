@@ -1695,6 +1695,67 @@ copied, not re-tuned.
 
 ---
 
+## Phase — Package tags ✓ (2026-12-24; real-phone and Firefox check open)
+
+The home Packages cards become three price tags hanging on a pole. Desktop:
+one bunch in the middle of the pole that spreads out as you scroll. Phone and
+tablet: each tag on its own pole; Store and Signature wait behind Launch (CSS
+sticky) and scrolling lifts the front tag away. Both follow the scroll
+forwards and back; nothing is pinned. Design: canvas "d2a Packages section,
+8 directions", page "Final: tags", chosen by Ayan 2026-12-24. Built in the
+design pack and applied as a patch; `PACKAGE_TAGS_PRESET` is the approved
+design's numbers.
+
+- [x] `components/home/PackageTag.tsx` (one tag; four features, then
+  "+ N more" with the real count; all text from `packages`),
+  `PackageRail.tsx` (pole, tags, motion), `Packages.tsx` (the section).
+  `PackageCard` is now the full card only (/pricing, /creators).
+- [x] Launch ₹14,999 (was ₹17,999), one line in `content/site.ts`; Creator
+  Store stays ₹17,999. The top bar follows on its own.
+- [x] Offer: opens on home only after the tags have spread
+  (`data-offer-zone` inside the rail); "See the prices" goes to the tags
+  (`data-offer-prices`).
+- [x] /pricing hero: no `videos.pricing` (it has "₹17,999" and old delivery
+  times drawn into it); plain ink.
+- [x] Hairlines: the `.tag-paper` mask's corner pictures are 60×60 with 4px
+  more paper inside, so the pieces overlap by 3–4px. Same shape.
+- [x] Tokens: `--color-tag-paper` `#FFFDF9` (the patch called it
+  `--color-paper`, which the /contact slip already uses: the later one won
+  and the Launch tag would have been the slip's colour) and `--color-foil`
+  `#E3B48C`. CLAUDE.md: brand rows, the motion line, the offer hooks.
+
+### Checks
+
+- [x] `npm run lint && npm run build` pass.
+- [x] 390×844 and 1440×900: the bunch, halfway, at rest; phone: Store and
+  Signature behind Launch, lifting away in turn.
+- [x] No hairline at 110%, 125% or 150% zoom (the old mask shows one at 125%).
+- [x] Reduced motion and JavaScript off: the tags hang still in place, no
+  transforms, no errors.
+- [x] "₹17,999" only on Creator Store; Launch ₹14,999 on home, /pricing,
+  /concept and the top bar.
+- [x] Lighthouse mobile on home before and after: LCP the same (13.2 s on
+  a plain local server, no compression, same in all six runs), CLS 0.
+- [ ] A real iPhone (Safari), a real Android phone, and Firefox: Needs from Ayan.
+
+## Phase — Through the tag ← NEXT
+
+Clicking "Compare packages" on home flies through the hole in a price tag
+into /pricing (1.25 s): desktop the Store tag, below 1024px the Signature
+tag. The hole shows the live /pricing page, whose hero reveal is already
+rising as the hole passes the screen's edges. Design: the same canvas, page
+"Final: tags"; `desktop.html` / `phone.html` in the design pack are the
+reference (copy `start()` and `paint()`, don't re-tune). Plan first, then
+build after Ayan's OK.
+
+- [ ] Plan shown and approved
+- [ ] Build, checks (390, 768, 1440, 1920; slow network, 4× CPU, double
+  click, Back during and after, new tab, reduced motion), CLAUDE.md line,
+  commit `home: compare packages opens through the tag`
+- [ ] Delete the design pack files (never committed)
+
+---
+
 ## Facts (source of truth for `content/site.ts`)
 
 - Final loader, chosen 15 Dec: "1D Moon phase count". The d2a wordmark sits above a moon; a 0 → 100 count waxes the moon from new to full while labels walk through d2a's process (FREE CONCEPT → DESIGN → BUILD → GO LIVE). Then the full moon turns into a window and opens onto the page.
@@ -1717,7 +1778,7 @@ copied, not re-tuned.
     no obligation. Pay 30% to start / 40% on design approval / 30% before
     go-live; nothing after. Prices final, in INR, no GST added. Written quote,
     valid 7 days.
-  - **Launch — ₹17,999**, 10–14 working days: up to 25 products with
+  - **Launch — ₹14,999** (₹17,999 until 24 Dec 2026), 10–14 working days: up to 25 products with
     variants, bag + Razorpay checkout on the client's account, order alerts
     (email, WhatsApp, Sheet), order on WhatsApp, domain 1 year, basic SEO +
     Analytics, 2 design rounds, 30 days of fixes.
@@ -1776,6 +1837,20 @@ copied, not re-tuned.
     with student login.
 
 ## Needs from Ayan
+
+- [ ] **The price tags on a real iPhone, Android phone and Firefox**
+      (2026-12-24): scroll the home page to "The price is on the tag." and
+      on. On a phone, Store and Signature should wait behind Launch, and
+      each tag should lift away as you scroll, with no jump or sideways
+      wobble of the page; back up, and they come back. On a laptop the
+      bunch spreads out along the pole. Also zoom the browser to 110% and
+      125%: no faint line on the tags' top corners.
+- [ ] **The rate card PDFs** (2026-12-24): `assets/d2a Studio Rate Card/`
+      still say Launch ₹17,999 (the site now says ₹14,999). Update them
+      when you next send one out.
+- [ ] **The old /pricing video** (2026-12-24): `public/video/pricing*`
+      (6 files) is no longer used, and it has "₹17,999" drawn in. OK to
+      delete it and its line in `content/videos.ts`?
 
 - [ ] **Godhuli: a case study or the live link** (2026-12-24): its
       "Read the case study" button is hidden until `href` in `workFlight`
@@ -2143,6 +2218,15 @@ copied, not re-tuned.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-24 · Package tags (from Ayan's design pack, chosen 2026-12-24). Applied `d2a-packages-tags.patch` with
+  `--3way`. Three conflicts, both sides kept: `motion/index.ts` (our FOOTER/NIGHT presets + PACKAGE_TAGS_PRESET in
+  one export line), `motion/presets.ts` (NIGHT_PRESET closed, then PACKAGE_TAGS_PRESET), `globals.css` (the footer,
+  night and work flight styles, then the tag styles). One clash the merge didn't catch: the patch's
+  `--color-paper: #fffdf9` beside our `--color-paper: #fbf6ee` (the /contact slip); the later one won, so the Launch
+  tag would have been the slip's colour. Renamed the tag's to `--color-tag-paper` (`bg-tag-paper`). Then the
+  hairline fix (60×60 corner pictures, 3–4px overlap; checked at 110/125/150% against the old mask, which shows the
+  line at 125%), CLAUDE.md, checks at 390 and 1440, reduced motion and JS off. Lint + build pass. Lighthouse mobile
+  home: LCP and CLS unchanged.
 - 2026-12-24 · Work flight, wine photos (Ayan's ask). The seven photos that fly past the projects (Godhuli's lagna,
   choker and golden hour; Bombay Creamery's scoops and tubs; Unplan's mountain and travellers) are now wine, the same
   look and strength as the wall's posters, always on. The desktop and phone screens and the page shots stay in real

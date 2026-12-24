@@ -57,6 +57,8 @@ function warmUp(): () => void {
 
 /** The packages sections (/pricing, home, /creators): the popup opens by itself only here. */
 const ZONE = "[data-offer-zone]";
+/** Where "See the prices" goes, if the page marks it apart from the zone (home: the tags). */
+const PRICES = "[data-offer-prices]";
 /** The pill steps aside while any of these is on screen, so it never covers a form. */
 const HIDE_PILL = "main form";
 /** A zone counts as reached once it crosses the middle band of the screen. */
@@ -301,7 +303,7 @@ export function Offer() {
 
     if (reason === "prices") {
       returnTo.current = null;
-      const zone = document.querySelector<HTMLElement>(ZONE);
+      const zone = document.querySelector<HTMLElement>(PRICES) ?? document.querySelector<HTMLElement>(ZONE);
       if (!zone) {
         router.push("/pricing");
         return;

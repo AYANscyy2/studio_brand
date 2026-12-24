@@ -16,7 +16,6 @@ import { SectionIntro } from "@/components/SectionIntro";
 import { brandPackagePricing, bundled, creatorPackages, nav, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
-import { videos } from "@/content/videos";
 
 export const metadata: Metadata = pageMetadata({
   title: "Pricing",
@@ -34,7 +33,6 @@ export default function PricingPage() {
     <>
       <PageHero
         id="pricing-title"
-        video={videos.pricing}
         eyebrow="Pricing"
         title={
           <>
@@ -66,7 +64,7 @@ export default function PricingPage() {
           >
             {packages.map((pkg) => (
               <li key={pkg.id}>
-                <PackageCard pkg={pkg} detail="full">
+                <PackageCard pkg={pkg}>
                   <Button href={nav.cta.href} variant="secondary" className="w-full">
                     {nav.cta.label}
                   </Button>
