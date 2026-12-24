@@ -454,3 +454,39 @@ export const PACKAGE_TAGS_PRESET = {
   pendulum: { weight: [0.004, 0.0035, 0.003], keep: 0.979, max: 5 },
   mouse: { reach: 260, push: 0.0045, max: 0.3 },
 } as const;
+
+/**
+ * "Compare packages" flies through the hole in a price tag into /pricing
+ * (components/home/through-tag). The camera's path, zoom, ring and fades are
+ * the approved design's maths (flight.ts paint()); these are the loop's own
+ * numbers.
+ */
+export const THROUGH_TAG_PRESET = {
+  /** The tag flown through: Store (the middle one) here, Signature (the last, above the button) below. */
+  wideQuery: PACKAGE_TAGS_PRESET.wideQuery,
+  /** The whole flight (ms). */
+  time: 1250,
+  /** The new page's hero starts rising at this share of the flight. */
+  heroAt: 0.36,
+  /**
+   * Before the new page is there, the browser plays the flight by itself
+   * (the page change blocks the main thread): at full speed up to `early`,
+   * then easing to a stop at `wait`, just under 2.5× zoom, where the flat
+   * drawing of the tag would start.
+   */
+  early: 0.24,
+  wait: 0.31,
+  /** The flat drawing of the tags fades in over this zoom, and the copy goes (sharp edges at any zoom). */
+  draw: [2.5, 4.5],
+  /** After a wait for the new page, the camera gets back to full speed over about this long (ms), not in one jump. */
+  resume: 150,
+  /** The new page is in: frame by frame again after two frames this short (ms), or after `settleMs` anyway. */
+  smoothFrame: 34,
+  settleMs: 400,
+  /** No new page after this long (ms): load it the plain way. */
+  fallbackMs: 6000,
+  /** Back during the flight: the copy stays until the home page is back, at most this long (ms). */
+  backMs: 600,
+  /** The flight's code loads when the button is this many screens away. */
+  loadAhead: 1.5,
+} as const;

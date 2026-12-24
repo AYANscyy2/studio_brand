@@ -14,6 +14,7 @@ import { Loader } from "@/components/motion/Loader";
 import { introHeadScript, loaderHeadScript } from "@/components/motion/loader-events";
 import { offerHeadScript } from "@/lib/offer";
 import { Offer } from "@/components/offer/Offer";
+import { ThroughTag } from "@/components/home/through-tag/ThroughTag";
 import { studio } from "@/content/site";
 import { openGraphBase, twitterBase } from "@/lib/metadata";
 
@@ -111,6 +112,8 @@ export default function RootLayout({
           <WhatsAppButton />
           {/* The first-visit offer: its popup and pill, on every page. */}
           <Offer />
+          {/* "Compare packages" on home flies through a price tag into /pricing. */}
+          <ThroughTag />
         </SmoothScroll>
       </body>
     </html>

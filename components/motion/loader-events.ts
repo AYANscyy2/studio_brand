@@ -8,7 +8,8 @@
  *
  * The attribute also locks scrolling (globals.css) and shows the overlay, so
  * removing it in any path unlocks the page. onLoaderDone() calls back at once
- * unless the loader is still pending or playing.
+ * unless the loader is still pending or playing (or a flight through a tag
+ * is flying: DIVE_ATTR below).
  */
 
 export const LOADER_ATTR = "data-loader";
@@ -19,22 +20,63 @@ export const LOADER_LATE_START_MS = 4000;
 /** If the bundle never starts the loader, the head script gives up after this. */
 export const LOADER_FAILSAFE_MS = 6000;
 
+/**
+ * "Compare packages" on home flies through the hole in a price tag into
+ * /pricing (components/home/through-tag). The new page's hero waits for it
+ * the way it waits for the loader, on <html data-dive>:
+ *
+ *   flying   the flight has started: onLoaderDone() waits
+ *   opening  markDiveDone(): the hero rises inside the hole
+ *   (none)   the flight is over: whenLoaderGone() runs
+ *
+ * Unlike data-loader it never locks scrolling or hides anything: no CSS is
+ * keyed on it.
+ */
+export const DIVE_ATTR = "data-dive";
+
 function state() {
   return typeof document === "undefined" ? null : document.documentElement.getAttribute(LOADER_ATTR);
 }
 
-/** The page is still covered and waiting: pending or playing. */
+function diveState() {
+  return typeof document === "undefined" ? null : document.documentElement.getAttribute(DIVE_ATTR);
+}
+
+/** The page is still covered and waiting: the loader is pending or playing, or the flight is flying. */
 export function loaderWaiting() {
   const s = state();
-  return s === "pending" || s === "playing";
+  return s === "pending" || s === "playing" || diveState() === "flying";
+}
+
+/** The loader's window or the flight's hole is opening: no page-wide re-measuring now. */
+export function loaderOpening() {
+  return state() === "opening" || diveState() !== null;
 }
 
 /** Called by <Loader> as the moon opens (and by every path that skips it). */
 export function markLoaderDone() {
-  const root = document.documentElement;
-  if (!loaderWaiting()) return;
-  root.setAttribute(LOADER_ATTR, "opening");
+  const s = state();
+  if (s !== "pending" && s !== "playing") return;
+  document.documentElement.setAttribute(LOADER_ATTR, "opening");
   window.dispatchEvent(new Event(doneEvent));
+}
+
+/** The flight through the tag has started (before the page changes). */
+export function startDive() {
+  document.documentElement.setAttribute(DIVE_ATTR, "flying");
+}
+
+/** The hole is open enough: the new page's hero starts rising. */
+export function markDiveDone() {
+  if (diveState() !== "flying") return;
+  document.documentElement.setAttribute(DIVE_ATTR, "opening");
+  window.dispatchEvent(new Event(doneEvent));
+}
+
+/** The flight is over, however it ended: nothing waits for it any more. */
+export function endDive() {
+  markDiveDone();
+  document.documentElement.removeAttribute(DIVE_ATTR);
 }
 
 /** Run cb once the loader has opened. Returns an unsubscribe function. */
@@ -63,22 +105,24 @@ export function onHeroStart(callback: () => void) {
 }
 
 /**
- * Run cb once the loader is completely gone, opening included (at once if
- * there's none), for heavier work that would make the opening stutter:
- * starting a video, re-measuring the page. Returns an unsubscribe function.
+ * Run cb once the loader is completely gone, opening included, and no flight
+ * through a tag is on (at once if there's neither), for heavier work that
+ * would make the opening stutter: starting a video, re-measuring the page.
+ * Returns an unsubscribe function.
  */
 export function whenLoaderGone(callback: () => void) {
   const root = document.documentElement;
-  if (!root.hasAttribute(LOADER_ATTR)) {
+  const busy = () => root.hasAttribute(LOADER_ATTR) || root.hasAttribute(DIVE_ATTR);
+  if (!busy()) {
     callback();
     return () => {};
   }
   const observer = new MutationObserver(() => {
-    if (root.hasAttribute(LOADER_ATTR)) return;
+    if (busy()) return;
     observer.disconnect();
     callback();
   });
-  observer.observe(root, { attributes: true, attributeFilter: [LOADER_ATTR] });
+  observer.observe(root, { attributes: true, attributeFilter: [LOADER_ATTR, DIVE_ATTR] });
   return () => observer.disconnect();
 }
 

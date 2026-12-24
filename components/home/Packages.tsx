@@ -40,7 +40,8 @@ export function Packages() {
             {formatINR(carePlan.yearly)} a year: up to {carePlan.updatesPerMonth} updates a month,{" "}
             {carePlan.minutesPerUpdate} minutes each.
           </p>
-          <Button href="/pricing" variant="secondary">
+          {/* Flies through the hole in a price tag into /pricing (through-tag/ThroughTag.tsx). */}
+          <Button href="/pricing" variant="secondary" data-through-tag>
             Compare packages
           </Button>
         </Reveal>

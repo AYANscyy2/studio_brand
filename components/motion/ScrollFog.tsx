@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "./gsap";
+import { loaderOpening, whenLoaderGone } from "./loader-events";
 import { useMediaQuery, useReducedMotion } from "./useMediaQuery";
 import { MOBILE_MAX_WIDTH, SCROLL_FOG_PRESET } from "./presets";
 
@@ -55,8 +56,15 @@ export function ScrollFog({ children }: ScrollFogProps) {
   }, []);
 
   // The sticky top and the spacer follow the height: re-measure the triggers.
+  // Not while the loader's moon or a flight's hole through a tag is opening
+  // onto this hero (it would stutter): once it's gone.
   useEffect(() => {
-    if (pin) ScrollTrigger.refresh();
+    if (!pin) return;
+    if (!loaderOpening()) {
+      ScrollTrigger.refresh();
+      return;
+    }
+    return whenLoaderGone(() => ScrollTrigger.refresh());
   }, [pin, height]);
 
   useGSAP(

@@ -94,7 +94,8 @@ and framer-motion where it's already used.
   overlay that blocks the page, and the navbar is visible from the first frame.
   Anything that waits for it uses `onLoaderDone()` (`loader-events.ts`); heavy
   work (starting a video, re-measuring the page) uses `whenLoaderGone()`, so
-  the opening stays smooth. Its intro is CSS (transforms and opacity only), so
+  the opening stays smooth. Both also wait for the flight through a price tag
+  (`html[data-dive]`). Its intro is CSS (transforms and opacity only), so
   it plays from the first frame while the page's code loads. No number: the
   waxing moon is the progress (a counter stalls while the page loads). The hero
   starts rising just before the moon opens, so it never opens onto an empty hero.
@@ -133,6 +134,8 @@ and framer-motion where it's already used.
   stage on every screen size.
 - Home packages are price tags on a pole (`PackageRail`). On phones they stack
   with CSS sticky; nothing is pinned.
+- "Compare packages" flies through the hole in a price tag into /pricing
+  (`components/home/through-tag`). The hero behind it has to be ink.
 - Never tween transforms on an element hidden with `display: none` (e.g. the
   unused one of two layouts that are both in the HTML): GSAP moves it into
   `<html>` to measure it, which restyles the whole page each time. Animate only

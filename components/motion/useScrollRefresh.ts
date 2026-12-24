@@ -3,13 +3,13 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ScrollTrigger } from "./gsap";
-import { LOADER_ATTR, whenLoaderGone } from "./loader-events";
+import { loaderOpening, whenLoaderGone } from "./loader-events";
 
 /**
  * Recalculate every ScrollTrigger once fonts and images have loaded (they
  * change the page height), and after each route change. Never while the
- * loader's moon is opening (re-measuring the page then makes it stutter):
- * that waits until it's gone.
+ * loader's moon or the flight's hole through a tag is opening (re-measuring
+ * the page then makes it stutter): that waits until it's gone.
  */
 export function useScrollRefresh(): void {
   const pathname = usePathname();
@@ -19,7 +19,7 @@ export function useScrollRefresh(): void {
     let stopWaiting = () => {};
     const refresh = () => {
       if (cancelled) return;
-      if (document.documentElement.getAttribute(LOADER_ATTR) !== "opening") {
+      if (!loaderOpening()) {
         ScrollTrigger.refresh();
         return;
       }

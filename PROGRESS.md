@@ -1738,7 +1738,7 @@ design's numbers.
   a plain local server, no compression, same in all six runs), CLS 0.
 - [ ] A real iPhone (Safari), a real Android phone, and Firefox: Needs from Ayan.
 
-## Phase — Through the tag ← NEXT
+## Phase — Through the tag ✓ (2026-12-24; real-phone, Safari and Firefox check open)
 
 Clicking "Compare packages" on home flies through the hole in a price tag
 into /pricing (1.25 s): desktop the Store tag, below 1024px the Signature
@@ -1748,11 +1748,68 @@ rising as the hole passes the screen's edges. Design: the same canvas, page
 reference (copy `start()` and `paint()`, don't re-tune). Plan first, then
 build after Ayan's OK.
 
-- [ ] Plan shown and approved
-- [ ] Build, checks (390, 768, 1440, 1920; slow network, 4× CPU, double
+- [x] Plan shown and approved
+- [x] Build, checks (390, 768, 1440, 1920; slow network, 4× CPU, double
   click, Back during and after, new tab, reduced motion), CLAUDE.md line,
   commit `home: compare packages opens through the tag`
-- [ ] Delete the design pack files (never committed)
+- [x] Delete the design pack files (never committed)
+
+### How it works
+
+- `components/home/through-tag/`: `ThroughTag.tsx` (one component in the
+  root layout: loads the flight's code and fetches /pricing ahead when the
+  link comes near, then takes the plain left click), `copy.ts` (the
+  lifeless copy of the screen in a fixed, `aria-hidden`, `inert` layer),
+  `drawing.ts` (the flat SVG of the tags that takes over from 2.5× to 4.5×
+  zoom), `flight.ts` (the design's maths and the clock).
+- The link stays a normal `<a href="/pricing">` (`data-through-tag`): Ctrl,
+  Cmd, Shift or middle click open a new tab; reduced motion, JS off or the
+  code not loaded yet give the plain link.
+- Until the new page is there the browser plays the flight by itself
+  (`element.animate`, transform and opacity only), so the page change can't
+  stall it; a slow page makes the camera ease to a stop at t = 0.31 (2.4×)
+  and pick up from there. Once the page is in and two frames run smoothly,
+  it goes on frame by frame. `router.push` two frames after the click.
+- Only /pricing's hero zooms behind the hole (the design's 1.16 → 1), with
+  `<main>` clipped at the sides meanwhile. Zooming the whole page moved the
+  offer zone off a phone's screen (the pill hid, WhatsApp blinked in), and a
+  page wider than the screen made a phone zoom out (everything fixed moved).
+- The hero opens at 36% (`html[data-dive]`: `onLoaderDone()` and
+  `whenLoaderGone()` wait for it, no `ScrollTrigger.refresh()` while the
+  hole opens, the offer popup waits). Parts of the copy below anything the
+  camera can see go in empty, at their own size (the click costs 57–66 ms at
+  4× CPU instead of 79–88).
+
+### Checks
+
+- [x] `npm run lint && npm run build` pass. No new dependency.
+- [x] Flights at 390×844, 768×1024, 1440×900 and 1920×1080, with the button
+  near the top and near the bottom, and with the navbar showing: Store on
+  desktop, Signature below 1024px; the thread stops at the hole's edge, the
+  ring (wine on Store, foil on Signature) sits on it and fades at the end.
+  Ends on /pricing at the top with nothing left over (no layer, no ids, no
+  `data-dive`, no inline styles), wheel and clicks work again.
+- [x] The copy matches the screen: compared pixel by pixel with the page
+  change held, only the tags' own swing and the eyelet turning into the ring
+  differ. No sideways jump; the layer stays the screen's size all through.
+- [x] Pill and WhatsApp button: still copies, the hole passes over them onto
+  the real ones; no move or blink.
+- [x] Slow page (/pricing held until 1.5 s after the click): the camera
+  stops at 2.37× and resumes from there. No page in 6 s: /pricing loads the
+  plain way. 4× CPU: runs through, the page change's 330 ms task doesn't
+  stop it.
+- [x] Double click: one flight, one history entry. Back during the flight:
+  home at the same place, at once. Back after: home at the same place;
+  Forward: /pricing. Ctrl and middle click: a new tab, no flight. Keyboard
+  Enter: flies; Tab and Page Down are held while it flies.
+- [x] Reduced motion and JavaScript off: plain link to /pricing.
+- [x] On /pricing afterwards: the pill opens the offer dialog, the navbar
+  turns to the ivory bar on scroll.
+- [x] Lighthouse mobile on home before and after: LCP the same (13.2 s on a
+  plain local server, same in all six runs), CLS 0; TBT within run-to-run
+  noise (38–48 ms before, 45–57 ms after).
+- [ ] A real iPhone (Safari), a real Android phone, Safari on a Mac and
+  Firefox: Needs from Ayan.
 
 ---
 
@@ -1838,6 +1895,14 @@ build after Ayan's OK.
 
 ## Needs from Ayan
 
+- [ ] **"Compare packages" on a real iPhone, Android phone, Safari on a Mac
+      and Firefox** (2026-12-24): on home, scroll to the price tags and tap
+      "Compare packages". The camera should fly into the hole in a tag
+      (Store on a laptop, Signature on a phone) and /pricing should open
+      through it in about a second, with no flash of the home page, no
+      jump, and the "10% off" pill or WhatsApp button staying still. Try it
+      with the button near the top of the screen and near the bottom, then
+      press Back: you should land where you were on home.
 - [ ] **The price tags on a real iPhone, Android phone and Firefox**
       (2026-12-24): scroll the home page to "The price is on the tag." and
       on. On a phone, Store and Signature should wait behind Launch, and
@@ -2218,6 +2283,17 @@ build after Ayan's OK.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-24 · Through the tag (from Ayan's design pack; plan approved). "Compare packages" on home now flies
+  through the hole in a price tag into /pricing, as in the design (its `start()`/`paint()` maths copied, not
+  re-tuned): a lifeless copy of the screen in a fixed layer, the real page changing underneath, the hole cut out of
+  the copy, a flat SVG of the tags from 2.5× zoom, the ring on the hole's edge. New `components/home/through-tag/`
+  (ThroughTag, copy, drawing, flight), `THROUGH_TAG_PRESET`, `html[data-dive]` in `loader-events.ts` (read by
+  `useScrollRefresh`, `ScrollFog` and the offer). Found in testing: zooming the whole new page hid the phone pill
+  and made a phone zoom out, so only the hero zooms and `<main>` is clipped at the sides meanwhile; the back
+  thread showed through the open hole; the copy is lighter (unseen parts left empty). Checked at 390/768/1440/1920,
+  slow page, 4× CPU, double click, Back, new tab, keyboard, reduced motion, JS off. Lint + build pass. Lighthouse
+  mobile home: LCP and CLS unchanged. The design pack files are deleted (never committed). Real devices,
+  Safari and Firefox still to try (Needs from Ayan).
 - 2026-12-24 · Package tags (from Ayan's design pack, chosen 2026-12-24). Applied `d2a-packages-tags.patch` with
   `--3way`. Three conflicts, both sides kept: `motion/index.ts` (our FOOTER/NIGHT presets + PACKAGE_TAGS_PRESET in
   one export line), `motion/presets.ts` (NIGHT_PRESET closed, then PACKAGE_TAGS_PRESET), `globals.css` (the footer,

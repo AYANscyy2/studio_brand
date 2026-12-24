@@ -833,6 +833,23 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
   }
 }
 
+/* The flight through a price tag (components/home/through-tag): a lifeless
+   copy of the screen, over everything but the cursor and the loader. Input
+   is held by the flight's own listeners (the layer is inert); nothing in it
+   moves by itself. */
+.through-tag {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  overflow: clip;
+  contain: strict;
+  pointer-events: none;
+}
+.through-tag * {
+  transition: none !important;
+  animation: none !important;
+}
+
 /* Lenis Smooth Scroll */
 html.lenis,
 html.lenis body {

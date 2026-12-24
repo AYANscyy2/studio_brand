@@ -12,7 +12,7 @@ import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
 import { OFFER_PRESET, useMediaQuery, whenLoaderGone } from "@/components/motion";
 import { prefersReducedMotion } from "@/components/motion/env";
 import { gsap, useGSAP } from "@/components/motion/gsap";
-import { LOADER_ATTR } from "@/components/motion/loader-events";
+import { DIVE_ATTR, LOADER_ATTR } from "@/components/motion/loader-events";
 import { MOBILE_MAX_WIDTH } from "@/components/motion/presets";
 import { offer } from "@/content/site";
 import { markSeen, type ShownBy } from "@/lib/offer";
@@ -67,10 +67,19 @@ const ZONE_MARGIN = "-30% 0px -30% 0px";
 /** Once a visit at most, even across client-side page changes (and if storage is blocked). */
 let shownThisVisit = false;
 
-/** The loader is gone and, with `menu`, the mobile menu is closed (MobileMenu's html.menu-open). */
+/**
+ * The loader is gone, no flight through a price tag is on (DIVE_ATTR: the
+ * popup's timer may still be running from the home packages when "Compare
+ * packages" is clicked) and, with `menu`, the mobile menu is closed
+ * (MobileMenu's html.menu-open).
+ */
 function pageFree(menu: boolean): boolean {
   const html = document.documentElement;
-  return !html.hasAttribute(LOADER_ATTR) && !(menu && html.classList.contains("menu-open"));
+  return (
+    !html.hasAttribute(LOADER_ATTR) &&
+    !html.hasAttribute(DIVE_ATTR) &&
+    !(menu && html.classList.contains("menu-open"))
+  );
 }
 
 /** Run `callback` once the page is free (now, or when it becomes so). Returns a cancel function. */
@@ -84,7 +93,7 @@ function whenFree(menu: boolean, callback: () => void): () => void {
     observer.disconnect();
     callback();
   });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: [LOADER_ATTR, "class"] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: [LOADER_ATTR, DIVE_ATTR, "class"] });
   return () => observer.disconnect();
 }
 
