@@ -58,6 +58,16 @@
   --color-cloth-plum-mid: #2a1822;
   --color-glow-peach: #ffe4cc;    /* the warm light behind the rolls, pads and quote */
   --color-glow-rose: #dea086;
+  --color-pad-launch-1: #e4dcd0;  /* the pages left under Launch's tear-off pad, bottom to top (1–3) */
+  --color-pad-launch-2: #ede6db;
+  --color-pad-launch-3: #f5f0e8;
+  --color-pad-store-1: #cfc4b3;   /* … Store's */
+  --color-pad-store-2: #d9cfc0;
+  --color-pad-store-3: #e3dacc;
+  --color-pad-signature-1: #0f080c; /* … Signature's */
+  --color-pad-signature-2: #170d13;
+  --color-pad-signature-3: #21131b;
+  --color-pad-binding: #74304d;   /* the pads' wine binding, its shaded underside */
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
@@ -1075,6 +1085,438 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
       color-mix(in srgb, var(--color-glow-rose) 10%, transparent) 44%,
       transparent 100%
     );
+  }
+}
+
+/* /pricing pads ("Same questions. Three answers."): three tear-off pads held
+   on screen while you scroll, one question per sheet, the sheets torn off by
+   the reader (engine.ts pads()). Laid out flat, one question under another,
+   unless pricing-live and the engine has switched it on (data-pads-on): so
+   if the page's code never runs, it still reads. The sizes are the design's
+   (pads() in desktop.html / phone.html), in svh: the address bar coming and
+   going moves nothing. Registered, so each size is worked out once, here,
+   and the cqw in it is the page's width, not a pad's. */
+@property --pad-sh {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --pad-pb {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --pad-qg {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --pad-qf {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --pad-ns {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --pad-ds {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+.pads-section {
+  container-type: inline-size;
+}
+.pads {
+  position: relative;
+  padding-top: 70px;
+}
+/* --pad-sh: a pad's height; -ns: its big number; -ds: a payment; -qf: the
+   question; -pb: room under the pads; -qg: between the question and them. */
+.pads-wall {
+  position: relative;
+  --pad-sh: 138px;
+  --pad-ns: 68px;
+  --pad-ds: 27px;
+}
+.pads-glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 100%;
+  max-height: 1000px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 60% 46% at 60% 54%,
+    color-mix(in srgb, var(--color-glow-peach) 17%, transparent),
+    color-mix(in srgb, var(--color-glow-rose) 10%, transparent) 44%,
+    transparent 100%
+  );
+}
+.pads-three {
+  display: grid;
+  gap: 24px;
+}
+.pads-under {
+  display: none;
+}
+.pads-row {
+  padding-bottom: 60px;
+}
+.pads-q {
+  padding-bottom: 30px;
+  font-size: 45px;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+.pad-slot {
+  position: relative;
+  height: var(--pad-sh);
+  container-type: inline-size;
+}
+.pad-sheet {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 0 20px;
+  line-height: 1.5;
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-ink) 20%, transparent);
+  transform-origin: 0 0;
+}
+.pad-sheet-launch {
+  background: var(--color-tag-paper);
+  color: var(--color-ink);
+}
+.pad-sheet-store {
+  background: var(--color-ivory-deep);
+  color: var(--color-ink);
+}
+.pad-sheet-signature {
+  background: radial-gradient(120% 90% at 80% 100%, var(--color-cloth-plum-glow), var(--color-cloth-plum-mid) 55%, var(--color-plum));
+  color: var(--color-ivory);
+}
+.pad-name {
+  flex: none;
+  width: 92px;
+  padding-top: 16px;
+  font-size: 20px;
+  line-height: 1.5;
+  letter-spacing: -0.035em;
+}
+.pad-sheet-signature .pad-name {
+  color: var(--color-foil);
+}
+.pad-at {
+  display: block;
+  margin-top: 6px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--color-ivory) 80%, transparent);
+}
+.pad-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px 0;
+}
+.pad-num,
+.pad-pay dd {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+}
+.pad-num {
+  font-size: var(--pad-ns);
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+.pad-price {
+  font-size: min(52px, (100cqw - 184px) / 3.3);
+}
+.pad-num .pricing-foil {
+  padding-bottom: 0.08em;
+}
+/* On a narrow phone pad a long caption takes three lines, which a short pad
+   (a low screen, 360×640) can't fit under a full-size answer: the answer
+   gives way, just enough (the pad's padding, the caption's gap and lines).
+   Phones only: the 1024px rule for .pad-num below comes later and wins. Not
+   nested in a media query: the build drops a container query inside one. */
+@container (width < 340px) {
+  .pad-num-long {
+    font-size: min(var(--pad-ns), var(--pad-sh) - 12px - 6px - 3 * 14.5px * 1.35);
+  }
+}
+.pad-from {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+.pad-sheet-signature .pad-from {
+  color: color-mix(in srgb, var(--color-ivory) 80%, transparent);
+}
+/* margin-right: the site's (variable) Manrope sets these 3.5% wider than the
+   design's file; 6px of the sheet's padding keeps its line breaks (phones). */
+.pad-cap {
+  margin-top: 6px;
+  margin-right: -6px;
+  font-size: 14.5px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.pad-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* The label comes first (read out first); the amount shows on the left. */
+.pad-pay > div {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pad-pay dt {
+  font-size: 14px;
+  line-height: 1.2;
+  font-weight: 600;
+  text-align: right;
+  text-wrap: balance;
+}
+.pad-pay dd {
+  font-size: var(--pad-ds);
+  letter-spacing: -0.05em;
+}
+.pad-pay .pricing-foil {
+  padding-bottom: 0.04em;
+}
+.pad-under {
+  position: absolute;
+  inset: 0;
+}
+.pad-under i {
+  position: absolute;
+  inset-inline: 0;
+  top: 20px;
+  bottom: 0;
+}
+.pad-under i:nth-child(1) {
+  transform: translateY(9px);
+}
+.pad-under i:nth-child(2) {
+  transform: translateY(6px);
+}
+.pad-under i:nth-child(3) {
+  transform: translateY(3px);
+}
+.pad-under-launch i:nth-child(1) {
+  background: var(--color-pad-launch-1);
+}
+.pad-under-launch i:nth-child(2) {
+  background: var(--color-pad-launch-2);
+}
+.pad-under-launch i:nth-child(3) {
+  background: var(--color-pad-launch-3);
+}
+.pad-under-store i:nth-child(1) {
+  background: var(--color-pad-store-1);
+}
+.pad-under-store i:nth-child(2) {
+  background: var(--color-pad-store-2);
+}
+.pad-under-store i:nth-child(3) {
+  background: var(--color-pad-store-3);
+}
+.pad-under-signature i:nth-child(1) {
+  background: var(--color-pad-signature-1);
+}
+.pad-under-signature i:nth-child(2) {
+  background: var(--color-pad-signature-2);
+}
+.pad-under-signature i:nth-child(3) {
+  background: var(--color-pad-signature-3);
+}
+.pad-binding {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: -9px;
+  height: 12px;
+  z-index: 9;
+  border-radius: 3px;
+  background: linear-gradient(var(--color-wine-light), var(--color-wine) 40%, var(--color-pad-binding));
+  box-shadow: 0 8px 14px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
+@media (width >= 64rem) {
+  .pads {
+    padding-top: 30px;
+  }
+  .pads-wall {
+    --pad-sh: 236px;
+    --pad-ns: 104px;
+    --pad-ds: 42px;
+  }
+  .pads-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(22px, 2.4vw, 34px);
+  }
+  .pads-row {
+    padding-bottom: 54px;
+  }
+  .pads-q {
+    padding-bottom: 34px;
+    font-size: 72px;
+    line-height: 1;
+  }
+  .pad-sheet {
+    flex-direction: column;
+    gap: 0;
+    padding: 0 min(28px, 7.4cqw);
+  }
+  .pad-name {
+    display: flex;
+    align-items: center;
+    width: auto;
+    height: 60px;
+    padding-top: 0;
+    font-size: 24px;
+    border-bottom: 1.5px dashed color-mix(in srgb, var(--color-ink) 26%, transparent);
+  }
+  .pad-sheet-signature .pad-name {
+    border-color: color-mix(in srgb, var(--color-ivory) 30%, transparent);
+  }
+  .pad-at {
+    margin: 0 0 0 auto;
+    font-size: 14px;
+  }
+  .pad-body {
+    padding: 0;
+  }
+  .pad-num {
+    font-size: min(var(--pad-ns), 40cqw);
+  }
+  .pad-price {
+    font-size: min(82px, 20.4cqw);
+  }
+  .pad-from {
+    font-size: 17px;
+  }
+  .pad-cap {
+    margin-top: 10px;
+    margin-right: 0;
+    font-size: 17px;
+  }
+  .pad-pay {
+    gap: clamp(6px, var(--pad-sh) * 0.03, 14px);
+  }
+  .pad-pay > div {
+    gap: 14px;
+  }
+  .pad-pay dt {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+  .pad-pay dd {
+    font-size: min(var(--pad-ds), 14.2cqw);
+    letter-spacing: -0.055em;
+  }
+  .pad-pay .pricing-foil {
+    padding-bottom: 0.06em;
+  }
+  .pad-under i:nth-child(1) {
+    transform: translateY(15px);
+  }
+  .pad-under i:nth-child(2) {
+    transform: translateY(10px);
+  }
+  .pad-under i:nth-child(3) {
+    transform: translateY(5px);
+  }
+  .pad-binding {
+    left: -5px;
+    right: -5px;
+    top: -13px;
+    height: 17px;
+  }
+}
+
+/* On screen, with the engine drawing: held on screen (sticky) for
+   --pads-screens screens of scroll (set from PRICING_PRESET.pads), every
+   question in the same place, the pads at the bottom. */
+[data-pads-on] {
+  @variant pricing-live {
+    padding-top: 0;
+    height: calc(100svh * var(--pads-screens));
+
+    .pads-wall {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      overflow: clip;
+      --pad-qf: min(54px, (100cqw - 48px) / 7.75);
+      --pad-sh: clamp(112px, (100svh - var(--pad-qf) * 2.1 - 184px) / 3, 176px);
+      --pad-pb: max(
+        22px,
+        min((100svh - var(--pad-sh) * 3 - 82px - var(--pad-qf) * 2.1) * 0.42, 100svh - var(--pad-sh) * 3 - 82px - var(--pad-qf) * 2.1 - 80px)
+      );
+      --pad-ns: min(84px, var(--pad-sh) * 0.5);
+    }
+    .pads-row {
+      position: absolute;
+      inset: 0;
+      padding: 0;
+    }
+    .pads-row .pads-three,
+    .pads-under {
+      position: absolute;
+      inset-inline: 0;
+      bottom: var(--pad-pb);
+    }
+    .pads-under {
+      display: grid;
+    }
+    .pads-q {
+      position: absolute;
+      left: 0;
+      bottom: calc(var(--pad-pb) + var(--pad-sh) * 3 + 48px + 34px);
+      padding: 0;
+      font-size: var(--pad-qf);
+      will-change: transform, opacity;
+    }
+    .pad-sheet {
+      will-change: transform;
+    }
+
+    @media (width >= 64rem) {
+      .pads-wall {
+        --pad-sh: clamp(280px, 47svh, 430px);
+        --pad-pb: max(30px, 6svh);
+        --pad-qg: min(80px, 8.8svh);
+        --pad-qf: min(106px, 8.2cqw, (100svh - var(--pad-sh) - var(--pad-pb) - var(--pad-qg) - 76px) / 2.05);
+        --pad-ns: min(156px, var(--pad-sh) * 0.42);
+        --pad-ds: min(54px, var(--pad-sh) * 0.138);
+      }
+      /* Room for two lines is kept (the first question has two), so a
+         question too long for the width (1024–1200px) takes two, balanced,
+         instead of running off the screen. */
+      .pads-q {
+        bottom: calc(var(--pad-pb) + var(--pad-sh) + var(--pad-qg));
+        text-wrap: balance;
+      }
+    }
   }
 }
 

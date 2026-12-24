@@ -501,7 +501,33 @@ export const pricingPage = {
     /** "Start a quote with Store": picks the package in the quote and goes there. */
     startQuote: "Start a quote with",
   },
+  /**
+   * The tear-off pads: one question per sheet, the three packages' answers
+   * side by side (one under another on phones). The amounts, weeks and fix
+   * days come from `packages` and `paymentTerms`.
+   */
+  pads: {
+    /** "Same questions. / Three *answers.*": over the prices; the accent is the second of the page's three Fraunces words. */
+    title: { lines: ["Same questions.", "Three"], accent: "answers." },
+    /** Under each price. */
+    price: "No GST added",
+    weeks: { question: "When can I start selling?", unit: "weeks, once we have your content" },
+    pay: {
+      question: "How do I pay?",
+      /** Beside each payment, in the order of paymentTerms: three pads side by side (`wide`), or one under another (`narrow`). */
+      wide: ["to start", "once the design is approved", "before it goes live"],
+      narrow: ["to start", "design approved", "before it goes live"],
+      /** Over a "from" package's payments: "at ₹54,999", the price they're worked out at. */
+      at: "at",
+    },
+    fixes: { question: "And after launch?", unit: "days of free fixes", priority: "days of free fixes, with priority" },
+    owner: { question: "Who owns it all?", answer: "You", unit: "the domain, store, Razorpay account and every login" },
+  },
 } as const;
+
+// Each pay label lines up with a payment part.
+pricingPage.pads.pay.wide satisfies OnePhraseEach<typeof paymentTerms>;
+pricingPage.pads.pay.narrow satisfies OnePhraseEach<typeof paymentTerms>;
 
 export type Feature = {
   id: "products" | "variants" | "bag" | "checkout" | "whatsapp" | "alerts";

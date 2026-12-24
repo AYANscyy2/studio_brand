@@ -1,5 +1,16 @@
 import { WHATSAPP_FLOAT } from "./WhatsAppButton";
 
+/**
+ * On a part of a page the floating buttons would cover (the /pricing pads
+ * and quote): while one is on screen, the offer pill steps aside (Offer.tsx)
+ * and so does the WhatsApp button (data-at-pricing, set by FloatsAside).
+ */
+export const FLOATS_ASIDE_ATTR = "data-floats-aside";
+export const FLOATS_ASIDE = `[${FLOATS_ASIDE_ATTR}]`;
+
+/** Set on the WhatsApp button while a FLOATS_ASIDE part is on screen. */
+export const AT_PRICING_ATTR = "data-at-pricing";
+
 /** The "10% off" pill (components/offer/Offer.tsx). */
 export const OFFER_FLOAT = "[data-offer-float]";
 

@@ -1828,7 +1828,7 @@ one commit each.
   /concept's "Anything else we should know?", built in step 3)
 - [x] Step 1, `pricing: three rolls`: replaces the hero, the package cards
   and the comparison table
-- [ ] Step 2, `pricing: tear-off pads`: replaces "No surprises" (`PricingTerms`)
+- [x] Step 2, `pricing: tear-off pads`: replaces "No surprises" (`PricingTerms`)
 - [ ] Step 3, `pricing: write your own quote`: replaces the extras, care
   plan, sample quote and long FAQ; three questions on ivory; clean-up
 - [ ] CLAUDE.md lines (motion, brand, content)
@@ -2306,6 +2306,20 @@ one commit each.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-25 · Pricing page, step 2: tear-off pads. "No surprises" (`PricingTerms`, deleted in step 3) is replaced
+  by three tear-off pads held on screen (CSS sticky) for 4.5 screens of scroll: five questions (the prices, when you
+  can start selling, how you pay, free fixes, who owns it), torn off sheet by sheet as in the design's `pads()`
+  (copied into `engine.ts`, numbers in `PRICING_PRESET.pads`, sizes in CSS from the design's formulas, in svh).
+  Words in `pricingPage.pads`; amounts from `packages` and `paymentSchedule()`, 10% less with the offer (also
+  "at ₹49,499"). The pinned layout only once the engine has drawn it (`data-pads-on`), so a page whose code never
+  ran still reads flat. The head script now draws the rolls and the pads; `RollsReader` became `PricingReader`.
+  The pill and the WhatsApp button step aside over the pads (`FLOATS_ASIDE`, `data-at-pricing` by `FloatsAside`).
+  Found against the design: at 1024–1200px "When can I start selling?" ran off the screen (it was kept on one
+  line), now two balanced lines in the room the design keeps; at 360×640 the ownership sheet's three-line caption
+  didn't fit, now its "You" gives way on narrow phone pads only; Manrope (variable) runs 3.5% wider than the
+  design's file, so phone captions use 6px of the sheet's padding. Checked at the same nine sizes plus 375×667
+  and 1100×700, reduced motion, JS off, the offer, a refresh mid-pads (first painted frame already pinned, no snap),
+  the menu. Lint + build pass.
 - 2026-12-24 · Pricing page, step 1: three rolls (design "Final: 1 + 4 + 6"; plan approved). The /pricing hero,
   package cards and comparison table are replaced by three cloth rolls (desktop) and one roll cut in three places
   (phone), every price, row and time read from `content/site.ts` (`pricingPage`, `rollRows`; `Package` gained

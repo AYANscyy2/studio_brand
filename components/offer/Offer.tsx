@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/Button";
-import { AT_WORK_ATTR, isAtWork } from "@/components/layout/floats";
+import { AT_WORK_ATTR, FLOATS_ASIDE, isAtWork } from "@/components/layout/floats";
 import { FOOTER_SCENE } from "@/components/layout/FooterScene";
 import { WHATSAPP_FLOAT } from "@/components/layout/WhatsAppButton";
 import { OFFER_PRESET, useMediaQuery, whenLoaderGone } from "@/components/motion";
@@ -59,8 +59,8 @@ function warmUp(): () => void {
 const ZONE = "[data-offer-zone]";
 /** Where "See the prices" goes, if the page marks it apart from the zone (home: the tags). */
 const PRICES = "[data-offer-prices]";
-/** The pill steps aside while any of these is on screen, so it never covers a form. */
-const HIDE_PILL = "main form";
+/** The pill steps aside while any of these is on screen: a form, and the parts of /pricing it would cover. */
+const HIDE_PILL = `main form, ${FLOATS_ASIDE}`;
 /** A zone counts as reached once it crosses the middle band of the screen. */
 const ZONE_MARGIN = "-30% 0px -30% 0px";
 
@@ -225,7 +225,7 @@ export function Offer() {
     };
   }, [status, pathname, open]);
 
-  // No pill over a form.
+  // No pill over a form (or the /pricing pads).
   useEffect(() => {
     const targets = Array.from(document.querySelectorAll(HIDE_PILL));
     if (targets.length === 0) {

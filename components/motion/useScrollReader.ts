@@ -44,7 +44,13 @@ export function useScrollReader(
       let stop = () => {};
       const start = () => {
         stop();
-        stop = media.matches ? read(section, create(section), liveAttr) : () => {};
+        if (media.matches) stop = read(section, create(section), liveAttr);
+        else {
+          // Laid out flat: clear anything a head script drew before this ran
+          // (the window may have changed since).
+          create(section).reset();
+          stop = () => {};
+        }
       };
       start();
       media.addEventListener("change", start);

@@ -527,4 +527,32 @@ export const PRICING_PRESET = {
     /** Close enough to stop following (px). */
     settle: 0.4,
   },
+  pads: {
+    /**
+     * The pads stay on screen for `step` screens of scroll per sheet, and
+     * `tail` more after the last one. `lead`: how far into the first step the
+     * first sheet starts. Their sizes are in globals.css ("/pricing pads").
+     */
+    step: 0.8,
+    tail: 0.3,
+    lead: 0.04,
+    /** Close enough to stop following (in sheets). */
+    settle: 0.0008,
+    /**
+     * Each question rises `rise` px into place between `in` sheets before
+     * its own (from the second on) and goes up as its sheets start to go,
+     * between `out` sheets after it.
+     */
+    question: { in: [0.58, 0.28], out: [0.12, 0.4], rise: 46 },
+    /**
+     * Each sheet lets go `start` sheets after its question came, one pad
+     * after another (`stagger`), and takes `length` to go. It peels off at
+     * the right (tilting by `swing`° over the first `peel` of the way), then
+     * from `fall` drops `drop` screens and `drift` px to the left, turning
+     * `turn[0] + turn[1] × pad`° more. The last question's sheets stay.
+     */
+    sheet: { start: 0.12, length: 0.5, stagger: 0.13, peel: 0.35, swing: { wide: 4, narrow: 3 }, fall: 0.3, drop: 1.05, drift: 24, turn: [13, 4] },
+    /** Sheets more than this many questions ahead aren't drawn (opacity 0). */
+    ahead: 1.9,
+  },
 } as const;

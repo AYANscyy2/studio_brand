@@ -5,8 +5,9 @@ import { Faq } from "@/components/home/Faq";
 import { Reveal, Stagger } from "@/components/motion";
 import { CarePlan } from "@/components/pricing/CarePlan";
 import { Extras } from "@/components/pricing/Extras";
+import { FloatsAside } from "@/components/pricing/FloatsAside";
 import { QUOTE_ID } from "@/components/pricing/hooks";
-import { PricingTerms } from "@/components/pricing/PricingTerms";
+import { Pads } from "@/components/pricing/Pads";
 import { Rolls } from "@/components/pricing/Rolls";
 import { SampleQuote } from "@/components/pricing/SampleQuote";
 import { Section } from "@/components/Section";
@@ -33,7 +34,9 @@ export default function PricingPage() {
           clip, not hidden, so sticky still works inside. */}
       <div data-ink-hero className="overflow-x-clip bg-ink text-base leading-normal text-ivory lg:text-[17px]">
         <Rolls />
+        <Pads />
       </div>
+      <FloatsAside />
 
       {/* The one link to the creators lane: quiet, after the brand packages. */}
       <Section spacing="tight">
@@ -53,7 +56,6 @@ export default function PricingPage() {
       </Section>
 
       <Extras />
-      <PricingTerms />
 
       {/* Each card carries its own h2. Until the quote is built (step 3), "Start a quote with …" lands here. */}
       <Section as="div" id={QUOTE_ID} tabIndex={-1} className="pt-0 md:pt-0">

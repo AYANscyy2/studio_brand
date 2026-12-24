@@ -1,7 +1,7 @@
 import { Reveal } from "@/components/motion";
 import { contact } from "@/content/site";
 
-/** The floating button's link; HeroLead, Offer, FooterScene and OrderSlip set its hide attributes. */
+/** The floating button's link; HeroLead, Offer, FooterScene, OrderSlip and FloatsAside set its hide attributes. */
 export const WHATSAPP_FLOAT = "[data-whatsapp-float]";
 
 /**
@@ -13,8 +13,9 @@ export const WHATSAPP_FLOAT = "[data-whatsapp-float]";
  * set by FooterScene): it would cover the footer's buttons and links, and
  * while the order slip on /contact is (data-at-slip, set by OrderSlip), and
  * while the home work flight's dark stage fills the screen (data-at-work,
- * components/layout/floats.ts). Each attribute has one owner, so none
- * switches another back on.
+ * components/layout/floats.ts), and while the /pricing pads or quote are
+ * (data-at-pricing, set by FloatsAside). Each attribute has one owner, so
+ * none switches another back on.
  */
 export function WhatsAppButton() {
   return (
@@ -30,7 +31,7 @@ export function WhatsAppButton() {
         rel="noopener noreferrer"
         aria-label="Chat with us on WhatsApp"
         data-whatsapp-float
-        className="grid size-14 place-items-center rounded-full bg-wine text-ivory shadow-[0_10px_30px_-8px_rgba(14,14,14,0.45)] transition-[background-color,scale,opacity,visibility] duration-500 ease-kinetic hover:bg-wine-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink data-hero-lead:invisible data-hero-lead:scale-75 data-hero-lead:opacity-0 data-offer-pill:invisible data-offer-pill:scale-75 data-offer-pill:opacity-0 data-at-footer:invisible data-at-footer:scale-75 data-at-footer:opacity-0 data-at-slip:invisible data-at-slip:scale-75 data-at-slip:opacity-0 data-at-work:invisible data-at-work:scale-75 data-at-work:opacity-0"
+        className="grid size-14 place-items-center rounded-full bg-wine text-ivory shadow-[0_10px_30px_-8px_rgba(14,14,14,0.45)] transition-[background-color,scale,opacity,visibility] duration-500 ease-kinetic hover:bg-wine-dark active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink data-hero-lead:invisible data-hero-lead:scale-75 data-hero-lead:opacity-0 data-offer-pill:invisible data-offer-pill:scale-75 data-offer-pill:opacity-0 data-at-footer:invisible data-at-footer:scale-75 data-at-footer:opacity-0 data-at-slip:invisible data-at-slip:scale-75 data-at-slip:opacity-0 data-at-work:invisible data-at-work:scale-75 data-at-work:opacity-0 data-at-pricing:invisible data-at-pricing:scale-75 data-at-pricing:opacity-0"
       >
         <WhatsAppIcon className="size-7" />
       </a>

@@ -6,7 +6,7 @@ import { OfferAmount } from "@/components/offer/OfferSwap";
 import { packages, pricingPage, type Package, type RollRow } from "@/content/site";
 import { cn } from "@/lib/utils";
 import { QUOTE_ID, START_QUOTE_ATTR } from "./hooks";
-import { RollsReader } from "./RollsReader";
+import { PricingReader } from "./PricingReader";
 
 const { hero, rolls } = pricingPage;
 
@@ -184,7 +184,7 @@ function NarrowPart({ pkg, first, last }: { pkg: Package; first: boolean; last: 
  *
  * The heading comes in with HERO_PRESET and waits for the loader, like the
  * other heroes (and the flight through a price tag). The cloth is cut to
- * length by RollsReader (components/pricing/engine.ts); laid out fully open
+ * length by PricingReader (components/pricing/engine.ts); laid out fully open
  * without it (globals.css, "/pricing").
  */
 export function Rolls() {
@@ -232,7 +232,7 @@ export function Rolls() {
           </div>
 
           {/* data-offer-prices: where the offer's "See the prices" lands. */}
-          <RollsReader data-offer-prices tabIndex={-1} className="relative">
+          <PricingReader part="rolls" data-offer-prices tabIndex={-1} className="relative">
             <span aria-hidden="true" data-vh className="pricing-vh" />
 
             <div data-rolls="wide" className="mt-[52px] hidden grid-cols-3 gap-[clamp(22px,2.4vw,34px)] lg:grid">
@@ -268,7 +268,7 @@ export function Rolls() {
                 </div>
               </div>
             </div>
-          </RollsReader>
+          </PricingReader>
         </div>
       </Container>
     </RevealSequence>
