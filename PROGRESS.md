@@ -2152,8 +2152,11 @@ copied, not re-tuned.
   Also fixed the dev "1 Issue" badge (React: "Encountered a script tag while rendering React component", on coming
   back to the home page): the flight's first-frame script (`dark.ts`) now sits in the layout's <head> beside the
   navbar's, and the floating buttons go at once (no fade) while it marks the dark, so a refresh mid-flight on a phone
-  no longer shows the WhatsApp button fading out. Seen, not fixed: Back from /work to the wall shows the floating
-  buttons for a moment before they fade (since the flight landed; neither script runs on a page change).
+  no longer shows the WhatsApp button fading out. Back from /work (or a case study) to the middle of the flight used
+  to paint the ivory title and the WhatsApp button for a frame or two, then fade the button out: `FlightControl` now
+  starts the same watch (`watchFlightDark`, in `dark.ts`) as the home page mounts, so every painted frame is ink with
+  no floating buttons (checked frame by frame at 390 and 1440; reload, scroll-through, navbar and reduced motion
+  unchanged).
 - 2026-12-24 · Work flight (from Ayan's design pack, chosen 2026-12-24). Home "Sites we've built" is now a scroll
   flight: into the dot of the "i", Godhuli, Bombay Creamery and Unplan (desktop + phone, one warm light, words
   swapping sides), then the poster wall and "See all work" opening /work through a round window. Reference numbers

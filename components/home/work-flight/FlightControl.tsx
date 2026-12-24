@@ -3,10 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLenis } from "lenis/react";
-import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentType, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { WORK_FLIGHT_PRESET as P } from "@/components/motion/presets";
 import type { WorkFlightProject, WorkFlightText, WorkRing, WorkWall } from "@/content/site";
+import { watchFlightDark } from "./dark";
 import type { Flight } from "./engine";
 import type { FlightLayout } from "./layout";
 import type { StageProps } from "./Stage";
@@ -58,6 +59,16 @@ export function FlightControl({ projects, wall, ring, text }: FlightControlProps
   useEffect(() => {
     lenisRef.current = lenis;
   }, [lenis]);
+
+  // Back to the home page from another page: plain ink and no floating
+  // buttons from the first frame if the scroll comes back mid-flight, until
+  // the engine is live (./dark.ts; on a full load the head script does it).
+  useLayoutEffect(() => {
+    const box = skipRef.current?.parentElement?.querySelector<HTMLElement>("[data-f-box]");
+    const sticky = box?.querySelector<HTMLElement>("[data-f-sticky]");
+    if (!box || !sticky || !window.matchMedia(P.query).matches) return;
+    return watchFlightDark(box, sticky);
+  }, []);
 
   // The stage and the engine once the section is ~1.5 screens away.
   useEffect(() => {
