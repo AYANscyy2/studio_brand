@@ -17,13 +17,18 @@ export const PARTS = {
    * them out on screen (globals.css keys the pinned layout on it).
    */
   pads: { section: "data-pads-section", live: "data-pads-live" },
+  /**
+   * The quote (Quote.tsx). The engine also sets data-quote-on while it
+   * draws it (the paper held beside the choices, the phone's bar).
+   */
+  quote: { section: "data-quote-section", live: "data-quote-live" },
 } as const;
 
 export type PartName = keyof typeof PARTS;
 
 /**
  * The /pricing motion, as in the approved design (desktop.html / phone.html:
- * rolls(), pads(), and later tilt()). Numbers from PRICING_PRESET.
+ * rolls(), pads() and tilt()). Numbers from PRICING_PRESET.
  *
  * Self-contained on purpose: nothing from outside this function, not even a
  * helper, because the head script (first-frame.ts) inlines it with
@@ -260,5 +265,68 @@ export function pricingEngine(P: Preset) {
     };
   }
 
-  return { rolls, pads };
+  /**
+   * The quote: the paper lies tilted and straightens as it comes up the
+   * screen. From 1024px it's held beside the choices (CSS sticky, its top
+   * worked out from --qh, the height set here); on phones a bar with the
+   * total stays at the bottom of the screen until the paper is in sight.
+   * Where the paper is comes from what's measured, not read on each scroll.
+   */
+  function quote(section: HTMLElement): ScrollPart {
+    const soft = follower();
+    let vh = 0;
+    let tilt = 0;
+    let paper: HTMLElement | null = null;
+    let bar: HTMLElement | null = null;
+    /** Held (sticky): where on the screen, and the page's scroll between which it's held. */
+    let held = false;
+    let holdAt = 0;
+    let top = 0;
+    let end = 0;
+
+    return {
+      measure() {
+        section.setAttribute("data-quote-on", "");
+        const probe = section.querySelector<HTMLElement>("[data-vh]");
+        vh = probe ? probe.offsetHeight : window.innerHeight;
+        tilt = window.matchMedia(P.wideQuery).matches ? P.quote.tilt.wide : P.quote.tilt.narrow;
+        const side = section.querySelector<HTMLElement>("[data-quote-side]");
+        paper = section.querySelector<HTMLElement>("[data-quote-paper]");
+        bar = section.querySelector<HTMLElement>("[data-quote-bar]");
+        if (!side || !paper) return;
+        section.style.setProperty("--qh", side.offsetHeight + "px");
+        const css = window.getComputedStyle(side);
+        const grid = side.parentElement;
+        held = css.position === "sticky" && grid !== null;
+        if (held && grid) {
+          // The side starts at the top of its grid row, and is held until its bottom meets the grid's.
+          holdAt = parseFloat(css.top) || 0;
+          top = pageTop(grid);
+          end = top + grid.offsetHeight - side.offsetHeight;
+        } else top = pageTop(paper);
+      },
+
+      draw(scrollY, dt) {
+        if (!paper || vh === 0) return false;
+        soft.begin();
+        const Q = P.quote;
+        const y = held ? Math.min(Math.max(top - scrollY, holdAt), end - scrollY) : top - scrollY;
+        const p = soft.go("t", cut(y, vh * Q.straight[0], vh * Q.straight[1]), Q.settle, dt);
+        paper.style.transform = "rotate(" + (tilt * (1 - p)).toFixed(3) + "deg)";
+        if (bar) bar.style.visibility = y < vh - Q.bar ? "hidden" : "visible";
+        return soft.moving();
+      },
+
+      reset() {
+        section.removeAttribute("data-quote-on");
+        section.style.removeProperty("--qh");
+        section.querySelectorAll<HTMLElement>("[data-quote-paper], [data-quote-bar]").forEach((e) => {
+          e.style.transform = "";
+          e.style.visibility = "";
+        });
+      },
+    };
+  }
+
+  return { rolls, pads, quote };
 }

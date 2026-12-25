@@ -136,6 +136,9 @@ and framer-motion where it's already used.
   with CSS sticky; nothing is pinned.
 - "Compare packages" flies through the hole in a price tag into /pricing
   (`components/home/through-tag`). The hero behind it has to be ink.
+- /pricing: cloth rolls that unroll and pads that tear, with CSS sticky.
+  Numbers in `PRICING_PRESET`. Below 540px of height, under reduced motion and
+  without JS it's all laid out flat.
 - Never tween transforms on an element hidden with `display: none` (e.g. the
   unused one of two layouts that are both in the HTML): GSAP moves it into
   `<html>` to measure it, which restyles the whole page each time. Animate only
@@ -171,6 +174,8 @@ client names or offer terms (put those in HTML over or beside it).
   build", never shown as clients.
 - The problem slider shows example products, always labelled "for example".
   They are not clients.
+- Rolls, pads and the quote on /pricing read from `content/site.ts`. Change a
+  price there and the whole page follows.
 - No crossed-out prices, fake urgency or countdowns. Prices are final with no
   GST added (d2a isn't GST-registered); say "no GST added" where prices appear.
 - The main offer is a free concept (`/concept`): no advance, no obligation.
@@ -185,10 +190,10 @@ client names or offer terms (put those in HTML over or beside it).
 | Ink | `#0E0E0E` | dark sections (hero, footer), body text on ivory |
 | Ivory | `#F7F3EC` | page background, text on ink |
 | Wine | `#A84D74` | the "2" in the logo, links, ONE primary button style, accents |
-| Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background), the problem slider's store side and the Store price tag (home) |
-| Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles, and the Signature price tag (home) |
-| Tag paper | `#FFFDF9` | the Launch price tag only (home; `tag-paper`, not the slip's Paper) |
-| Foil | `#E3B48C` | the Signature price tag only: gold text, ticks and thread |
+| Ivory deep | `#EEE7DC` | step-video cards (matches the videos' background), the problem slider's store side, the Store price tag (home) and Store's cloth and pad (/pricing) |
+| Plum / plum soft | `#1C1218` / `#35262E` | the problem slider's feed side and its DM bubbles, the Signature price tag (home) and Signature's cloth and pad (/pricing) |
+| Tag paper | `#FFFDF9` | the Launch price tag (home), and Launch's cloth and pad, the tear-off strips and the quote's paper (/pricing; `tag-paper`, not the slip's Paper) |
+| Foil | `#E3B48C` | Signature only: the price tag's gold text, ticks and thread (home), its gold lettering on /pricing |
 | Dusk / dusk deep, sand, flare (+ peach, rose) | `#46293A` / `#24171E`, `#F3DCC4`, `#FFFDF8` | the footer eclipse: sky glow, horizon line, the ring's bright spot; also the night heroes' dust (sand), the slip's glow (rose) and the /about bill's paper (flare) |
 | Night / night deep | `#40253A` / `#27191F` | the /about and /contact night heroes' sky only (`NightSky`) |
 | Paper | `#FBF6EE` | the order slip on /contact (`Paper`) |
@@ -199,7 +204,8 @@ client names or offer terms (put those in HTML over or beside it).
   Full-screen heroes only on landing pages (home, /creators); every other page
   uses the compact `PageHero` so its real content shows in the first screen.
   /about and /contact have their own night heroes (moon phases, order slip)
-  instead of `PageHero`.
+  instead of `PageHero`, and /pricing opens straight onto its rolls: the
+  whole dark part (rolls, pads, quote) is one ink block.
   The home work section (`WorkFlight`): plain ink, one warm light behind the
   screen. No dots, borders, progress bars or coloured glows. The photos that
   fly past are wine, like the wall's posters (`scripts/wine-photos.mjs`);
@@ -210,9 +216,10 @@ client names or offer terms (put those in HTML over or beside it).
 - Wine on ivory passes contrast. Wine on ink does not for body text: on dark
   sections, use wine only for large text, shapes or buttons with ivory text, or
   use the lighter `wine-light` tint that passes 4.5:1.
-- Fonts (via `next/font/google`): **Fraunces** for the logo and at most one
-  italic accent word per page; **Epilogue** for headings and big numerals;
-  **Manrope** for body and UI.
+- Fonts (via `next/font/google`): **Fraunces** for the logo and the italic
+  accent word; **Epilogue** for headings and big numerals; **Manrope** for
+  body and UI. One Fraunces italic word per page; /pricing has three, one per
+  part.
 - Wordmark (`components/Logo.tsx`, the kit's artwork): "d2a" in Fraunces with
   a swash italic "2" in Wine, plus "STUDIO" in Manrope with wide tracking.
   Minimum 96px wide. Clear space = height of the "a".

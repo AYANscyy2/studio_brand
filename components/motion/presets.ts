@@ -492,8 +492,8 @@ export const THROUGH_TAG_PRESET = {
 } as const;
 
 /**
- * /pricing (components/pricing): cloth rolls that unroll and, below them,
- * pads that tear. The numbers are the approved design's (desktop.html and
+ * /pricing (components/pricing): cloth rolls that unroll, pads that tear,
+ * and the quote's paper. The numbers are the approved design's (desktop.html and
  * phone.html: rolls(), pads(), tilt()); don't re-tune them. The maths is in
  * components/pricing/engine.ts. Sizes that must be right from the first
  * paint (the pads' height) are CSS, in globals.css ("Pricing page").
@@ -554,5 +554,19 @@ export const PRICING_PRESET = {
     sheet: { start: 0.12, length: 0.5, stagger: 0.13, peel: 0.35, swing: { wide: 4, narrow: 3 }, fall: 0.3, drop: 1.05, drift: 24, turn: [13, 4] },
     /** Sheets more than this many questions ahead aren't drawn (opacity 0). */
     ahead: 1.9,
+  },
+  quote: {
+    /**
+     * The paper lies tilted `tilt`° (1024px and up, or below) and
+     * straightens as its top rises from `straight[0]` to `straight[1]` of
+     * the screen's height. Close enough to stop following: `settle`.
+     */
+    tilt: { wide: 1.2, narrow: 1 },
+    straight: [0.9, 0.2],
+    settle: 0.002,
+    /** Phones: the bar with the total goes once the paper's top is this many px above the screen's bottom. */
+    bar: 70,
+    /** "See the quote" (the phone's bar) brings the paper's top this many px below the screen's top. */
+    see: 40,
   },
 } as const;

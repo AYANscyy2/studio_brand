@@ -32,17 +32,26 @@ export function ConceptForm() {
   const { formProps, status, errors } = useFormSubmit();
   const [handle, setHandle] = useState("");
 
-  // From the home page's handle box (/concept?instagram=…): fill the handle in.
-  // Read here, not with useSearchParams, which would need a Suspense boundary
-  // in the static export.
+  // From the home page's handle box (/concept?instagram=…): fill the handle
+  // in. From the /pricing quote (/concept?quote=…): the quote, written out,
+  // into "Anything else we should know?", so it isn't lost. Read here, not
+  // with useSearchParams, which would need a Suspense boundary in the static
+  // export.
   useEffect(() => {
-    const handle = cleanHandle(new URLSearchParams(window.location.search).get("instagram") ?? "");
-    if (!isHandle(handle)) return;
-    const input = document.querySelector<HTMLInputElement>('form input[name="instagram"]');
-    if (!input?.form || input.value) return;
-    input.value = handle;
+    const params = new URLSearchParams(window.location.search);
     // As if typed: the form's onInput updates the handle check and caption.
-    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const fill = (field: HTMLInputElement | HTMLTextAreaElement | null, value: string) => {
+      if (!field?.form || field.value) return;
+      field.value = value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+    const handle = cleanHandle(params.get("instagram") ?? "");
+    if (isHandle(handle)) fill(document.querySelector<HTMLInputElement>('form input[name="instagram"]'), handle);
+    const quote = params.get("quote")?.trim();
+    if (quote) {
+      const message = document.querySelector<HTMLTextAreaElement>('form textarea[name="message"]');
+      fill(message, quote.slice(0, message?.maxLength && message.maxLength > 0 ? message.maxLength : undefined));
+    }
   }, []);
 
   if (status === "sent") {

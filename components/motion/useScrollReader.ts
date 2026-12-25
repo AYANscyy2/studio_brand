@@ -17,6 +17,12 @@ type ScrollReaderOptions = {
   query: string;
   /** Set on the section while the reader draws it (a head script that drew the first frame stops). */
   liveAttr?: string;
+  /**
+   * Elements inside (a selector) whose size matters only to this part (the
+   * quote's paper, held beside a taller column): measured again when they
+   * change, without refreshing the whole page.
+   */
+  measureOn?: string;
 };
 
 /**
@@ -25,7 +31,8 @@ type ScrollReaderOptions = {
  * images, route, resize; on touch screens only when the width changes,
  * ScrollTrigger's own rule) and draws only while the section is on screen.
  * A ResizeObserver refreshes when the section changes size (the offer's
- * line under a price makes a roll longer).
+ * line under a price makes a roll longer), and measures the part again when
+ * one of its `measureOn` elements does.
  *
  * Where Lenis runs (a mouse or trackpad) it draws each scroll as it comes:
  * Lenis already glides. On touch screens it follows softly on GSAP's
@@ -34,7 +41,7 @@ type ScrollReaderOptions = {
 export function useScrollReader(
   scope: RefObject<HTMLElement | null>,
   create: (section: HTMLElement) => ScrollReaderPart,
-  { query, liveAttr }: ScrollReaderOptions,
+  { query, liveAttr, measureOn }: ScrollReaderOptions,
 ): void {
   useGSAP(
     () => {
@@ -44,7 +51,7 @@ export function useScrollReader(
       let stop = () => {};
       const start = () => {
         stop();
-        if (media.matches) stop = read(section, create(section), liveAttr);
+        if (media.matches) stop = read(section, create(section), liveAttr, measureOn);
         else {
           // Laid out flat: clear anything a head script drew before this ran
           // (the window may have changed since).
@@ -63,7 +70,12 @@ export function useScrollReader(
   );
 }
 
-function read(section: HTMLElement, part: ScrollReaderPart, liveAttr: string | undefined): () => void {
+function read(
+  section: HTMLElement,
+  part: ScrollReaderPart,
+  liveAttr: string | undefined,
+  measureOn: string | undefined,
+): () => void {
   const soft = !window.matchMedia("(pointer: fine)").matches;
   let ticking = false;
   let last = 0;
@@ -129,7 +141,22 @@ function read(section: HTMLElement, part: ScrollReaderPart, liveAttr: string | u
   });
   resized.observe(section);
 
+  // The first call for each is just the observer starting.
+  const seen = new WeakSet<Element>();
+  const own = new ResizeObserver((entries) => {
+    let changed = false;
+    entries.forEach((entry) => {
+      if (seen.has(entry.target)) changed = true;
+      else seen.add(entry.target);
+    });
+    if (!changed) return;
+    part.measure();
+    part.draw(window.scrollY, 0);
+  });
+  if (measureOn) section.querySelectorAll(measureOn).forEach((el) => own.observe(el));
+
   return () => {
+    own.disconnect();
     resized.disconnect();
     cancelAnimationFrame(frame);
     waiting();

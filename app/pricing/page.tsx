@@ -1,17 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Container } from "@/components/Container";
-import { Faq } from "@/components/home/Faq";
-import { Reveal, Stagger } from "@/components/motion";
-import { CarePlan } from "@/components/pricing/CarePlan";
-import { Extras } from "@/components/pricing/Extras";
 import { FloatsAside } from "@/components/pricing/FloatsAside";
-import { QUOTE_ID } from "@/components/pricing/hooks";
 import { Pads } from "@/components/pricing/Pads";
+import { PricingQuestions } from "@/components/pricing/PricingQuestions";
+import { Quote } from "@/components/pricing/Quote";
 import { Rolls } from "@/components/pricing/Rolls";
-import { SampleQuote } from "@/components/pricing/SampleQuote";
-import { Section } from "@/components/Section";
-import { bundled, creatorPackages, packages, paymentTerms } from "@/content/site";
+import { bundled, packages, paymentTerms } from "@/content/site";
 import { formatINR, formatList } from "@/lib/format";
 import { pageMetadata } from "@/lib/metadata";
 
@@ -23,9 +16,11 @@ export const metadata: Metadata = pageMetadata({
   path: "/pricing",
 });
 
-/** The cheapest creator package, for the line under the cards. */
-const creatorFrom = Math.min(...creatorPackages.map((pkg) => pkg.price));
-
+/**
+ * /pricing: three rolls of cloth cut to each package's length, the same
+ * questions on three tear-off pads, and a quote you write yourself; then
+ * three questions on ivory. Every price from content/site.ts.
+ */
 export default function PricingPage() {
   return (
     <>
@@ -35,39 +30,10 @@ export default function PricingPage() {
       <div data-ink-hero className="overflow-x-clip bg-ink text-base leading-normal text-ivory lg:text-[17px]">
         <Rolls />
         <Pads />
+        <Quote />
       </div>
       <FloatsAside />
-
-      {/* The one link to the creators lane: quiet, after the brand packages. */}
-      <Section spacing="tight">
-        <Container>
-          <Reveal>
-            <p className="text-ink/75">
-              Creator?{" "}
-              <Link
-                href="/creators"
-                className="font-semibold text-wine underline decoration-wine/40 underline-offset-4 transition-colors duration-300 hover:decoration-wine focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-              >
-                Creator packages start at {formatINR(creatorFrom)}.
-              </Link>
-            </p>
-          </Reveal>
-        </Container>
-      </Section>
-
-      <Extras />
-
-      {/* Each card carries its own h2. Until the quote is built (step 3), "Start a quote with …" lands here. */}
-      <Section as="div" id={QUOTE_ID} tabIndex={-1} className="pt-0 md:pt-0">
-        <Container>
-          <Stagger variant="card" className="grid gap-4 md:gap-5 lg:grid-cols-2">
-            <CarePlan />
-            <SampleQuote />
-          </Stagger>
-        </Container>
-      </Section>
-
-      <Faq />
+      <PricingQuestions />
     </>
   );
 }

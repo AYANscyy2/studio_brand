@@ -206,84 +206,10 @@ export const bundled = ["Domain", "Basic SEO", "Analytics"];
 /** Two rounds of design changes come with every package; more cost this each. */
 export const designRounds = { included: 2, extraPrice: 999 } as const;
 
-/** A comparison table cell: true = included, false = not, text = a limit. */
-export type ComparisonCell = boolean | string;
-
-export type ComparisonRow = {
-  feature: string;
-} & Partial<Record<Package["id"], ComparisonCell>>;
-
-const all = { launch: true, store: true, signature: true } as const;
-const storeUp = { launch: false, store: true, signature: true } as const;
-const signatureOnly = { launch: false, store: false, signature: true } as const;
-
-/** The /pricing comparison table: page 3 ("Side by side") of the rate card. */
-export const comparison: {
-  /** Package columns, in order. */
-  columns: Package["id"][];
-  groups: { title: string; rows: ComparisonRow[] }[];
-  /** Shown under the table: what a dash means. */
-  note: string;
-} = {
-  columns: ["launch", "store", "signature"],
-  groups: [
-    {
-      title: "Your store",
-      rows: [
-        { feature: "Products included", launch: "25", store: "150", signature: "Unlimited" },
-        { feature: "Size and colour variants", ...all },
-        { feature: "Stock tracking", ...storeUp },
-        {
-          feature: "Design",
-          launch: "Styled to your brand",
-          store: "Styled to your brand",
-          signature: "Fully custom",
-        },
-        { feature: "Lookbook and brand story pages", ...signatureOnly },
-      ],
-    },
-    {
-      title: "Orders and payments",
-      rows: [
-        { feature: "Bag, Razorpay checkout and WhatsApp ordering", ...all },
-        { feature: "Order alerts: email, WhatsApp, Google Sheet", ...all },
-        { feature: "Customer accounts and order history", ...storeUp },
-        { feature: "Cash on delivery and shipping rules", ...storeUp },
-        { feature: "Shiprocket courier tracking", ...storeUp },
-        { feature: "Order panel and coupon codes", ...storeUp },
-        { feature: "GST invoices for your orders", ...storeUp },
-        { feature: "Custom features and integrations", ...signatureOnly },
-      ],
-    },
-    {
-      title: "Getting found",
-      rows: [
-        { feature: "Domain, first year", ...all },
-        { feature: "Basic SEO and Google Analytics", ...all },
-        { feature: "Speed and SEO tuning", ...signatureOnly },
-      ],
-    },
-    {
-      title: "Delivery and support",
-      rows: [
-        {
-          feature: "Delivery time",
-          ...Object.fromEntries(packages.map((pkg) => [pkg.id, pkg.timeline])),
-        },
-        {
-          feature: "Free fixes after launch",
-          ...Object.fromEntries(packages.map((pkg) => [pkg.id, pkg.fixes])),
-        },
-      ],
-    },
-  ],
-  note: "A dash means it’s available as an extra or in a higher package. Every package is mobile-first, with 2 rounds of design changes.",
-};
-
-/** The plain facts under the prices on /pricing (rate card page 6). */
 /** How long a written quote stays valid. */
 export const quoteValidDays = 7;
 
+/** The plain facts about pricing (rate card page 6). */
 export const pricingNotes = {
   timelineStart:
     "The clock starts once we have all your content: products, photos, prices and logo.",
@@ -320,7 +246,12 @@ export type Extra = {
   /** e.g. "/ 25" → "₹2,999 / 25 products" */
   per?: string;
   body: string;
+  /** Said beside its price wherever it's added up (the /pricing quote). */
+  note?: string;
 };
+
+/** Abandoned cart reminders by WhatsApp need Meta's API, billed by Meta. */
+const whatsappApiNote = "WhatsApp API charges extra.";
 
 /** One-time extras, added to any package (rate card page 4). */
 export const extras: { title: string; items: Extra[] }[] = [
@@ -350,7 +281,8 @@ export const extras: { title: string; items: Extra[] }[] = [
         name: "Abandoned cart reminders",
         price: 4999,
         priceFrom: true,
-        body: "An automatic WhatsApp or email nudge to finish checkout. WhatsApp API charges extra.",
+        body: `An automatic WhatsApp or email nudge to finish checkout. ${whatsappApiNote}`,
+        note: whatsappApiNote,
       },
       {
         id: "photo-reviews",
@@ -523,11 +455,88 @@ export const pricingPage = {
     fixes: { question: "And after launch?", unit: "days of free fixes", priority: "days of free fixes, with priority" },
     owner: { question: "Who owns it all?", answer: "You", unit: "the domain, store, Razorpay account and every login" },
   },
+  /**
+   * "Write your own quote": pick a package, tear off extras, choose the care
+   * plan, and the paper beside it (under it on phones) adds it up. Amounts
+   * from `packages`, `extras`, `carePlan` and `paymentTerms`. Nothing is sent.
+   */
+  quote: {
+    /** "Write your own *quote.*" ("Write your / own quote." on phones); the accent is the last of the page's three Fraunces words. */
+    title: { lines: ["Write your", "own"], accent: "quote." },
+    /** Under each package's name: "For " + its `who`. */
+    who: "For",
+    extras: {
+      /** "Anything else? Tear it off.", on two lines on phones. */
+      title: ["Anything else?", "Tear it off."],
+      /** The strips, in this order: ids from `extras`. */
+      order: [
+        "extra-page",
+        "gift-options",
+        "extra-products",
+        "descriptions",
+        "photo-reviews",
+        "meta-pixel",
+        "instagram-shopping",
+        "delivery-slots",
+        "drops",
+        "abandoned-cart",
+      ],
+      /** Shorter names, on the strips and the paper. The soft hyphen (\u00AD) is where a long word may break on a narrow strip. */
+      labels: {
+        descriptions: "Product descriptions, per 25",
+        "meta-pixel": "Meta Pixel and Conver\u00ADsions API",
+      } as Record<string, string>,
+      /** Where a strip was torn off. */
+      torn: "On your quote",
+      putBack: "Put back",
+    },
+    care: {
+      title: "Shall we look after it?",
+      none: { title: "No, thanks", note: "Nothing more to pay" },
+      monthly: "a month",
+      yearly: "a year",
+      body: `Up to ${carePlan.updatesPerMonth} updates a month, ${carePlan.minutesPerUpdate} minutes each, plus minor fixes, uptime and domain renewal checks, and priority replies on WhatsApp.`,
+      /** On the paper: "Care plan after launch, ₹999 a month." Never part of the total. */
+      paper: "Care plan after launch,",
+    },
+    paper: {
+      valid: `Valid for ${quoteValidDays} days`,
+      /** "Store package" */
+      package: "package",
+      total: "Total",
+      totalFrom: "Total, from",
+      final: "Final, in rupees. No GST added.",
+      notFinal: "In rupees. No GST added.",
+      /** Beside each payment, in the order of paymentTerms: "30% to start". */
+      pay: ["to start", "once the design is approved", "before the store goes live"],
+      /** "Ready in **2–3 weeks**, once we have all your content." */
+      ready: { before: "Ready in", after: ", once we have all your content." },
+      /** "Free fixes for **60 days, with priority**." */
+      fixes: { before: "Free fixes for", days: "days", priority: ", with priority" },
+    },
+    /** Beside "Get a free concept" (nav.cta), under the paper. */
+    whatsapp: "Send on WhatsApp",
+    /** Phones: the bar under the choices while the paper is still below. "Store + 2 extras, from". */
+    bar: { extra: "extra", extras: "extras", from: "from", see: "See the quote" },
+    /** The quote written out: the first line of the WhatsApp message, or of /concept's "Anything else we should know?". */
+    message: {
+      whatsapp: "Hi d2a Studio, here’s the quote I wrote on your pricing page:",
+      concept: "My quote from the pricing page:",
+    },
+  },
+  /** Under the quote, on ivory. The questions are `pricingFaq`. */
+  questions: {
+    title: "Questions, answered.",
+    running: `Running costs are at actual cost, with no markup. Razorpay takes ${razorpayFee} per payment.`,
+    /** "Are you a creator? Creator packages start at ₹11,999" (the cheapest of `creatorPackages`). */
+    creator: { lead: "Are you a creator?", link: "Creator packages start at" },
+  },
 } as const;
 
 // Each pay label lines up with a payment part.
 pricingPage.pads.pay.wide satisfies OnePhraseEach<typeof paymentTerms>;
 pricingPage.pads.pay.narrow satisfies OnePhraseEach<typeof paymentTerms>;
+pricingPage.quote.paper.pay satisfies OnePhraseEach<typeof paymentTerms>;
 
 export type Feature = {
   id: "products" | "variants" | "bag" | "checkout" | "whatsapp" | "alerts";
@@ -722,13 +731,16 @@ export const processSteps: ProcessStep[] = [
   },
 ];
 
+/** What the free concept costs you: nothing up front. */
+const conceptTerms = "no advance, no card";
+
 /** The free concept offer (home page explainer and /concept). */
 export const freeConcept = {
   what: "Your homepage, designed with your own products, so you can see your store before you pay.",
   // TODO(ayan): confirm who qualifies (any minimum, e.g. followers or catalogue size?).
   whoFor:
     "Instagram-first brands selling fashion, jewellery, skincare, food and bakery, or cafés. Send us your handle and we’ll say honestly if we’re a good fit.",
-  noObligation: "Free: no advance, no card. Like it? We build it. If not, you owe nothing.",
+  noObligation: `Free: ${conceptTerms}. Like it? We build it. If not, you owe nothing.`,
 } as const;
 
 /**
@@ -925,24 +937,6 @@ export const priceRanges = [
   `${formatINR(1500)}–${formatINR(5000)}`,
   `Over ${formatINR(5000)}`,
 ];
-
-/**
- * The worked example on /pricing: the rate card's sample quote (page 7).
- * Every amount comes from the package, extra and care plan prices above.
- */
-export const sampleQuote: {
-  example: string;
-  packageId: Package["id"];
-  /** Extra ids from `extras`, each added once. */
-  extraIds: string[];
-  /** Shown as an optional extra after launch. */
-  carePlan: "monthly" | "yearly";
-} = {
-  example: "A Launch store with 50 products, as you’d receive it.",
-  packageId: "launch",
-  extraIds: ["extra-products"],
-  carePlan: "monthly",
-};
 
 // TODO(ayan): for each client, send an overview, results (if any), 3–5
 // screenshots (with their pixel sizes) and permission to show. `built` was
@@ -1326,6 +1320,24 @@ export const faq: FaqItem[] = [
   },
 ];
 
+/** /pricing's three questions, under the quote (the first open). */
+export const pricingFaq: FaqItem[] = [
+  {
+    question: "Is the domain included?",
+    answer: `Yes, the first year is. Renewal from the second year is about ${formatINR(domainRenewal)} a year, at cost.`,
+  },
+  {
+    question: "What happens after launch?",
+    answer: `You get free fixes for ${formatList(
+      packages.map((pkg, i) => `${pkg.fixDays}${i === 0 ? " days" : ""}${pkg.priorityFixes ? " with priority" : ""} on ${pkg.name}`),
+    )}. After that, you can add the care plan for ${formatINR(carePlan.monthly)} a month or ${formatINR(carePlan.yearly)} a year.`,
+  },
+  {
+    question: "What is the free concept?",
+    answer: `Send us your Instagram handle. If your brand is a fit, we design your homepage with your own products. ${capitalize(conceptTerms)}.`,
+  },
+];
+
 /* ------------------------------------------------------------------------ */
 /* Creators (/creators): the second lane, for creators who need a site.     */
 /* Facts: PROGRESS.md → "Facts → Creators" (Ayan, 2026-12-08).              */
@@ -1499,7 +1511,7 @@ export const offer = {
   /** The pill that reopens the popup once it's been closed without claiming. */
   pill: `${offerPercent}% off your first build`,
   /** Under a package price once claimed: "10% off applied · till 16 Jan · no GST added". */
-  priceLine: { applied: `${offerPercent}% off applied`, till: "till", noGst: "no GST added", compact: `${offerPercent}% off` },
+  priceLine: { applied: `${offerPercent}% off applied`, till: "till", noGst: "no GST added" },
   /** /concept and /creators success panels. */
   noted: `Your ${offerPercent}% off is noted with your request.`,
   /** The "First-project offer" section of /terms. */

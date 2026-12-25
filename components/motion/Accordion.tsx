@@ -12,6 +12,8 @@ export type AccordionItem = { question: string; answer: string };
 
 export type AccordionProps = {
   items: AccordionItem[];
+  /** The item open to start with (its index); none by default. */
+  defaultOpen?: number;
   className?: string;
 };
 
@@ -23,7 +25,7 @@ const PANEL = "[data-accordion-panel]";
  * (native toggle, no animation). With JS, GSAP animates the height.
  * Items stagger in as the list scrolls into view.
  */
-export function Accordion({ items, className }: AccordionProps) {
+export function Accordion({ items, defaultOpen, className }: AccordionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { contextSafe } = useGSAP({ scope: ref });
 
@@ -85,8 +87,8 @@ export function Accordion({ items, className }: AccordionProps) {
   return (
     <div ref={ref} className={className}>
       <Stagger className="border-b border-ink/10">
-        {items.map((item) => (
-          <details key={item.question} className="group border-t border-ink/10">
+        {items.map((item, i) => (
+          <details key={item.question} open={i === defaultOpen || undefined} className="group border-t border-ink/10">
             <summary
               onClick={onSummaryClick}
               className="flex cursor-pointer list-none items-center justify-between gap-6 rounded-sm py-6 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink md:py-8 [&::-webkit-details-marker]:hidden"

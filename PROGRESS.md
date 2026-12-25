@@ -1811,7 +1811,7 @@ build after Ayan's OK.
 - [ ] A real iPhone (Safari), a real Android phone, Safari on a Mac and
   Firefox: Needs from Ayan.
 
-## Phase: Pricing page ← NEXT
+## Phase: Pricing page ✓ (2026-12-25; real-phone and Firefox check open)
 
 The whole /pricing page is replaced: three cloth rolls that unroll as you
 scroll ("How far each price *goes.*"), tear-off pads ("Same questions. Three
@@ -1829,10 +1829,19 @@ one commit each.
 - [x] Step 1, `pricing: three rolls`: replaces the hero, the package cards
   and the comparison table
 - [x] Step 2, `pricing: tear-off pads`: replaces "No surprises" (`PricingTerms`)
-- [ ] Step 3, `pricing: write your own quote`: replaces the extras, care
+- [x] Step 3, `pricing: write your own quote`: replaces the extras, care
   plan, sample quote and long FAQ; three questions on ivory; clean-up
-- [ ] CLAUDE.md lines (motion, brand, content)
-- [ ] Checks (see the prompt's list), then delete `pricing-page-reference/`
+  (`Comparison`, `Extras`, `PricingTerms`, `SampleQuote`, `comparison`,
+  `sampleQuote`, `videos.pricing` and its six files deleted)
+- [x] CLAUDE.md lines (motion, brand, content; /pricing's hero; tag paper,
+  ivory deep, plum and foil rows)
+- [x] Checks: lint (the site; the reference folder's own files fail, it's
+  deleted now) and build; side by side at 1440×900 and 390×844; the nine
+  sizes; the sums with and without 10% off; a price change; keyboard,
+  reduced motion, no JS; Compare packages, the menu, Back; the pop-up, pill
+  and WhatsApp button; Lighthouse before and after
+- [x] `pricing-page-reference/` deleted (never committed)
+- [ ] Real iPhone, Android phone and Firefox: Needs from Ayan
 
 ---
 
@@ -1918,6 +1927,18 @@ one commit each.
 
 ## Needs from Ayan
 
+- [ ] **/pricing on a real iPhone, Android phone and Firefox** (2026-12-25):
+      scroll the whole page slowly. The cloth should unroll under each roll
+      with no flicker; the pads should stay on screen while their sheets
+      tear off one question at a time; then the quote. In the quote, pick
+      Store, tap "Gift options" and "Photo reviews": each strip should fly
+      down to the bar at the bottom (on a laptop, to the paper) and the
+      total should read ₹39,997. Tap "See the quote": the page glides to the
+      paper, which straightens as it comes up. "Send on WhatsApp" should
+      open WhatsApp with the quote written out; "Get a free concept" should
+      open the form with the quote in "Anything else we should know?". No
+      sideways scroll anywhere, and the WhatsApp button should be out of the
+      way over the pads and the quote.
 - [ ] **"Compare packages" on a real iPhone, Android phone, Safari on a Mac
       and Firefox** (2026-12-24): on home, scroll to the price tags and tap
       "Compare packages". The camera should fly into the hole in a tag
@@ -2306,6 +2327,33 @@ one commit each.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-25 · Pricing page, step 3: write your own quote (phase done). The extras, care plan, sample quote and long
+  FAQ are replaced by "Write your own *quote.*": a real form (package radios, ten tear-off strips as checkboxes, care
+  plan radios; nothing sent, no name or number asked) beside a paper that adds it up, held in the middle of the
+  screen from 1024px (CSS sticky, clear of the navbar when it fits), under the choices on phones with a bar showing
+  the total until the paper is in sight. The design's `tilt()` and `tear()` are copied (engine `quote()`, numbers in
+  `PRICING_PRESET.quote`; the strip's flight is CSS); the head script draws the paper's tilt and the bar on a
+  refresh too. Words in `pricingPage.quote`, amounts from `packages`, `extras`, `carePlan` and `paymentSchedule()`;
+  the care plan is never in the total; "from" for Signature and abandoned cart (which carries "WhatsApp API charges
+  extra." from `extras`). With the offer the package, total and payments show 10% off without a flash, extras and
+  care don't. "Send on WhatsApp" writes the quote into the message; "Get a free concept" fills it into /concept's
+  "Anything else we should know?" (`?quote=`; an existing field, so the Apps Script needs no redeploy). "Start a
+  quote with …" picks the package, glides there and moves focus to it. Then "Questions, answered." on ivory:
+  three questions (`pricingFaq`, the first open: `Accordion` gained `defaultOpen`), running costs and the creator
+  link. `useScrollReader` gained `measureOn` (the paper grows without the section changing height). Deleted:
+  `Comparison`, `Extras`, `PricingTerms`, `SampleQuote`, `comparison`, `sampleQuote`, `OfferLine`'s `compact`,
+  `videos.pricing` and its six files; `pricing-page-reference/` removed (never committed). Checked: sums ₹39,997 →
+  ₹11,999 / ₹15,999 / ₹11,999, with 10% off ₹36,497 → ₹10,949 / ₹14,599 / ₹10,949, options ₹13,499 / ₹31,499 /
+  from ₹49,499; a price change (Store, gift options, care plan) followed on the pads, quote, paper, care cards and
+  questions; the nine sizes (no text out of its box, no sideways scroll); keyboard; reduced motion and no JS laid
+  flat (no JS: the first package's quote, choices locked so the paper always matches); menu, Compare packages and
+  Back (back where you left); the pop-up stays off the quote, the pill and WhatsApp step aside. Lighthouse mobile,
+  three runs each: before 83 / LCP 4.3–4.4 s, after 82–83 / LCP 4.4–4.5 s, CLS 0, TBT 20–50 ms (the phase began at
+  79 / 5.6 s). Noticed, not new (the build before step 3 does the same, and home and /creators more so): on a
+  refresh far down a long page, Chrome paints its first frame before the end of the HTML is parsed, so the
+  restored scroll shows short for a frame or two, then jumps; each frame is drawn right for its own scroll. If it
+  matters, a render-blocking `<link rel="expect">` could hold the first paint until the end of the page. Lint + build
+  pass.
 - 2026-12-25 · Pricing page, step 2: tear-off pads. "No surprises" (`PricingTerms`, deleted in step 3) is replaced
   by three tear-off pads held on screen (CSS sticky) for 4.5 screens of scroll: five questions (the prices, when you
   can start selling, how you pay, free fixes, who owns it), torn off sheet by sheet as in the design's `pads()`

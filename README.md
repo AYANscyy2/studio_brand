@@ -94,7 +94,7 @@ the handle: DM them on Instagram.
   the row is still saved, so check it by hand when you write the quote.
 - **The prices.** Once claimed (kept in the browser for 30 days,
   `localStorage` `d2a-offer`, details in `lib/offer.ts`), every package price
-  on the site (home, /pricing and its comparison table, /creators) shows the
+  on the site (home, the /pricing rolls, pads and quote, /creators) shows the
   10%-off amount as the main price, with "10% off applied · till … · no GST
   added" under it. Nothing is crossed out. Both amounts are in the HTML
   (`OfferSwap`); a small script in `<head>` sets `html[data-offer]` before

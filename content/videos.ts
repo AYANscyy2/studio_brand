@@ -26,8 +26,6 @@ export const videos = {
   spark: set("spark"),
   /** /work hero: an ice-cream cone, a mountain, a shield, then "yours, next". */
   work: set("work"),
-  /** /pricing hero: the three price tags, then 30 / 40 / 30. */
-  pricing: set("pricing"),
   /** /creators hero: your audience, your own site, brand deals, then ₹ paid to your account. */
   creators: set("creators"),
   /** /concept hero: a swirl of light particles gathers into a glowing orb. */

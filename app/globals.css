@@ -68,6 +68,12 @@
   --color-pad-signature-2: #170d13;
   --color-pad-signature-3: #21131b;
   --color-pad-binding: #74304d;   /* the pads' wine binding, its shaded underside */
+  --color-quote-soft: #d9d2c9;    /* the quote (on ink): small text, and the hole a torn strip leaves */
+  --color-quote-dim: #a79f97;     /* … a package not chosen. 7.6:1 on ink */
+  --color-quote-ring: #8f867d;    /* … an empty radio ring */
+  --color-quote-card: #1c1a19;    /* … a care plan choice */
+  --color-quote-card-hover: #262322;
+  --color-ink-soft: #4f4741;      /* small print on the quote's paper and on the questions under it. 9:1 on ivory */
 
   /* Navbar height: h-nav, scroll-mt-nav, calc(… var(--spacing-nav)) */
   --spacing-nav: 4.5rem;
@@ -1516,6 +1522,602 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
         bottom: calc(var(--pad-pb) + var(--pad-sh) + var(--pad-qg));
         text-wrap: balance;
       }
+    }
+  }
+}
+
+/* /pricing quote ("Write your own quote.", Quote.tsx): pick a package,
+   tear off extras, choose the care plan, and the paper adds it up. Laid out
+   flat by default (one under another; the paper tilted). With
+   data-quote-on (its reader, engine.ts quote()) and pricing-live, the paper
+   is held beside the choices from 1024px, and on phones a bar with the
+   total stays at the bottom of the screen until the paper is in sight. */
+.quote-section {
+  position: relative;
+  padding-block: 80px 90px;
+}
+.quote-glow {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1100px;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 90% 40% at 60% 40%,
+    color-mix(in srgb, var(--color-glow-peach) 14%, transparent),
+    color-mix(in srgb, var(--color-glow-rose) 8%, transparent) 44%,
+    transparent 100%
+  );
+}
+.quote-grid {
+  position: relative;
+  max-width: 640px;
+  margin-inline: auto;
+}
+.quote-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(52px, 15.4vw, 100px);
+  line-height: 1;
+  letter-spacing: -0.055em;
+}
+.quote-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  margin: 60px 0 22px;
+  text-wrap: balance;
+}
+/* The inputs are visually hidden; their ring shows on this, over the choice. */
+.quote-focus {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 6px;
+}
+.quote-input:focus-visible ~ .quote-focus {
+  outline: 2px solid var(--color-wine-light);
+  outline-offset: 4px;
+}
+.quote-input:disabled ~ * {
+  cursor: default;
+}
+
+/* The packages. */
+.quote-options {
+  margin-top: 30px;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
+}
+.quote-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding-block: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-ivory) 20%, transparent);
+  cursor: pointer;
+}
+.quote-ring {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--color-quote-ring);
+}
+.quote-option[data-on] .quote-ring {
+  border: 9px solid var(--color-wine);
+  background: var(--color-tag-paper);
+}
+.quote-name,
+.quote-price {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-quote-dim);
+  transition: color 0.3s;
+}
+.quote-name {
+  display: block;
+  font-size: 32px;
+  letter-spacing: -0.045em;
+}
+.quote-price {
+  font-size: min(22px, 5.1vw);
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+/* Phones: only the chosen package says who it's for. */
+.quote-for {
+  display: none;
+  margin-top: 6px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--color-quote-dim);
+}
+.quote-option[data-on] .quote-for {
+  display: block;
+  color: var(--color-quote-soft);
+}
+.quote-option[data-on] .quote-name,
+.quote-option[data-on] .quote-price,
+.quote-option:hover .quote-name {
+  color: var(--color-ivory);
+}
+.quote-option[data-on] .quote-gold {
+  color: var(--color-foil);
+}
+
+/* The extras: strips torn off a sheet. A torn strip flies to the paper
+   (--dx, --dy: Quote.tsx) and fades; the hole it leaves says so. */
+.quote-strips {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: var(--color-ink);
+}
+.quote-strip {
+  position: relative;
+  display: block;
+  height: 112px;
+  cursor: pointer;
+}
+.quote-strip[data-on] {
+  z-index: 5;
+}
+.quote-flap,
+.quote-hole {
+  position: absolute;
+  inset: 0;
+  padding: 14px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-size: 15.5px;
+  line-height: 1.28;
+  font-weight: 500;
+}
+.quote-flap b,
+.quote-hole b {
+  font-weight: 700;
+  font-size: 16px;
+}
+.quote-flap {
+  background: var(--color-tag-paper);
+  border-right: 1.5px dashed color-mix(in srgb, var(--color-ink) 34%, transparent);
+  border-bottom: 1.5px dashed color-mix(in srgb, var(--color-ink) 34%, transparent);
+  transform-origin: 20% 0;
+  transition:
+    transform 0.6s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.22s linear;
+}
+/* No line between a strip and the edge of the sheet: the last column, the
+   last row. Two columns up to 1240px, five above. */
+@media (width <= 1240px) {
+  .quote-strip:nth-child(2n) .quote-flap {
+    border-right: 0;
+  }
+  .quote-strip:nth-child(2n + 1):nth-last-child(-n + 2) .quote-flap,
+  .quote-strip:nth-child(2n + 1):nth-last-child(-n + 2) ~ .quote-strip .quote-flap {
+    border-bottom: 0;
+  }
+}
+@media (width > 1240px) {
+  .quote-strips {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .quote-strip {
+    height: 158px;
+  }
+  .quote-strip:nth-child(5n) .quote-flap {
+    border-right: 0;
+  }
+  .quote-strip:nth-child(5n + 1):nth-last-child(-n + 5) .quote-flap,
+  .quote-strip:nth-child(5n + 1):nth-last-child(-n + 5) ~ .quote-strip .quote-flap {
+    border-bottom: 0;
+  }
+}
+@media (hover: hover) {
+  .quote-strip:hover .quote-flap {
+    transform: rotate(-1.4deg) translateY(3px);
+  }
+}
+.quote-strip[data-on] .quote-flap {
+  transform: translate(var(--dx, 300px), var(--dy, -200px)) rotate(7deg) scale(0.55);
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 14px 30px color-mix(in srgb, var(--color-ink) 35%, transparent);
+  transition:
+    transform 0.62s cubic-bezier(0.45, 0.05, 0.3, 1),
+    opacity 0.2s linear 0.4s;
+}
+.quote-hole {
+  color: var(--color-quote-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ivory) 16%, transparent);
+  opacity: 0;
+  transition: opacity 0.25s linear;
+}
+.quote-strip[data-on] .quote-hole {
+  opacity: 1;
+}
+.quote-hole b {
+  color: var(--color-ivory);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+  font-size: 15.5px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .quote-flap,
+  .quote-strip[data-on] .quote-flap,
+  .quote-hole {
+    transition: none;
+  }
+}
+
+/* The care plan. */
+.quote-cares {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.quote-care {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 112px;
+  padding: 16px 14px;
+  border-radius: 6px;
+  background: var(--color-quote-card);
+  cursor: pointer;
+}
+.quote-care:hover {
+  background: var(--color-quote-card-hover);
+}
+.quote-care[data-on] {
+  background: var(--color-ivory);
+  color: var(--color-ink);
+}
+.quote-care-big {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 21px;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+}
+.quote-care-note {
+  font-size: 14.5px;
+  line-height: 1.3;
+  color: var(--color-quote-soft);
+}
+.quote-care[data-on] .quote-care-note {
+  color: var(--color-ink-soft);
+}
+.quote-care-body {
+  margin-top: 18px;
+  max-width: 600px;
+  font-size: 15.5px;
+  color: var(--color-quote-soft);
+}
+
+/* The phone's bar: only while the quote is drawn (below). */
+.quote-bar {
+  display: none;
+}
+.quote-bar-line {
+  display: block;
+  font-size: 14px;
+  color: var(--color-quote-soft);
+}
+.quote-bar-total {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.quote-bar-see {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding-inline: 22px;
+  border: 1px solid var(--color-ivory);
+  border-radius: 24px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.quote-bar-see:focus-visible {
+  outline: 2px solid var(--color-wine-light);
+  outline-offset: 4px;
+}
+
+/* The paper. */
+.quote-side {
+  margin-top: 48px;
+}
+.quote-paper {
+  position: relative;
+  background: var(--color-tag-paper);
+  color: var(--color-ink);
+  padding: 28px 24px 26px;
+  box-shadow: 0 40px 70px color-mix(in srgb, var(--color-ink) 50%, transparent);
+  transform: rotate(1deg);
+  transform-origin: 50% 0;
+  outline: none;
+}
+.quote-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("/textures/paper.webp") 0 0 / 300px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+.quote-paper > * {
+  position: relative;
+}
+.quote-logo {
+  /* The wordmark is 1.5em tall (Logo.tsx): 38px here, 44px from 1024px. */
+  font-size: calc(38px / 1.5);
+}
+.quote-lines {
+  margin-top: 26px;
+  border-top: 1.5px solid var(--color-ink);
+  padding-top: 14px;
+}
+.quote-ln {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20px;
+  font-size: 16px;
+  padding-block: 5px;
+}
+.quote-ln b,
+.quote-ln dd {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.quote-total {
+  margin-top: 14px;
+  border-top: 1.5px solid var(--color-ink);
+  padding-top: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.quote-total-word {
+  padding-bottom: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.quote-tot {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 62px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+}
+.quote-note {
+  text-align: right;
+  font-size: 15px;
+  color: var(--color-ink-soft);
+}
+.quote-pay {
+  margin-top: 20px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--color-ink) 40%, transparent);
+  padding-top: 12px;
+}
+.quote-terms {
+  margin-top: 14px;
+  border-top: 1.5px dashed color-mix(in srgb, var(--color-ink) 40%, transparent);
+  padding-top: 18px;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+.quote-terms b {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.quote-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+@media (max-width: 345px) {
+  .quote-name {
+    font-size: 25px;
+  }
+  .quote-option {
+    gap: 10px;
+  }
+  .quote-care {
+    padding: 14px 8px;
+  }
+  .quote-care-big {
+    font-size: 17px;
+  }
+  .quote-bar-see {
+    padding-inline: 16px;
+    font-size: 15px;
+  }
+}
+
+@media (width >= 64rem) {
+  .quote-section {
+    padding-block: 100px 120px;
+  }
+  .quote-glow {
+    height: 1300px;
+    background: radial-gradient(
+      ellipse 48% 46% at 74% 40%,
+      color-mix(in srgb, var(--color-glow-peach) 22%, transparent),
+      color-mix(in srgb, var(--color-glow-rose) 12%, transparent) 44%,
+      transparent 100%
+    );
+  }
+  .quote-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(390px, 34.8vw, 500px);
+    gap: clamp(36px, 5.3vw, 76px);
+    align-items: start;
+    max-width: none;
+  }
+  .quote-title {
+    font-size: clamp(72px, 8.2vw, 124px);
+  }
+  .quote-h3 {
+    font-size: 48px;
+    letter-spacing: -0.05em;
+    margin: 84px 0 28px;
+  }
+  .quote-options {
+    margin-top: 44px;
+  }
+  .quote-option {
+    min-height: 112px;
+    padding-block: 18px;
+    gap: 20px;
+  }
+  .quote-name {
+    font-size: 44px;
+    letter-spacing: -0.05em;
+  }
+  .quote-price {
+    font-size: 28px;
+  }
+  .quote-for,
+  .quote-option[data-on] .quote-for {
+    display: block;
+    margin-top: 8px;
+    font-size: 15.5px;
+    line-height: inherit;
+  }
+  .quote-flap,
+  .quote-hole {
+    padding: 18px 14px 16px;
+  }
+  .quote-cares {
+    gap: 16px;
+  }
+  .quote-care {
+    padding: 22px 20px;
+    gap: 14px;
+  }
+  .quote-care-big {
+    font-size: 28px;
+    line-height: 1;
+  }
+  .quote-care-note {
+    font-size: 16px;
+    line-height: inherit;
+  }
+  .quote-care-body {
+    margin-top: 22px;
+    font-size: 16px;
+  }
+  .quote-side {
+    margin-top: 0;
+  }
+  .quote-paper {
+    padding: 32px 40px 30px;
+    transform: rotate(1.2deg);
+  }
+  .quote-logo {
+    font-size: calc(44px / 1.5);
+  }
+  .quote-ln {
+    font-size: 16.5px;
+  }
+  .quote-tot {
+    font-size: 76px;
+  }
+  .quote-actions {
+    margin-top: 26px;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+}
+@media (width >= 64rem) and (width <= 1420px) {
+  .quote-paper {
+    padding: 28px 32px 26px;
+  }
+  .quote-flap,
+  .quote-hole {
+    padding: 16px 10px 14px;
+    font-size: 14.5px;
+  }
+  .quote-care {
+    padding: 20px 16px;
+  }
+  .quote-name {
+    font-size: 38px;
+  }
+  .quote-price {
+    font-size: 24px;
+  }
+}
+@media (width >= 64rem) and (width <= 1240px) {
+  .quote-care {
+    padding: 18px 12px;
+  }
+  .quote-care-big {
+    font-size: 22px;
+  }
+  .quote-name {
+    font-size: 34px;
+  }
+  .quote-price {
+    font-size: 20px;
+  }
+  .quote-option {
+    gap: 14px;
+  }
+  .quote-strip {
+    height: 104px;
+  }
+}
+
+[data-quote-on] {
+  @variant pricing-live {
+    /* Held in the middle of the screen, clear of the navbar when it fits,
+       else with its bottom 20px above the screen's. */
+    @media (width >= 64rem) {
+      .quote-side {
+        position: sticky;
+        top: max(
+          min((100svh - var(--qh, 640px)) / 2, 100svh - var(--qh, 640px) - 20px),
+          min(var(--spacing-nav) + 20px, 100svh - var(--qh, 640px) - 20px)
+        );
+      }
+    }
+    @media (width < 64rem) {
+      .quote-bar {
+        display: flex;
+        position: sticky;
+        bottom: 0;
+        z-index: 8;
+        margin: 36px -24px 0;
+        padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+        background: var(--color-ink);
+        box-shadow: 0 -1px 0 color-mix(in srgb, var(--color-ivory) 18%, transparent);
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    }
+    .quote-paper {
+      will-change: transform;
     }
   }
 }
