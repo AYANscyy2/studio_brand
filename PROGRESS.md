@@ -2327,6 +2327,10 @@ one commit each.
   button is pressed (never while typing), then /concept for the rest.
 
 ## Session log
+- 2026-12-25 · Ayan: /pricing rolls, the words under Launch's and Store's cloth ("Taking orders in DMs? This is
+  enough." and its button) no longer stick at 30% of the screen and slide down while Signature keeps unrolling: they
+  sit just under their own cloth and scroll away with it (`.roll-end` in globals.css; desktop only, the phone's roll
+  has them inside the cloth).
 - 2026-12-25 · Pricing page, step 3: write your own quote (phase done). The extras, care plan, sample quote and long
   FAQ are replaced by "Write your own *quote.*": a real form (package radios, ten tear-off strips as checkboxes, care
   plan radios; nothing sent, no name or number asked) beside a paper that adds it up, held in the middle of the

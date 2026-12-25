@@ -1031,13 +1031,10 @@ html[data-flight-dark="cover"] :is([data-whatsapp-float], [data-offer-float]) {
 .roll-signature {
   background: linear-gradient(var(--color-roll-signature-1), var(--color-roll-signature-2) 24%, var(--color-roll-signature-3) 52%, var(--color-roll-signature-4) 84%, var(--color-roll-signature-5));
 }
-/* What's under the end of each of the three rolls stays put while the longer ones go on. */
+/* What's under the end of each of the three rolls: it sits just under its
+   own cloth and scrolls away with it, while the longer ones go on. */
 .roll-end {
   padding: 52px 2px 0;
-  @variant pricing-live {
-    position: sticky;
-    top: 30svh;
-  }
 }
 
 /* The phone's one roll: its three parts overlap by the zigzag, and the roll
